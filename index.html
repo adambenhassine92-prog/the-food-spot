@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THE FOOD SPOT · Afghansk mad &amp; streetfood i Kolding</title>
+<meta name="description" content="The Food Spot — afghansk mad og streetfood i hjertet af Kolding. Menukort, takeaway, online bestilling og åbningstider. Låsbygade 24, 6000 Kolding." />
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0907;
+  --bg-2:#13100c;
+  --cream:#f4ece0;
+  --muted:#a59786;
+  --ember:#ff6f06;
+  --ember-2:#ff9a3d;
+  --gold:#ffa94d;
+  --line:rgba(244,236,224,.12);
+  --maxw:1240px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--cream);
+  font-family:'Inter',system-ui,sans-serif;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.6;
+}
+::selection{background:var(--ember);color:#fff}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+.serif{font-family:'Fraunces',serif}
+.display{font-family:'Bebas Neue',sans-serif;letter-spacing:.02em}
+
+/* ---------- Grain + glow overlays ---------- */
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* ---------- Progress bar ---------- */
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:100;
+  background:linear-gradient(90deg,var(--ember),var(--gold));}
+
+/* ---------- Nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;align-items:center;justify-content:space-between;
+  padding:22px 28px;transition:padding .4s ease, background .4s ease, backdrop-filter .4s ease;}
+nav.scrolled{padding:12px 28px;background:rgba(11,9,7,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+nav .logo{font-family:'Bebas Neue';font-size:30px;letter-spacing:.14em;display:flex;align-items:center;gap:10px}
+nav .logo .dot{width:11px;height:11px;border-radius:50%;background:var(--ember);box-shadow:0 0 16px var(--ember);animation:pulse 2.2s infinite}
+.logo-mark{filter:drop-shadow(0 0 10px rgba(255,111,6,.45));transition:transform .5s}
+.logo:hover .logo-mark{transform:rotate(-15deg)}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
+nav ul{display:flex;gap:30px;list-style:none;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+nav ul a{color:var(--muted);transition:color .3s;position:relative}
+nav ul a::after{content:'';position:absolute;left:0;bottom:-6px;height:1px;width:0;background:var(--ember);transition:width .3s}
+nav ul a:hover{color:var(--cream)}
+nav ul a:hover::after{width:100%}
+nav .book{border:1px solid var(--ember);color:var(--cream);padding:9px 20px;border-radius:40px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;transition:.3s}
+nav .book:hover{background:var(--ember);box-shadow:0 0 30px rgba(255,111,6,.5)}
+.menu-toggle{display:none}
+@media(max-width:860px){nav ul,nav .book{display:none}.menu-toggle{display:block;font-size:26px;cursor:pointer}}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;z-index:2}
+.hero-bg{position:absolute;inset:-12% 0;z-index:-2;will-change:transform;
+  background:url("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=1600&auto=format&fit=crop") center/cover;}
+.hero-bg::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(120% 90% at 70% 20%,transparent,rgba(11,9,7,.55) 55%,var(--bg) 92%),
+             linear-gradient(180deg,rgba(11,9,7,.55),rgba(11,9,7,.2) 40%,var(--bg));}
+.hero .glow{position:absolute;width:620px;height:620px;right:-120px;top:8%;z-index:-1;
+  background:radial-gradient(circle,rgba(255,111,6,.4),transparent 65%);filter:blur(20px);}
+.hero-inner{position:relative;z-index:3;padding-top:80px}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
+.eyebrow .bar{width:46px;height:1px;background:var(--gold)}
+.hero h1{font-family:'Bebas Neue';font-size:clamp(60px,13vw,200px);line-height:.82;letter-spacing:.01em}
+.hero h1 .flicker{color:var(--ember);text-shadow:0 0 44px rgba(255,111,6,.55)}
+.hero p.lead{max-width:520px;margin:30px 0 40px;font-size:clamp(16px,2vw,20px);color:var(--cream);font-weight:300}
+.hero-cta{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 32px;border-radius:50px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;transition:.35s;cursor:pointer;border:none}
+.btn-primary{background:linear-gradient(135deg,var(--ember),var(--ember-2));color:#fff;box-shadow:0 12px 40px rgba(255,111,6,.35)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 50px rgba(255,111,6,.55)}
+.btn-ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--cream)}
+.scroll-hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);font-size:11px;letter-spacing:.3em;text-transform:uppercase}
+.mouse{width:22px;height:36px;border:1px solid var(--muted);border-radius:14px;position:relative}
+.mouse::after{content:'';position:absolute;top:7px;left:50%;transform:translateX(-50%);width:3px;height:7px;border-radius:3px;background:var(--ember);animation:scrolldot 1.7s infinite}
+@keyframes scrolldot{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}80%{opacity:0;transform:translate(-50%,12px)}}
+
+/* ---------- Marquee ---------- */
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;overflow:hidden;white-space:nowrap;background:var(--bg-2);position:relative;z-index:2}
+.marquee-track{display:inline-block;animation:scrollx 26s linear infinite}
+.marquee span{font-family:'Bebas Neue';font-size:38px;letter-spacing:.08em;color:transparent;-webkit-text-stroke:1px var(--muted);margin:0 26px}
+.marquee span.fill{color:var(--ember);-webkit-text-stroke:0}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+
+/* ---------- Section frame ---------- */
+section.block{position:relative;z-index:2;padding:130px 0}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:60px;flex-wrap:wrap}
+.section-head .kicker{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.section-head h2{font-family:'Bebas Neue';font-size:clamp(46px,7vw,98px);line-height:.9}
+.section-head p{max-width:380px;color:var(--muted);font-weight:300}
+
+/* ---------- Reveal animations ---------- */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.12s}.reveal.d2{transition-delay:.24s}.reveal.d3{transition-delay:.36s}.reveal.d4{transition-delay:.48s}
+
+/* ---------- About ---------- */
+.about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}
+.about-copy p{color:var(--cream);font-weight:300;font-size:18px;margin-bottom:22px}
+.about-copy .sig{font-family:'Fraunces';font-style:italic;color:var(--gold);font-size:22px}
+.about-visual{position:relative}
+.about-visual .img-main{border-radius:14px;overflow:hidden;height:560px}
+.about-visual .img-main img{height:100%;width:100%;object-fit:cover;will-change:transform}
+.about-visual .badge{position:absolute;bottom:-30px;left:-30px;background:var(--ember);color:#fff;border-radius:50%;width:150px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 20px 50px rgba(255,111,6,.4)}
+.about-visual .badge b{font-family:'Bebas Neue';font-size:34px;line-height:1}
+.about-visual .badge small{font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+@media(max-width:860px){.about-grid{grid-template-columns:1fr;gap:50px}.about-visual .img-main{height:420px}}
+
+/* ---------- Stats counters ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:90px;border-top:1px solid var(--line);padding-top:60px}
+.stat .num{font-family:'Bebas Neue';font-size:clamp(54px,7vw,86px);line-height:1;background:linear-gradient(180deg,var(--cream),var(--ember));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat .lbl{color:var(--muted);font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin-top:8px}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr);gap:40px 24px}}
+
+/* ---------- Menu ---------- */
+.menu-section{background:var(--bg-2)}
+.menu-cat{margin-bottom:60px}
+.menu-cat h3{font-family:'Bebas Neue';font-size:34px;letter-spacing:.06em;color:var(--ember);margin-bottom:8px;display:flex;align-items:center;gap:16px}
+.menu-cat h3::after{content:'';flex:1;height:1px;background:var(--line)}
+.menu-cat .cat-note{color:var(--muted);font-size:14px;font-weight:300;font-style:italic;margin-bottom:18px}
+.dish{display:flex;align-items:baseline;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);transition:.4s;cursor:default}
+.dish:hover{padding-left:14px;border-color:var(--ember)}
+.dish .name{font-family:'Fraunces';font-size:21px;white-space:nowrap}
+.dish:hover .name{color:var(--ember-2)}
+.dish .desc{color:var(--muted);font-size:14px;font-weight:300}
+.dish .lead-dots{flex:1;border-bottom:1px dotted rgba(165,151,134,.4);transform:translateY(-4px)}
+.dish .price{font-family:'Bebas Neue';font-size:24px;color:var(--gold);white-space:nowrap}
+.dish .tag{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:3px 7px;border-radius:4px;align-self:center}
+@media(max-width:600px){.dish{flex-wrap:wrap;gap:6px}.dish .lead-dots{display:none}.dish .desc{width:100%;order:3}}
+
+/* ---------- Hours / sticky ---------- */
+.hours-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start}
+.hours-sticky{position:sticky;top:120px}
+.hours-sticky h2{font-family:'Bebas Neue';font-size:clamp(50px,8vw,110px);line-height:.86}
+.hours-sticky .em{color:var(--ember)}
+.hours-list{list-style:none}
+.hours-list li{display:flex;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line);align-items:center}
+.hours-list .day{font-family:'Fraunces';font-size:22px}
+.hours-list .time{color:var(--muted);letter-spacing:.06em}
+.hours-list li.today{border-color:var(--ember)}
+.hours-list li.today .day{color:var(--ember-2)}
+.hours-list li.today .time{color:var(--cream)}
+.hours-list .pill{font-size:10px;letter-spacing:.16em;text-transform:uppercase;background:var(--ember);color:#fff;padding:4px 10px;border-radius:20px;margin-left:12px}
+@media(max-width:860px){.hours-grid{grid-template-columns:1fr;gap:40px}.hours-sticky{position:static}}
+
+/* ---------- Location ---------- */
+.location{background:var(--bg-2)}
+.loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.loc-info{padding:60px}
+.loc-info h3{font-family:'Bebas Neue';font-size:44px;color:var(--ember);margin-bottom:24px}
+.loc-info .row{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.loc-info .row .ico{color:var(--gold);font-size:20px;width:24px}
+.loc-info .row .t{font-weight:500}
+.loc-info .row .s{color:var(--muted);font-size:14px;font-weight:300}
+.map{position:relative;min-height:440px;background:#0d0b09 url("https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1200&auto=format&fit=crop") center/cover;filter:grayscale(.3) contrast(1.05)}
+.map::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,111,6,.18),rgba(11,9,7,.55))}
+.map .pin{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:3;text-align:center}
+.map .pin .dot{width:18px;height:18px;border-radius:50%;background:var(--ember);margin:0 auto;box-shadow:0 0 0 0 rgba(255,111,6,.6);animation:ping 1.8s infinite}
+.map .pin .lbl{margin-top:10px;font-family:'Bebas Neue';letter-spacing:.1em;background:var(--bg);padding:5px 12px;border-radius:6px;font-size:15px}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,111,6,.6)}70%{box-shadow:0 0 0 26px rgba(255,111,6,0)}100%{box-shadow:0 0 0 0 rgba(255,111,6,0)}}
+@media(max-width:860px){.loc-grid{grid-template-columns:1fr}.loc-info{padding:40px}}
+
+/* ---------- Order CTA ---------- */
+.order{position:relative;overflow:hidden;text-align:center}
+.order .glow{position:absolute;width:700px;height:700px;left:50%;transform:translateX(-50%);bottom:-350px;z-index:0;background:radial-gradient(circle,rgba(255,111,6,.22),transparent 65%)}
+.order-inner{position:relative;z-index:2;max-width:720px;margin:0 auto}
+.order h2{font-family:'Bebas Neue';font-size:clamp(50px,8vw,120px);line-height:.86;margin-bottom:20px}
+.order p{color:var(--muted);margin-bottom:36px;font-weight:300}
+
+/* ---------- Menu cards (tabs + grid) ---------- */
+.mtabs{position:sticky;top:64px;z-index:80;display:flex;gap:8px;overflow-x:auto;padding:14px 0;margin-bottom:40px;background:rgba(19,16,12,.92);backdrop-filter:blur(14px);scrollbar-width:none;border-bottom:1px solid var(--line)}
+.mtabs::-webkit-scrollbar{display:none}
+.mtab{flex:none;background:rgba(244,236,224,.05);border:1px solid var(--line);color:var(--muted);padding:9px 18px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.25s;font-family:inherit;display:flex;align-items:center;gap:7px}
+.mtab:hover{color:var(--cream);border-color:var(--ember)}
+.mtab.active{background:linear-gradient(120deg,var(--ember),var(--ember-2));color:#fff;border-color:transparent}
+.cat-block{margin-bottom:64px;scroll-margin-top:150px}
+.cat-sub{color:var(--muted);font-size:14px;margin-bottom:24px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.mcard{background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s}
+.mcard:hover{transform:translateY(-8px);border-color:rgba(255,111,6,.55);box-shadow:0 30px 60px -28px rgba(255,111,6,.6)}
+.mcard-img{height:190px;overflow:hidden;position:relative;background:#1a1510}
+.mcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.mcard:hover .mcard-img img{transform:scale(1.08)}
+.pop{position:absolute;top:13px;left:13px;background:var(--gold);color:#1a1206;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:6px 12px;border-radius:50px}
+.mcard-b{padding:22px}
+.mcard-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.mcard-b h4{font-family:'Fraunces',serif;font-size:19px;font-weight:500}
+.mprice{font-family:'Bebas Neue';font-size:24px;color:var(--gold);white-space:nowrap}
+.mcard-b p{color:var(--muted);font-size:13.5px;margin-top:8px;min-height:38px;font-weight:300}
+@media(max-width:900px){.mgrid{grid-template-columns:1fr 1fr;gap:16px}}
+@media(max-width:600px){.mgrid{grid-template-columns:1fr}}
+
+/* ---------- Product page ---------- */
+.mcard{cursor:pointer}
+.prod{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;min-height:75vh}
+.prod-img{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(255,111,6,.5);border:1px solid var(--line)}
+.prod-img img{width:100%;height:480px;object-fit:cover}
+.prod-kicker{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.prod-title{font-family:'Bebas Neue';font-size:clamp(44px,6vw,84px);line-height:.9}
+.prod-price{font-family:'Bebas Neue';font-size:54px;color:var(--gold);margin:18px 0 8px}
+.prod-desc{color:var(--cream);font-weight:300;font-size:18px;max-width:460px}
+.prod-meta{color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:860px){.prod{grid-template-columns:1fr;gap:30px;min-height:auto}.prod-img img{height:300px}}
+
+/* ---------- Kurv ---------- */
+.addbtn{background:rgba(255,111,6,.14);border:1px solid rgba(255,111,6,.5);color:var(--ember-2);border-radius:50px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;margin-top:12px;font-family:inherit;transition:.25s}
+.addbtn:hover{background:var(--ember);color:#fff}
+.cart-fab{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--ember),var(--ember-2));color:#fff;padding:15px 24px;border-radius:50px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 14px 40px rgba(255,111,6,.5);transition:transform .25s}
+.cart-fab:hover{transform:translateY(-3px)}
+.cart-fab .cnt{background:rgba(0,0,0,.3);border-radius:50px;padding:2px 10px;font-size:13px}
+.cart-back{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:390;opacity:0;pointer-events:none;transition:.3s}
+.cart-back.open{opacity:1;pointer-events:auto}
+.cart-drawer{position:fixed;top:0;right:-440px;width:420px;max-width:100vw;height:100%;background:var(--bg-2);border-left:1px solid var(--line);z-index:400;transition:right .4s cubic-bezier(.22,1,.36,1);overflow-y:auto;padding:26px}
+.cart-drawer.open{right:0}
+.c-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.c-item b{color:var(--gold)}
+.c-right{display:flex;align-items:center;gap:8px}
+.c-right span{font-family:'Bebas Neue';font-size:18px;color:var(--gold)}
+.c-right button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--cream);cursor:pointer;font-size:15px}
+.c-right button:hover{border-color:var(--ember);color:var(--ember-2)}
+.c-empty{color:var(--muted);text-align:center;padding:30px 0}
+.c-total{display:flex;justify-content:space-between;font-family:'Bebas Neue';font-size:26px;color:var(--cream);padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:18px}
+.c-total span{color:var(--gold)}
+.c-form label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.c-form input,.c-form select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--cream);margin-bottom:12px;font-family:inherit;font-size:14px}
+.c-form input:focus,.c-form select:focus{outline:none;border-color:var(--ember)}
+
+/* ---------- Stepper + splash ---------- */
+.buyrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.stepper{display:inline-flex;align-items:center;gap:14px;background:rgba(244,236,224,.04);border:1px solid var(--line);border-radius:50px;padding:5px}
+.st-btn{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,111,6,.5);background:transparent;color:var(--ember-2);font-size:17px;cursor:pointer;transition:.2s;line-height:1}
+.st-btn:hover{background:var(--ember);color:#fff}
+.st-btn.add{background:linear-gradient(135deg,var(--ember),var(--ember-2));color:#fff;border:none}
+.st-q{font-family:'Bebas Neue';font-size:20px;color:var(--cream);min-width:22px;text-align:center}
+.stepper.big{padding:8px}
+.stepper.big .st-btn{width:44px;height:44px;font-size:20px}
+.stepper.big .st-q{font-size:26px;min-width:30px}
+.c-form textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--cream);margin-bottom:12px;font-family:inherit;font-size:14px;resize:vertical}
+.c-form textarea:focus{outline:none;border-color:var(--ember)}
+.splash{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .5s}
+.splash-logo{width:220px;height:auto;animation:splashin 1s cubic-bezier(.22,1,.36,1)}
+.nav-logo{height:58px;width:auto;display:block}
+.foot-logo{width:170px;height:auto;display:block}
+.hero-logo{width:clamp(220px,34vw,460px);height:auto;display:block;filter:drop-shadow(0 0 40px rgba(255,111,6,.35))}
+.hero-inner{text-align:center;display:flex;flex-direction:column;align-items:center}
+.hero-inner .eyebrow{justify-content:center}
+.hero p.lead{margin-left:auto!important;margin-right:auto!important}
+.hero-cta{justify-content:center}
+.hero h1 .spot{color:var(--ember);text-shadow:0 0 44px rgba(255,111,6,.45)}
+.lead-pro{margin:34px auto 42px;text-align:center}
+.lp-title{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-weight:500}
+.lp-list{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 0;padding:0;margin:0}
+.lp-list li{font-size:clamp(18px,2.2vw,24px);font-weight:400;color:var(--cream);letter-spacing:.01em;padding:0 22px;position:relative}
+.lp-list li+li::before{content:'';position:absolute;left:-4px;top:50%;width:8px;height:8px;border-radius:50%;background:var(--ember);transform:translateY(-50%);box-shadow:0 0 12px rgba(255,111,6,.6)}
+.mcard-img img{object-position:center}
+.favs{margin:0 0 34px}
+.favs-title{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-weight:600}
+.favs-row{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.fav-card .mcard-img{height:200px}
+.fav-body{padding:18px 20px 20px}
+.fav-cat{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.fav-name{font-family:'Fraunces',Georgia,serif;font-size:21px;margin:6px 0 8px}
+.fav-price{font-family:'Bebas Neue';font-size:26px;color:var(--gold)}
+.order-bar{display:none}
+@media(max-width:860px){.favs-row{grid-template-columns:1fr}
+ .order-bar{display:block;position:fixed;left:16px;right:120px;bottom:24px;z-index:299;text-align:center;padding:15px 16px;border-radius:999px;background:#fff;color:#0b0907;font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}}
+.splash.hide{opacity:0;pointer-events:none}
+.splash svg{width:130px;height:130px;filter:drop-shadow(0 0 30px rgba(255,111,6,.5));animation:splashin 1s cubic-bezier(.22,1,.36,1)}
+.splash .t{font-family:'Bebas Neue';font-size:46px;letter-spacing:.14em;animation:splashup .9s cubic-bezier(.22,1,.36,1)}
+.splash .t b{color:var(--ember);font-weight:400}
+@keyframes splashin{from{transform:rotate(-160deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes splashup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- Ordre-tracking ---------- */
+.track{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:22px;animation:pop .4s ease}
+.track h4{font-family:'Bebas Neue';font-size:22px;letter-spacing:.06em}
+.track .tnum{color:var(--gold);font-family:'Bebas Neue';font-size:16px;letter-spacing:.05em;margin-bottom:16px}
+.tsteps{display:flex;align-items:flex-start;justify-content:space-between;position:relative}
+.tsteps::before{content:'';position:absolute;top:18px;left:12%;right:12%;height:2px;background:var(--line)}
+.tbar{position:absolute;top:18px;left:12%;height:2px;background:linear-gradient(90deg,var(--ember),var(--gold));transition:width .8s cubic-bezier(.22,1,.36,1);z-index:1}
+.tstep{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;width:25%;text-align:center}
+.tstep .dot{width:38px;height:38px;border-radius:50%;background:var(--bg-2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;transition:.4s;filter:grayscale(1);opacity:.5}
+.tstep.done .dot{background:linear-gradient(135deg,var(--ember),var(--ember-2));border-color:transparent;filter:none;opacity:1}
+.tstep.cur .dot{box-shadow:0 0 0 0 rgba(255,111,6,.55);animation:ping 1.8s infinite}
+.tstep small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tstep.done small{color:var(--cream)}
+.tready{color:var(--gold);font-size:13px;margin-top:16px;text-align:center;font-weight:600}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Fullscreen pages ---------- */
+.overlay{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;overflow-y:auto}
+.overlay.open{display:block;animation:fadein .45s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.overlay-bg{position:fixed;inset:0;z-index:0;background:center/cover no-repeat;opacity:.23;pointer-events:none}
+.overlay-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,9,7,.4),transparent 30%,rgba(11,9,7,.6))}
+.overlay-content{position:relative;z-index:2;padding:120px 28px 80px}
+.overlay-close{position:fixed;top:24px;right:28px;z-index:210;width:52px;height:52px;border-radius:50%;border:1px solid var(--ember);background:rgba(11,9,7,.7);backdrop-filter:blur(10px);color:var(--cream);font-size:22px;cursor:pointer;transition:.3s;display:flex;align-items:center;justify-content:center}
+.overlay-close:hover{background:var(--ember);box-shadow:0 0 30px rgba(255,111,6,.5)}
+body.no-scroll{overflow:hidden}
+
+/* ---------- Footer ---------- */
+footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36px;position:relative;z-index:2}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-bottom:60px}
+.foot-grid .logo{font-family:'Bebas Neue';font-size:46px;letter-spacing:.1em;margin-bottom:18px}
+.foot-grid p{color:var(--muted);font-weight:300;max-width:300px}
+.foot-grid h4{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.foot-grid ul{list-style:none;display:grid;gap:10px}
+.foot-grid ul a{color:var(--muted);transition:.3s}
+.foot-grid ul a:hover{color:var(--ember)}
+.foot-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:26px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.foot-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash">
+  <img src="img/logo.png" alt="The Food Spot" class="splash-logo">
+</div>
+<div class="grain"></div>
+<div class="progress" id="progress"></div>
+
+<nav id="nav">
+  <div class="logo"><img src="img/logo.png" alt="The Food Spot" class="nav-logo"></div>
+  <ul>
+    <li><a href="#om">Om os</a></li>
+    <li><a href="#menu">Menukort</a></li>
+    <li><a href="#tider">Åbningstider</a></li>
+    <li><a href="#kontakt">Find os</a></li>
+  </ul>
+  <a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener" class="book">Bestil online</a>
+  <div class="menu-toggle" id="mtoggle">≡</div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="glow"></div>
+  <div class="hero-inner wrap">
+    <div class="eyebrow reveal in"><span class="bar"></span> Kolding · Afghansk mad &amp; grill</div>
+    <h1 class="reveal in">THE FOOD <span class="spot">SPOT</span></h1>
+    <div class="lead-pro reveal in d1">
+      <div class="lp-title">Friske råvarer — hver dag</div>
+      <ul class="lp-list"><li>Friskbagt bagerbrød</li><li>Dagligt kød fra slagteren</li><li>Hjemmelavede dressinger</li></ul>
+    </div>
+    <div class="hero-cta reveal in d2">
+      <a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-primary">Bestil via Wolt →</a> <a href="https://www.just-eat.dk/menu/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-ghost">Bestil via Just Eat</a>
+      <a href="#menu" class="btn btn-ghost">Se menukortet</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><div class="mouse"></div>Scroll</div>
+</header>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>Afghanske risretter</span><span class="fill">✦</span><span>Hjemmelavede burgere</span><span class="fill">✦</span><span>Shawarma</span><span class="fill">✦</span><span>Kabuli Pulao</span><span class="fill">✦</span><span>Kebab</span><span class="fill">✦</span>
+    <span>Afghanske risretter</span><span class="fill">✦</span><span>Hjemmelavede burgere</span><span class="fill">✦</span><span>Shawarma</span><span class="fill">✦</span><span>Kabuli Pulao</span><span class="fill">✦</span><span>Kebab</span><span class="fill">✦</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="block" id="om">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="kicker reveal">Om os</div>
+        <h2 class="reveal d1">AFGHANSK MAD<br>MED HJERTE</h2>
+      </div>
+    </div>
+    <div class="about-grid">
+      <div class="about-copy">
+        <p class="reveal">Hos The Food Spot på Låsbygade i Kolding møder det afghanske køkken moderne streetfood. Vi serverer klassiske risretter som Kabuli Pulao, saftige spyd fra grillen, shawarma, cremede pastaretter og hjemmelavede burgere — lavet med omhu og til hele familien.</p>
+        <p class="reveal d1">Vi bruger kun friske råvarer: brød fra bageren, kød fra slagteren og dressinger, vi laver selv. Alt tilberedes først, når du bestiller.</p>
+        <p class="reveal d1">Bestil online eller hent selv — vi leverer alle ugens dage kl. 15.30–21.00.</p>
+        <p class="sig reveal d2">— Holdet bag The Food Spot</p>
+      </div>
+      <div class="about-visual reveal d1">
+        <div class="img-main"><img id="aboutImg" src="https://images.unsplash.com/photo-1596797038530-2c107229654b?q=80&w=1000&auto=format&fit=crop" alt="Afghansk risret"></div>
+        <div class="badge"><b>KOLDING</b><small>Låsbygade 24</small></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat reveal"><div class="num"><span class="count" data-to="4">0</span></div><div class="lbl">Afghanske risretter</div></div>
+      <div class="stat reveal d1"><div class="num"><span class="count" data-to="8">0</span></div><div class="lbl">Kategorier på menuen</div></div>
+      <div class="stat reveal d2"><div class="num"><span class="count" data-to="7">0</span></div><div class="lbl">Dage åbent om ugen</div></div>
+      <div class="stat reveal d3"><div class="num"><span class="count" data-to="100">0</span>%</div><div class="lbl">Hakket oksekød i burgerne</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="block menu-section" id="menu">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="kicker reveal">Menukort</div>
+        <h2 class="reveal d1">FRA GRILLEN<br>TIL DIT BORD</h2>
+      </div>
+      <p class="reveal d2">Alt laves frisk til din ordre. Bestil online eller hent selv på Låsbygade 24.</p>
+    </div>
+
+    <div class="favs reveal">
+      <div class="favs-title">★ Husets favoritter</div>
+      <div class="favs-row" id="favRow"></div>
+    </div>
+    <div class="mtabs" id="mtabs"></div>
+    <div id="menuRoot"></div>
+  </div>
+</section>
+
+<!-- HOURS -->
+<section class="block" id="tider">
+  <div class="wrap">
+    <div class="hours-grid">
+      <div class="hours-sticky reveal">
+        <div class="kicker" style="font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Åbningstider</div>
+        <h2>ÅBENT<br>ALLE<br><span class="em">DAGE.</span></h2>
+        <p style="color:var(--muted);margin-top:24px;max-width:320px;font-weight:300">Vi leverer i hele åbningstiden. Bestil online eller kom forbi og hent selv.</p>
+      </div>
+      <ul class="hours-list">
+        <li data-day="1"><span class="day">Mandag</span><span class="time">15.30 – 21.00</span></li>
+        <li data-day="2"><span class="day">Tirsdag</span><span class="time">15.30 – 21.00</span></li>
+        <li data-day="3"><span class="day">Onsdag</span><span class="time">15.30 – 21.00</span></li>
+        <li data-day="4"><span class="day">Torsdag</span><span class="time">15.30 – 21.00</span></li>
+        <li data-day="5"><span class="day">Fredag</span><span class="time">15.30 – 21.00</span></li>
+        <li data-day="6"><span class="day">Lørdag</span><span class="time">15.30 – 21.00</span></li>
+        <li data-day="0"><span class="day">Søndag</span><span class="time">15.30 – 21.00</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section class="block location" id="kontakt">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="kicker reveal">Find os</div>
+        <h2 class="reveal d1">MIDT I KOLDING</h2>
+      </div>
+      <p class="reveal d2">Du finder os på Låsbygade — kom forbi og hent din mad, eller få den leveret.</p>
+    </div>
+    <div class="loc-grid reveal">
+      <div class="loc-info">
+        <h3>THE FOOD SPOT</h3>
+        <div class="row"><span class="ico">⌖</span><div><div class="t">Adresse</div><div class="s">Låsbygade 24, 6000 Kolding, Danmark</div></div></div>
+        <div class="row"><span class="ico">☎</span><div><div class="t">Telefon</div><div class="s"><a href="tel:+4591468220">+45 91 46 82 20</a></div></div></div>
+        <div class="row"><span class="ico">✦</span><div><div class="t">Online bestilling</div><div class="s">Bestil via Wolt eller Just Eat — levering eller afhentning</div></div></div>
+        <div class="row"><span class="ico">◷</span><div><div class="t">Levering</div><div class="s">Alle dage 15.30 – 21.00</div></div></div>
+        <div style="margin-top:26px"><a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-primary">Bestil via Wolt →</a> <a href="https://www.just-eat.dk/menu/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-ghost">Bestil via Just Eat</a></div>
+      </div>
+      <div class="map">
+        <div class="pin"><div class="dot"></div><div class="lbl">THE FOOD SPOT</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER CTA -->
+<section class="block order" id="bestil">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="order-inner reveal">
+      <div class="kicker" style="color:var(--gold);letter-spacing:.32em;text-transform:uppercase;font-size:13px;margin-bottom:16px">Sulten?</div>
+      <h2>BESTIL NU —<br>VI KLARER RESTEN</h2>
+      <p>Frisk mad, hurtig levering og priser der er til at forstå. Bestil online, så står maden klar — eller kommer direkte til din dør.</p>
+      <a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-primary">Bestil via Wolt →</a> <a href="https://www.just-eat.dk/menu/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-ghost">Bestil via Just Eat</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo" style="display:flex;align-items:center;gap:14px"><img src="img/logo.png" alt="The Food Spot" class="foot-logo"></div>
+        <p>Afghansk mad og streetfood i hjertet af Kolding. Risretter, burgere, shawarma og meget mere — hver dag fra 15.30.</p>
+      </div>
+      <div>
+        <h4>Menu</h4>
+        <ul>
+          <li><a href="#om">Om os</a></li>
+          <li><a href="#menu">Menukort</a></li>
+          <li><a href="#tider">Åbningstider</a></li>
+          <li><a href="#kontakt">Find os</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Bestil</h4>
+        <ul>
+          <li><a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener">Bestil via Wolt</a></li>
+          <li><a href="https://www.just-eat.dk/menu/boomerang-pizza" target="_blank" rel="noopener">Bestil via Just Eat</a></li>
+          <li><a href="tel:+4591468220">+45 91 46 82 20</a></li>
+          <li><a href="#kontakt">Find os</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 THE FOOD SPOT · Låsbygade 24, 6000 Kolding · Tlf. 91 46 82 20</span>
+      <span>Designet med ❤️ &amp; 🔥</span>
+    </div>
+  </div>
+</footer>
+
+<!-- KURV -->
+<a href="#menu" class="order-bar">Bestil nu · Se menukortet →</a>
+<div class="cart-fab" id="cartFab">🛒 Kurv <span class="cnt" id="cartCount">0</span><span id="cartTotal"></span></div>
+<div class="cart-back" id="cartBack"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h3 style="font-family:'Bebas Neue';font-size:34px;color:var(--ember);letter-spacing:.04em">Din kurv</h3>
+    <button class="overlay-close" style="position:static;width:42px;height:42px" id="cartClose">✕</button>
+  </div>
+  <div id="waitInfo" style="display:none;background:rgba(255,111,6,.1);border:1px solid rgba(255,111,6,.35);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:var(--ember-2);font-weight:600"></div>
+  <div id="trackWrap"></div>
+  <div id="cartItems"></div>
+  <div class="c-total">I alt <span id="cartSum">0,-</span></div>
+  <div class="c-form" id="cForm">
+    <label for="cNavn">Navn</label><input id="cNavn" placeholder="Dit navn">
+    <label for="cTlf">Telefon</label><input id="cTlf" type="tel" placeholder="+45">
+    <label for="cMode">Levering eller afhentning</label>
+    <select id="cMode"><option>Afhentning</option><option>Levering</option></select>
+    <div id="cAdrWrap" style="display:none"><label for="cAdr">Adresse</label><input id="cAdr" placeholder="Gade og nr., 6000 Kolding"></div>
+    <label for="cWhenSel">Tidspunkt</label>
+    <select id="cWhenSel"><option>Hurtigst muligt</option><option>Vælg tidspunkt</option></select>
+    <div id="cWhenWrap" style="display:none"><label for="cWhen">Ønsket tidspunkt</label><select id="cWhen"></select></div>
+    <label for="cKom">Kommentar til ordren (valgfrit)</label><textarea id="cKom" rows="2" placeholder="Fx: ekstra dressing"></textarea>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:6px" id="cSend">Send ordre →</button>
+    <p style="color:var(--muted);font-size:11px;margin-top:12px">Ordren sendes direkte til restauranten. Du kan også ringe på 91 46 82 20.</p>
+  </div>
+  <div id="cDone" style="display:none;text-align:center;padding:44px 10px">
+    <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--ember),var(--ember-2));display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;margin:0 auto 24px;box-shadow:0 16px 44px rgba(255,111,6,.5)">✓</div>
+    <h3 style="font-family:'Bebas Neue';font-size:34px;letter-spacing:.04em;margin-bottom:6px">Tak for din ordre!</h3>
+    <div id="cDoneNum" style="font-family:'Bebas Neue';font-size:22px;color:var(--gold);margin-bottom:16px"></div>
+    <p style="color:var(--muted);font-size:14px;max-width:280px;margin:0 auto 28px;font-weight:300">Restauranten har modtaget din bestilling og går straks i gang. Du kan følge din ordre live øverst her i kurven.</p>
+    <button class="btn btn-primary" id="cAgain" style="justify-content:center">Bestil mere →</button>
+  </div>
+</div>
+
+<!-- FULLSCREEN PAGE OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="overlay-bg" id="overlayBg"></div>
+  <button class="overlay-close" id="overlayClose" aria-label="Luk">✕</button>
+  <div class="overlay-content wrap" id="overlayContent"></div>
+</div>
+
+<script>
+/* ---------- Splash ---------- */
+(function(){
+  const sp=document.getElementById('splash');
+  const seen=localStorage.getItem('boomerang_seen');
+  const dur=seen?800:2000;
+  localStorage.setItem('boomerang_seen','1');
+  setTimeout(()=>{sp.classList.add('hide');setTimeout(()=>sp.remove(),550);},dur);
+})();
+
+/* ---------- Scroll progress + nav ---------- */
+const nav=document.getElementById('nav'),progress=document.getElementById('progress');
+function onScroll(){
+  const st=window.scrollY||document.documentElement.scrollTop;
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  progress.style.width=(h>0?(st/h)*100:0)+'%';
+  nav.classList.toggle('scrolled',st>40);
+  const bg=document.getElementById('heroBg');
+  if(bg) bg.style.transform='translateY('+st*0.4+'px)';
+}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* ---------- Reveal on scroll ---------- */
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+},{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));
+
+/* ---------- Animated counters ---------- */
+const counters=document.querySelectorAll('.count');
+const cio=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el=e.target,to=+el.dataset.to;const dur=1600,t0=performance.now();
+    function step(now){
+      const p=Math.min((now-t0)/dur,1);
+      const ease=1-Math.pow(1-p,3);
+      el.textContent=Math.round(to*ease).toLocaleString('da-DK');
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+    cio.unobserve(el);
+  });
+},{threshold:.6});
+counters.forEach(c=>cio.observe(c));
+
+/* ---------- Highlight today's hours ---------- */
+(function(){
+  const today=new Date().getDay();
+  document.querySelectorAll('.hours-list li').forEach(li=>{
+    if(+li.dataset.day===today){
+      li.classList.add('today');
+      const t=li.querySelector('.time');
+      if(t&&t.textContent.trim()!=='Lukket'){ const p=document.createElement('span');p.className='pill';p.textContent='I dag';t.after(p);}
+    }
+  });
+})();
+
+/* ---------- About image subtle parallax ---------- */
+const aboutImg=document.getElementById('aboutImg');
+if(aboutImg){
+  window.addEventListener('scroll',()=>{
+    const r=aboutImg.getBoundingClientRect();
+    const off=(r.top-window.innerHeight/2)/window.innerHeight;
+    aboutImg.style.transform='translateY('+off*-30+'px) scale(1.08)';
+  },{passive:true});
+}
+
+/* ---------- Menu cards render ---------- */
+const IMG={
+ pizza:['1513104890138-7c749659a591','1574071318508-1cdbab80d002','1604068549290-dea0e4a305ca','1593504049359-74330189a345','1585238342024-78d387f4a707','1571407970349-bc81e7e96d47'],
+ pasta:['1621996346565-e3dbc646d9a9','1563379926898-05f4575a45d8','1551183053-bf91a1d81141','1473093295043-cdd812d0e601'],
+ burger:['1568901346375-23c9450c58cd','1550547660-d9450f859349','1571091718767-18b5b1457add','1553979459-d2229ba7433b'],
+ grill:['1598103442097-8b74394b95c6','1562967914-608f82629710','1544025162-d76694265947','1573080496219-bb080dd4f877'],
+ salat:['1512621776951-a57141f2eefd','1546069901-ba9599a7e63c','1540189549336-e6e99c3679fe'],
+ durum:['1600891964092-4316c288032e','1529006557810-274b9b2fc783','1626700051175-6818013e1d4f'],
+ drik:['1554866585-cd94860890b7','1622483767028-3f66f32aef97','1581636625402-29b2a704ef13']
+};
+function catImg(it,i,w){
+  const c=MCATS.find(x=>x[0]===it[0]);
+  const pool=IMG[c?c[2]:'pizza'];
+  return 'https://images.unsplash.com/photo-'+pool[i%pool.length]+'?q=80&w='+w+'&auto=format&fit=crop';
+}
+function itemImg(it,i,w){
+  if(it[5])return it[5];
+  const txt=(it[1]+' '+it[2]).toLowerCase(),cat=it[0];
+  const u=id=>'https://images.unsplash.com/photo-'+id+'?q=80&w='+w+'&auto=format&fit=crop';
+  if(cat==='Spydretter')return u('1529692236671-f1f6cf9683ba');
+  if(txt.includes('shawarma'))return u('1529006557810-274b9b2fc783');
+  if(cat==='Afghanske risretter')return u(['1596797038530-2c107229654b','1633945274405-b6c8069047b0','1563379091339-03b21ab4a4f8'][i%3]);
+  if(txt.includes('ris bowl'))return u('1546069901-ba9599a7e63c');
+  if(txt.includes('hotwings'))return u('1527477396000-e27163b481c2');
+  if(txt.includes('kebabmix'))return u('1600891964092-4316c288032e');
+  if(txt.includes('grillkylling'))return u('1598103442097-8b74394b95c6');
+  if(txt.includes('kentucky'))return u('1626082927389-6cd097cdc6ec');
+  if(txt.includes('nuggets')||txt.includes('mix box')||txt.includes('izabella'))return u('1562967914-608f82629710');
+  if(txt.includes('mozzarella sticks')||txt.includes('chili cheese'))return u('1531749668029-2db88e4276c7');
+  if(txt.includes('kyllingemix')||txt.includes('p\u00F8lsemix'))return u('1544025162-d76694265947');
+  if(cat==='Tilbeh\u00F8r'||cat==='Dyppelser'||it[1].toLowerCase().includes('pommes frites'))return u('1573080496219-bb080dd4f877');
+  if(cat==='Hjemmelavede burgere'||cat==='Burger'||txt.includes('cheeseburger menu')){
+    if(txt.includes('chicken'))return u('1606755962773-d324e0a13086');
+    if(txt.includes('vegetar'))return u('1520072959219-c595dc870360');
+    if(txt.includes('bacon'))return u('1553979459-d2229ba7433b');
+    if(txt.includes('dobbelt'))return u('1571091718767-18b5b1457add');
+    if(txt.includes('cheese'))return u('1550547660-d9450f859349');
+    return u('1568901346375-23c9450c58cd');
+  }
+  if(txt.includes('durum'))return u('1626700051175-6818013e1d4f');
+  if(txt.includes('sandwich'))return u('1528735602780-2552fd46c7af');
+  if(txt.includes('carbonara'))return u('1612874742237-6526221588e3');
+  if(txt.includes('spaghetti')||txt.includes('bolognese'))return u('1622973536968-3ead9e780960');
+  if(cat==='Pasta'||cat==='Pastaretter')return u(IMG.pasta[i%IMG.pasta.length]);
+  if(cat==='Salater'){
+    if(txt.includes('gr\u00E6sk'))return u('1540189549336-e6e99c3679fe');
+    if(txt.includes('reje'))return u('1551248429-40975aa4de74');
+    return u('1512621776951-a57141f2eefd');
+  }
+  if(cat==='Drikkevarer'){
+    if(txt.includes('cola'))return u('1554866585-cd94860890b7');
+    if(txt.includes('fanta'))return u('1624517452488-04869289c4ca');
+    if(txt.includes('cocio'))return u('1572490122747-3968b75cc699');
+    return u(IMG.drik[(i%2)+1]);
+  }
+  if(txt.includes('ananas'))return u('1565299624946-b28f40a0ae38');
+  if(txt.includes('pepperoni'))return u('1628840042765-356cda07504e');
+  if(cat==='Indbagt')return u('1593504049359-74330189a345');
+  return catImg(it,i,w);
+}
+const MCATS=[
+ ['Afghanske risretter','\u{1F35A}','salat'],['Pasta','\u{1F35D}','pasta'],['Spydretter','\u{1F362}','grill'],['Grill','\u{1F525}','grill'],['Shawarma','\u{1F32F}','durum'],['Hjemmelavede burgere','\u{1F354}','burger'],
+ ['Tilbeh\u00F8r','\u{1F35F}','grill'],['Drikkevarer','\u{1F964}','drik']
+];
+const MITEMS=[
+['Afghanske risretter','Challow Ba Qurma Kofta','Basmatiris med afghanske kødboller \u00B7 Saftige, hjemmelavede kødboller tilberedt i en fyldig afghansk tomat- og løgsauce med traditionelle krydderier. Serveres med dampkogte, luftige basmatiris. En klassisk afghansk favorit med masser af smag.',115,0,'img/kofta.jpg?v=2'],
+['Afghanske risretter','Challow Ba Qurma Gosht','Basmatiris med mørt lammekød \u00B7 Mørt lammekød, langtidsbraiseret i en traditionel afghansk gryderet med løg, tomater og aromatiske krydderier. Serveres med fine basmatiris og en fyldig, smagfuld sauce.',135,0,'img/gosht.jpg?v=2'],
+['Afghanske risretter','Challow Ba Qurma Murgh','Basmatiris med afghansk kyllingegryderet \u00B7 Saftige kyllingestykker tilberedt i en hjemmelavet sauce med løg, tomater, hvidløg og afghanske krydderier. En mildt krydret og fyldig gryderet serveret med dampkogte basmatiris.',119,0,'img/murgh.jpg?v=2'],
+['Afghanske risretter','Kabuli Pulao Ba Gosht','Afghansk festpilaf med mørt lammekød \u00B7 Vores klassiske afghanske festret med aromatiske basmatiris, mørt lammekød, søde karamelliserede gulerødder, saftige rosiner og ristede mandler. En udsøgt kombination af sødme, krydderier og mørt kød.',145,1,'img/kabuli.jpg?v=2'],
+['Pasta','Cremet Pasta med Kylling & Bacon','Kyllingepasta (caféklassikeren) \u00B7 Frisk fettuccine vendt i en fyldig flødesauce med kyllingebryst, sprødstegt bacon og ristede markchampignoner. Toppet med friskrevet parmesan og bredbladet persille.',129,1],
+['Pasta','Pasta med Kalvekødboller i Tomatsauce','Frisk spaghetti vendt i en fyldig og langtidssimret tomatsauce med hvidløg, oregano og frisk basilikum. Serveres med saftige, krydrede kalvekødboller og toppes med friskrevet parmesan.',129,0],
+['Pasta','Pasta med Oksefilet i Cremet Tomatsauce','Den fyldige og milde (tomat-flødesovs) \u00B7 Frisk fettuccine vendt i en fløjlsblød tomat- og flødesauce med hvidløg, frisk basilikum og møre strimler af oksefilet. Serveres med soltørrede tomater, rucola og parmesanflager.',149,0],
+['Spydretter','Tika Kabob','Møre, langtidsmarinerede lammekødspyd grillet over åben ild for en saftig midte og let røget skorpe. Serveres med krydrede basmatiris toppet med søde rosiner og gulerødder (Kabuli Pulao), frisk salat og kølende mynte-yoghurtdip.',189,1],
+['Spydretter','Kofta Kabob','Saftige, håndformede spyd af hakket okse- og lammekød med friske krydderurter, grillet gyldne og sprøde udenpå. Serveres med dampende basmatiris, grillede tomater, rødløgssalat og syrlig korianderchutney.',169,0],
+['Spydretter','Murgh Kabob','Yoghurtmarinerede kyllingespyd grillet over gløder, så kødet forbliver ekstra saftigt og mørt. Serveres med luftige basmatiris, grillede peberfrugter, frisk grøn salat og cremet hvidløgsdressing.',159,0],
+['Grill','Kebabmix','Serveres med salat og creme fraiche dressing',90,1,'img/kebabmix.jpg'],
+['Grill','Halv grillkylling','Serveres med pommes frites, ketchup og remoulade',99,0,'img/grillkylling.jpg'],
+['Grill','Kyllingemix','Serveres med salat og creme fraiche dressing',90,0,'img/kyllingemix.jpg'],
+['Shawarma','Kylling spyd','Saftig kylling fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',79,1,'img/kyllingspyd.jpg'],
+['Shawarma','Lamme spyd','M\u00F8rt lammek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',89,0,'img/kalvespyd.jpg'],
+['Shawarma','Kalve spyd','Kalvek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'img/kalvespyd.jpg'],
+['Shawarma','Okse shawarma','Oksek\u00F8d i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1756362847925-71c792d6729c?q=80&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Classic burger','Hjemmelavet b\u00F8f af 100% hakket oksek\u00F8d, salat, tomat, l\u00F8g og husets dressing',89,0],
+['Hjemmelavede burgere','Cheeseburger','Hjemmelavet oksek\u00F8dsb\u00F8f med cheddar, syltede agurker og husets dressing',95,1],
+['Hjemmelavede burgere','Bacon cheeseburger','Oksek\u00F8dsb\u00F8f, cheddar, spr\u00F8d bacon, salat og BBQ-dressing',105,0],
+['Hjemmelavede burgere','Dobbelt cheeseburger','To hjemmelavede b\u00F8ffer, dobbelt cheddar og husets dressing',125,0],
+['Hjemmelavede burgere','Chicken burger','Spr\u00F8d kyllingebryst, salat, tomat og chili-mayo',95,0],
+['Hjemmelavede burgere','Vegetar burger','Hjemmelavet gr\u00F8ntsagsb\u00F8f med salat, tomat og hummus',89,0],
+['Tilbeh\u00F8r','Pommes frites','',35,0],
+['Tilbeh\u00F8r','Naan br\u00F8d','',20,0],
+['Tilbeh\u00F8r','Hummus','',25,0],
+['Tilbeh\u00F8r','Hvidl\u00F8gsdressing','',8,0],
+['Tilbeh\u00F8r','Chili dressing','',8,0],
+['Drikkevarer','Coca-Cola 0,33 l','',19,0],
+['Drikkevarer','Pepsi Max 0,33 l','',19,0],
+['Drikkevarer','Fanta 0,33 l','',19,0],
+['Drikkevarer','Faxe Kondi 0,33 l','',19,0],
+['Drikkevarer','Coca-Cola 1,5 l','',45,1],
+['Drikkevarer','Fanta 1,5 l','',45,0],
+['Drikkevarer','Faxe Kondi 1,5 l','',45,0],
+['Drikkevarer','Cocio 0,40 l','',30,0]
+];
+const mRoot=document.getElementById('menuRoot'),mTabs=document.getElementById('mtabs');
+const mslug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+let tabsHtml='<button class="mtab active" data-cat="all">\u{1F37D}\uFE0F Alt</button>';
+MCATS.forEach(c=>tabsHtml+=`<button class="mtab" data-cat="${mslug(c[0])}">${c[1]} ${c[0]}</button>`);
+mTabs.innerHTML=tabsHtml;
+MCATS.forEach(c=>{
+  const items=MITEMS.filter(x=>x[0]===c[0]);
+  const pool=IMG[c[2]];
+  const cards=items.map((it,i)=>{
+    const img=itemImg(it,i,600);
+    return `<div class="mcard" data-i="${MITEMS.indexOf(it)}"><div class="mcard-img">${it[4]?'<span class="pop">\u2605 Popul\u00E6r</span>':''}<img loading="lazy" src="${img}" onerror="this.onerror=null;this.src='${catImg(it,i,600)}'" alt="${it[1]}"></div><div class="mcard-b"><div class="mcard-top"><h4>${it[1]}</h4><span class="mprice">${it[3]},-</span></div><p>${it[2]}</p><div class="buyrow"><div class="stepper"><button class="st-btn" data-minus>\u2212</button><span class="st-q">1</span><button class="st-btn add" data-plus>+</button></div><button class="addbtn" data-add="${MITEMS.indexOf(it)}">Tilf\u00F8j til kurv</button></div></div></div>`;
+  }).join('');
+  mRoot.insertAdjacentHTML('beforeend',`<div class="cat-block" data-block="${mslug(c[0])}"><h3 style="font-family:'Bebas Neue';font-size:34px;color:var(--ember);letter-spacing:.06em;margin-bottom:6px">${c[1]} ${c[0]}</h3><div class="cat-sub">${items.length} retter \u00B7 Billeder er illustrative</div><div class="mgrid">${cards}</div></div>`);
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.mtab');if(!t)return;
+  const root=t.closest('section')||document;
+  const cat=t.dataset.cat;
+  root.querySelectorAll('.cat-block').forEach(b=>b.style.display=(cat==='all'||b.dataset.block===cat)?'':'none');
+  root.querySelectorAll('.mtab').forEach(x=>x.classList.toggle('active',x.dataset.cat===cat));
+});
+
+/* ---------- Product page ---------- */
+function prodImg(it,w){
+  const idx=MITEMS.filter(x=>x[0]===it[0]).indexOf(it);
+  return itemImg(it,idx,w);
+}
+function openProduct(i){
+  const it=MITEMS[i];if(!it)return;
+  const cat=MCATS.find(c=>c[0]===it[0]);
+  const img=prodImg(it,1200);
+  oContent.innerHTML=`<div class="prod">
+    <div class="prod-img">${it[4]?'<span class="pop">\u2605 Popul\u00E6r</span>':''}<img src="${img}" onerror="this.onerror=null;this.src='${catImg(it,0,1200)}'" alt="${it[1]}"></div>
+    <div>
+      <div class="prod-kicker">${cat[1]} ${it[0]} \u00B7 The Food Spot</div>
+      <h2 class="prod-title">${it[1]}</h2>
+      <div class="prod-price">${it[3]},-</div>
+      <p class="prod-desc">${it[2]||'Frisklavet til din ordre \u2014 lige til at nyde.'}</p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:30px">
+        <div class="buyrow"><div class="stepper big"><button class="st-btn" data-minus>\u2212</button><span class="st-q">1</span><button class="st-btn add" data-plus>+</button></div><button type="button" class="btn btn-primary" data-add="${i}">\u{1F6D2} Tilf\u00F8j til kurv</button></div>
+        <a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-ghost">Wolt</a>
+        <a href="tel:+4591468220" class="btn btn-ghost" style="border-color:var(--gold);color:var(--gold)">\u260E Ring og bestil \u00B7 91 46 82 20</a>
+        <button type="button" class="btn btn-ghost" onclick="openPage('menu')">\u2190 Tilbage til menuen</button>
+      </div>
+      <p class="prod-meta">Billedet er illustrativt \u00B7 L\u00E5sbygade 24, 6000 Kolding</p>
+    </div>
+  </div>`;
+  oBg.style.backgroundImage='url('+img+')';
+  oBg.style.opacity='.15';
+  overlay.classList.add('open');
+  document.body.classList.add('no-scroll');
+  overlay.scrollTop=0;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('a,button'))return;
+  const card=e.target.closest('.mcard');
+  if(card&&card.dataset.i!==undefined)openProduct(+card.dataset.i);
+});
+
+/* ---------- Kurv ---------- */
+const CKEY='boomerang_cart', OKEY='boomerang_orders';
+let cart=[];try{cart=JSON.parse(localStorage.getItem(CKEY)||'[]');}catch(e){}
+const cFab=document.getElementById('cartFab'),cDrawer=document.getElementById('cartDrawer'),cBack=document.getElementById('cartBack');
+function cartSave(){localStorage.setItem(CKEY,JSON.stringify(cart));cartRender();}
+function cartRender(){
+  const n=cart.reduce((s,c)=>s+c.qty,0),t=cart.reduce((s,c)=>s+c.qty*c.pr,0);
+  document.getElementById('cartCount').textContent=n;
+  document.getElementById('cartTotal').textContent=t?t+',-':'';
+  document.getElementById('cartItems').innerHTML=cart.length?cart.map((c,idx)=>`<div class="c-item"><div><b>${c.qty}\u00D7</b> ${c.n}</div><div class="c-right"><span>${c.qty*c.pr},-</span><button data-cq="${idx}" data-d="-1">\u2212</button><button data-cq="${idx}" data-d="1">+</button></div></div>`).join(''):'<p class="c-empty">Kurven er tom</p>';
+  document.getElementById('cartSum').textContent=t+',-';
+}
+function cartAdd(i,qty){
+  qty=qty||1;
+  const it=MITEMS[i];if(!it)return;
+  const x=cart.find(c=>c.i===i);
+  if(x)x.qty+=qty;else cart.push({i:i,n:it[1],pr:it[3],qty:qty});
+  cartSave();
+  cFab.style.transform='scale(1.12)';setTimeout(()=>cFab.style.transform='',200);
+}
+function cartResetView(){
+  document.getElementById('cartItems').style.display='';
+  document.querySelector('.c-total').style.display='';
+  document.getElementById('cForm').style.display='';
+  document.getElementById('cDone').style.display='none';
+}
+function cartOpen(){cartResetView();cDrawer.classList.add('open');cBack.classList.add('open');}
+function cartCloseFn(){cDrawer.classList.remove('open');cBack.classList.remove('open');}
+cFab.addEventListener('click',cartOpen);
+cBack.addEventListener('click',cartCloseFn);
+document.getElementById('cartClose').addEventListener('click',cartCloseFn);
+(function(){
+  const sel=document.getElementById('cWhen');
+  for(let m=15*60+30;m<=21*60;m+=15){
+    const h=Math.floor(m/60),mm=(''+(m%60)).padStart(2,'0');
+    const o=document.createElement('option');o.textContent=h+':'+mm;sel.appendChild(o);
+  }
+})();
+document.getElementById('cWhenSel').addEventListener('change',e=>{
+  document.getElementById('cWhenWrap').style.display=e.target.value==='Vælg tidspunkt'?'block':'none';
+});
+document.getElementById('cMode').addEventListener('change',e=>{
+  document.getElementById('cAdrWrap').style.display=e.target.value==='Levering'?'block':'none';
+});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-plus]')){const el=e.target.closest('.buyrow').querySelector('.st-q');el.textContent=+el.textContent+1;return;}
+  if(e.target.closest('[data-minus]')){const el=e.target.closest('.buyrow').querySelector('.st-q');el.textContent=Math.max(1,+el.textContent-1);return;}
+  const add=e.target.closest('[data-add]');
+  if(add){const row=add.closest('.buyrow');const n=row?+row.querySelector('.st-q').textContent:1;cartAdd(+add.dataset.add,n);if(row)row.querySelector('.st-q').textContent=1;return;}
+  const q=e.target.closest('[data-cq]');
+  if(q){const c=cart[+q.dataset.cq];if(!c)return;c.qty+=+q.dataset.d;if(c.qty<1)cart.splice(+q.dataset.cq,1);cartSave();}
+});
+document.getElementById('cSend').addEventListener('click',()=>{
+  if(!cart.length){alert('Kurven er tom');return;}
+  const navn=document.getElementById('cNavn').value.trim(),tlf=document.getElementById('cTlf').value.trim();
+  const mode=document.getElementById('cMode').value,adr=document.getElementById('cAdr').value.trim();
+  if(!navn||!tlf){alert('Udfyld navn og telefon');return;}
+  if(mode==='Levering'&&!adr){alert('Udfyld leveringsadresse');return;}
+  let o=[];try{o=JSON.parse(localStorage.getItem(OKEY)||'[]');}catch(e){}
+  const num=o.reduce((m,x)=>Math.max(m,x.n||100),100)+1;
+  o.push({n:num,t:Date.now(),status:'ny',items:cart.map(c=>({qty:c.qty,n:c.n})),total:cart.reduce((s,c)=>s+c.qty*c.pr,0),mode:mode,kunde:{navn:navn,tlf:tlf,adresse:mode==='Levering'?adr:''},when:(document.getElementById('cWhenSel').value==='Hurtigst muligt'?'Hurtigst muligt':(mode==='Levering'?'Leveres kl. ':'Afhentes kl. ')+document.getElementById('cWhen').value),kommentar:document.getElementById('cKom').value.trim()});
+  localStorage.setItem(OKEY,JSON.stringify(o));
+  cart=[];cartSave();
+  const mine=myOrders();mine.push(num);localStorage.setItem('boomerang_myorders',JSON.stringify(mine.slice(-5)));
+  renderTrack();
+  document.getElementById('cartItems').style.display='none';
+  document.querySelector('.c-total').style.display='none';
+  document.getElementById('cForm').style.display='none';
+  document.getElementById('cDoneNum').textContent='Ordre #'+num+' \u00B7 '+mode;
+  document.getElementById('cDone').style.display='block';
+  ['cNavn','cTlf','cAdr','cKom'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cAdrWrap').style.display='none';
+  document.getElementById('cMode').value='Afhentning';
+  document.getElementById('cWhenSel').value='Hurtigst muligt';
+  document.getElementById('cWhenWrap').style.display='none';
+});
+document.getElementById('cAgain').addEventListener('click',()=>{cartResetView();cartCloseFn();});
+cartRender();
+
+/* ---------- Ordre-tracking (kunde) ---------- */
+const TSTEPS=[['ny','\u{1F4E5}','Modtaget'],['tilberedning','\u{1F468}\u200D\u{1F373}','Tilberedes'],['klar','\u2714','Klar'],['afsluttet','\u{1F4E6}','Afsluttet']];
+function myOrders(){try{return JSON.parse(localStorage.getItem('boomerang_myorders')||'[]');}catch(e){return[];}}
+function renderTrack(){
+  const wi=document.getElementById('waitInfo');
+  const wt=localStorage.getItem('boomerang_wait');
+  if(wi){if(wt){wi.style.display='block';wi.textContent='\u23F1 Aktuel ventetid lige nu: ca. '+wt+' min';}else wi.style.display='none';}
+  const wrap=document.getElementById('trackWrap');if(!wrap)return;
+  let orders=[];try{orders=JSON.parse(localStorage.getItem(OKEY)||'[]');}catch(e){}
+  const mine=myOrders();
+  const act=orders.filter(o=>mine.includes(o.n)).sort((a,b)=>b.t-a.t);
+  const o=act[0];
+  if(!o){wrap.innerHTML='';return;}
+  const idx=Math.max(0,TSTEPS.findIndex(t=>t[0]===o.status));
+  const lastLbl=o.mode==='Levering'?'Leveret':'Afhentet';
+  wrap.innerHTML=`<div class="track">
+    <h4>F\u00F8lg din ordre</h4>
+    <div class="tnum">#${o.n} \u00B7 ${o.mode} \u00B7 ${o.when}</div>
+    <div class="tsteps"><div class="tbar" style="width:${(idx/3*76).toFixed(1)}%"></div>${TSTEPS.map((t,i)=>`<div class="tstep ${i<=idx?'done':''} ${i===idx&&o.status!=='afsluttet'?'cur':''}"><div class="dot">${t[1]}</div><small>${i===3?lastLbl:t[2]}</small></div>`).join('')}</div>
+    ${o.status==='klar'?`<div class="tready">Din mad er klar${o.mode==='Levering'?' og p\u00E5 vej til dig!':' til afhentning!'} \u{1F525}</div>`:''}
+    ${o.status==='afsluttet'?`<div class="tready" style="color:#5ee492">Tak for din bestilling \u2014 velbekomme! \u{1F44B}</div>`:''}
+  </div>`;
+}
+setInterval(renderTrack,2500);
+window.addEventListener('storage',e=>{if(e.key===OKEY)renderTrack();});
+renderTrack();
+
+/* ---------- Fullscreen section pages ---------- */
+const pageBgs={
+  menu:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?q=80&w=1600&auto=format&fit=crop',
+  om:'https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=1600&auto=format&fit=crop',
+  tider:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1600&auto=format&fit=crop',
+  kontakt:'https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1600&auto=format&fit=crop',
+  bestil:'https://images.unsplash.com/photo-1639737611208-a01d87b78605?q=80&w=1600&auto=format&fit=crop'
+};
+const overlay=document.getElementById('overlay'),oBg=document.getElementById('overlayBg'),oContent=document.getElementById('overlayContent');
+function openPage(id){
+  const sec=document.getElementById(id);
+  if(!sec||!pageBgs[id])return;
+  const clone=sec.cloneNode(true);
+  clone.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+  clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  clone.classList.remove('menu-section','location');
+  clone.style.background='transparent';
+  clone.style.padding='0';
+  oContent.innerHTML='';
+  oContent.appendChild(clone);
+  oBg.style.backgroundImage='url('+pageBgs[id]+')';
+  oBg.style.opacity='';
+  overlay.classList.add('open');
+  document.body.classList.add('no-scroll');
+  overlay.scrollTop=0;
+}
+function closePage(){
+  overlay.classList.remove('open');
+  document.body.classList.remove('no-scroll');
+}
+document.getElementById('overlayClose').addEventListener('click',closePage);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePage();});
+function handleAnchor(e){
+  const a=e.target.closest('a[href^="#"]');
+  if(!a)return;
+  const id=a.getAttribute('href').slice(1);
+  if(pageBgs[id]){e.preventDefault();openPage(id);}
+}
+document.addEventListener('click',handleAnchor);
+
+/* ---------- Mobile toggle ---------- */
+document.getElementById('mtoggle').addEventListener('click',()=>{
+  alert('THE FOOD SPOT\n\nOm os · Menukort · Åbningstider · Find os\n\nLåsbygade 24, 6000 Kolding\nTlf. 91 46 82 20\nBestil online: just-eat.dk/menu/boomerang-pizza');
+});
+
+/* ---------- Husets favoritter ---------- */
+(function(){
+  const names=['Kabuli Pulao Ba Gosht','Tika Kabob','Kylling spyd'];
+  const row=document.getElementById('favRow');if(!row)return;
+  row.innerHTML=names.map(n=>{const i=MITEMS.findIndex(x=>x[1]===n);if(i<0)return'';const it=MITEMS[i];
+    return `<div class="mcard fav-card" data-i="${i}"><div class="mcard-img"><img loading="lazy" src="${itemImg(it,i,600)}" alt="${it[1]}"></div><div class="fav-body"><div class="fav-cat">${it[0]}</div><div class="fav-name">${it[1]}</div><div class="fav-price">${it[3]},-</div></div></div>`;}).join('');
+})();
+</script>
+</body>
+</html>
