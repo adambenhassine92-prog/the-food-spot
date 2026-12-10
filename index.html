@@ -429,7 +429,7 @@ html,body{overflow-x:hidden;max-width:100%}
       <div class="about-copy">
         <p class="reveal">Hos The Food Spot på Låsbygade i Kolding møder det afghanske køkken moderne streetfood. Vi serverer klassiske risretter som Kabuli Pulao, saftige spyd fra grillen, shawarma, cremede pastaretter og hjemmelavede burgere — lavet med omhu og til hele familien.</p>
         <p class="reveal d1">Vi bruger kun friske råvarer: brød fra bageren, kød fra slagteren og dressinger, vi laver selv. Alt tilberedes først, når du bestiller.</p>
-        <p class="reveal d1">Bestil online eller hent selv — vi leverer alle ugens dage kl. 15.30–21.00.</p>
+        <p class="reveal d1">Bestil online eller hent selv — vi har åbent alle dage fra kl. 15.00 til 23.00 – fredag og lørdag helt til midnat.</p>
         <p class="sig reveal d2">— Holdet bag The Food Spot</p>
       </div>
       <div class="about-visual reveal d1">
@@ -477,13 +477,13 @@ html,body{overflow-x:hidden;max-width:100%}
         <p style="color:var(--muted);margin-top:24px;max-width:320px;font-weight:300">Vi leverer i hele åbningstiden. Bestil online eller kom forbi og hent selv.</p>
       </div>
       <ul class="hours-list">
-        <li data-day="1"><span class="day">Mandag</span><span class="time">15.30 – 21.00</span></li>
-        <li data-day="2"><span class="day">Tirsdag</span><span class="time">15.30 – 21.00</span></li>
-        <li data-day="3"><span class="day">Onsdag</span><span class="time">15.30 – 21.00</span></li>
-        <li data-day="4"><span class="day">Torsdag</span><span class="time">15.30 – 21.00</span></li>
-        <li data-day="5"><span class="day">Fredag</span><span class="time">15.30 – 21.00</span></li>
-        <li data-day="6"><span class="day">Lørdag</span><span class="time">15.30 – 21.00</span></li>
-        <li data-day="0"><span class="day">Søndag</span><span class="time">15.30 – 21.00</span></li>
+        <li data-day="1"><span class="day">Mandag</span><span class="time">15.00 – 23.00</span></li>
+        <li data-day="2"><span class="day">Tirsdag</span><span class="time">15.00 – 23.00</span></li>
+        <li data-day="3"><span class="day">Onsdag</span><span class="time">15.00 – 23.00</span></li>
+        <li data-day="4"><span class="day">Torsdag</span><span class="time">15.00 – 23.00</span></li>
+        <li data-day="5"><span class="day">Fredag</span><span class="time">15.00 – 00.00</span></li>
+        <li data-day="6"><span class="day">Lørdag</span><span class="time">15.00 – 00.00</span></li>
+        <li data-day="0"><span class="day">Søndag</span><span class="time">15.00 – 23.00</span></li>
       </ul>
     </div>
   </div>
@@ -505,7 +505,7 @@ html,body{overflow-x:hidden;max-width:100%}
         <div class="row"><span class="ico">⌖</span><div><div class="t">Adresse</div><div class="s">Låsbygade 5, 6000 Kolding, Danmark</div></div></div>
         <div class="row"><span class="ico">☎</span><div><div class="t">Telefon</div><div class="s"><a href="tel:+4561102066">+45 61 10 20 66</a></div></div></div>
         <div class="row"><span class="ico">✦</span><div><div class="t">Online bestilling</div><div class="s">Bestil online — levering eller afhentning</div></div></div>
-        <div class="row"><span class="ico">◷</span><div><div class="t">Levering</div><div class="s">Alle dage 15.30 – 21.00</div></div></div>
+        <div class="row"><span class="ico">◷</span><div><div class="t">Levering</div><div class="s">Søn–tors 15.00 – 23.00 · Fre–lør 15.00 – 00.00</div></div></div>
         <div style="margin-top:26px"><a href="#menu" class="btn btn-primary">Bestil online →</a></div>
       </div>
       <div class="map">
@@ -534,7 +534,7 @@ html,body{overflow-x:hidden;max-width:100%}
     <div class="foot-grid">
       <div>
         <div class="logo" style="display:flex;align-items:center;gap:14px"><img src="img/logo2.png" alt="The Food Spot" class="foot-logo"></div>
-        <p>Afghansk mad og streetfood i hjertet af Kolding. Risretter, burgere, shawarma og meget mere — hver dag fra 15.30.</p>
+        <p>Afghansk mad og streetfood i hjertet af Kolding. Risretter, burgere, shawarma og meget mere — hver dag fra kl. 15.00.</p>
       </div>
       <div>
         <h4>Menu</h4>
@@ -880,7 +880,8 @@ cBack.addEventListener('click',cartCloseFn);
 document.getElementById('cartClose').addEventListener('click',cartCloseFn);
 (function(){
   const sel=document.getElementById('cWhen');
-  for(let m=15*60+30;m<=21*60;m+=15){
+  const wd=new Date().getDay(),endM=(wd===5||wd===6)?23*60+45:22*60+45;
+  for(let m=15*60;m<=endM;m+=15){
     const h=Math.floor(m/60),mm=(''+(m%60)).padStart(2,'0');
     const o=document.createElement('option');o.textContent=h+':'+mm;sel.appendChild(o);
   }
