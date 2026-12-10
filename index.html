@@ -1056,7 +1056,8 @@ const HJUL_PR=[
   {t:'-10%',c:'FOOD10',pct:10},{t:'-15%',c:'FOOD15',pct:15}
 ];
 function hjulToday(){const d=new Date();return (''+d.getDate()).padStart(2,'0')+(''+(d.getMonth()+1)).padStart(2,'0');}
-function hjulPrize(){try{const p=JSON.parse(localStorage.getItem(HJUL_KEY)||'null');return p&&p.day===hjulToday()?p:null;}catch(e){return null;}}
+function hjulPrize(){try{const p=JSON.parse(localStorage.getItem(HJUL_KEY)||'null');return p&&p.day===hjulToday()&&!p.none?p:null;}catch(e){return null;}}
+function hjulPlayedNone(){try{const p=JSON.parse(localStorage.getItem(HJUL_KEY)||'null');return !!(p&&p.day===hjulToday()&&p.none);}catch(e){return false;}}
 function hjulDiscount(t){const p=hjulPrize();return p&&p.pct?Math.round(t*p.pct/100):0;}
 function hjulTxt(){const p=hjulPrize();return p?p.t+' (kode '+p.c+')':'';}
 (function(){
@@ -1104,19 +1105,30 @@ function hjulTxt(){const p=hjulPrize();return p?p.t+' (kode '+p.c+')':'';}
   let rot=0,spinning=false;
   function refresh(){
     const sp=document.getElementById('hjSpin'),win=document.getElementById('hjWin'),p=hjulPrize();
-    if(p){sp.style.display='none';showWon(p);}else{sp.style.display='';sp.disabled=false;win.innerHTML='';}
+    if(p){sp.style.display='none';showWon(p);}else if(hjulPlayedNone()){sp.style.display='none';win.innerHTML='<div class="big">Dagens gevinster er brugt</div><p style="margin-top:12px">Prøv igen i morgen!</p>';}else{sp.style.display='';sp.disabled=false;win.innerHTML='';}
   }
-  function spin(){
+  function hjulDevice(){try{let d=localStorage.getItem('tfs_dev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));localStorage.setItem('tfs_dev',d);}return d;}catch(e){return 'anon-'+Date.now();}}
+  function animateTo(i,done){rot+=360*6+(360-(i*45+22.5))-(rot%360);document.getElementById('hjWheel').style.transform='rotate('+rot+'deg)';setTimeout(done,4700);}
+  function hjulMsg(html){const sp=document.getElementById('hjSpin');sp.style.display='none';document.getElementById('hjWin').innerHTML=html;}
+  function savePrize(p){try{localStorage.setItem(HJUL_KEY,JSON.stringify(p));}catch(e){}spinning=false;showWon(p);if(typeof cartRender==='function')cartRender();}
+  async function spin(){
     if(spinning||hjulPrize()){refresh();return;}
     spinning=true;document.getElementById('hjSpin').disabled=true;
+    let r=null;
+    if(location.protocol.startsWith('http')){
+      try{const res=await fetch('/api/spin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:hjulDevice()})});if(res.status!==404&&res.status!==503)r=await res.json();}catch(e){}
+    }
+    if(r&&r.status==='win'){
+      animateTo(r.index,()=>savePrize({t:r.t,c:r.code,pct:r.pct||0,day:hjulToday()}));return;
+    }
+    if(r&&r.status==='soldout'){
+      animateTo(Math.floor(Math.random()*N),()=>{spinning=false;try{localStorage.setItem(HJUL_KEY,JSON.stringify({none:1,day:hjulToday()}))}catch(e){}hjulMsg('😕 Ærgerligt!<div class="big">Dagens gevinster er brugt</div><p style="margin-top:12px">Der er 10 gevinster om dagen. Prøv igen i morgen!</p>');});return;
+    }
+    if(r&&r.status==='already'){spinning=false;hjulMsg('<div class="big">Du har allerede drejet i dag</div><p style="margin-top:12px">Kom tilbage i morgen og prøv igen.</p>');return;}
+    if(r&&r.error){spinning=false;document.getElementById('hjSpin').disabled=false;hjulMsg('<p>Hjulet kunne ikke drejes lige nu. Prøv igen om lidt.</p>');document.getElementById('hjSpin').style.display='';return;}
+    // Ingen server (fx lokal fil): lokal tilstand
     const i=Math.floor(Math.random()*N);
-    rot+=360*6+(360-(i*45+22.5))-(rot%360);
-    document.getElementById('hjWheel').style.transform='rotate('+rot+'deg)';
-    setTimeout(()=>{
-      const pr=HJUL_PR[i],p={t:pr.t,c:pr.c+'-'+hjulToday(),pct:pr.pct||0,day:hjulToday()};
-      try{localStorage.setItem(HJUL_KEY,JSON.stringify(p));}catch(e){}
-      spinning=false;showWon(p);if(typeof cartRender==='function')cartRender();
-    },4700);
+    animateTo(i,()=>{const pr=HJUL_PR[i];savePrize({t:pr.t,c:pr.c+'-'+hjulToday(),pct:pr.pct||0,day:hjulToday()});});
   }
   function showWon(p){
     document.getElementById('hjSpin').style.display='none';
