@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>THE FOOD SPOT · Afghansk mad &amp; streetfood i Kolding</title>
 <meta name="description" content="The Food Spot — afghansk mad og streetfood i hjertet af Kolding. Menukort, takeaway, online bestilling og åbningstider. Låsbygade 24, 6000 Kolding." />
-<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="icon" type="image/png" href="img/logo2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0b0907;
-  --bg-2:#13100c;
-  --cream:#f4ece0;
+  --bg:#070606;
+  --bg-2:#100e0d;
+  --cream:#f6ece2;
   --muted:#a59786;
-  --ember:#ff6f06;
-  --ember-2:#ff9a3d;
-  --gold:#ffa94d;
+  --ember:#f23102;
+  --ember-2:#ff5a2a;
+  --gold:#ff6a3d;
   --line:rgba(244,236,224,.12);
   --maxw:1240px;
 }
@@ -49,10 +49,10 @@ img{display:block;max-width:100%}
 /* ---------- Nav ---------- */
 nav{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;align-items:center;justify-content:space-between;
   padding:22px 28px;transition:padding .4s ease, background .4s ease, backdrop-filter .4s ease;}
-nav.scrolled{padding:12px 28px;background:rgba(11,9,7,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+nav.scrolled{padding:12px 28px;background:rgba(7,6,6,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
 nav .logo{font-family:'Bebas Neue';font-size:30px;letter-spacing:.14em;display:flex;align-items:center;gap:10px}
 nav .logo .dot{width:11px;height:11px;border-radius:50%;background:var(--ember);box-shadow:0 0 16px var(--ember);animation:pulse 2.2s infinite}
-.logo-mark{filter:drop-shadow(0 0 10px rgba(255,111,6,.45));transition:transform .5s}
+.logo-mark{filter:drop-shadow(0 0 10px rgba(242,49,2,.45));transition:transform .5s}
 .logo:hover .logo-mark{transform:rotate(-15deg)}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
 nav ul{display:flex;gap:30px;list-style:none;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
@@ -61,7 +61,7 @@ nav ul a::after{content:'';position:absolute;left:0;bottom:-6px;height:1px;width
 nav ul a:hover{color:var(--cream)}
 nav ul a:hover::after{width:100%}
 nav .book{border:1px solid var(--ember);color:var(--cream);padding:9px 20px;border-radius:40px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;transition:.3s}
-nav .book:hover{background:var(--ember);box-shadow:0 0 30px rgba(255,111,6,.5)}
+nav .book:hover{background:var(--ember);box-shadow:0 0 30px rgba(242,49,2,.5)}
 .menu-toggle{display:none}
 @media(max-width:860px){nav ul,nav .book{display:none}.menu-toggle{display:block;font-size:26px;cursor:pointer}}
 
@@ -70,20 +70,20 @@ nav .book:hover{background:var(--ember);box-shadow:0 0 30px rgba(255,111,6,.5)}
 .hero-bg{position:absolute;inset:-12% 0;z-index:-2;will-change:transform;
   background:url("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=1600&auto=format&fit=crop") center/cover;}
 .hero-bg::after{content:'';position:absolute;inset:0;
-  background:radial-gradient(120% 90% at 70% 20%,transparent,rgba(11,9,7,.55) 55%,var(--bg) 92%),
-             linear-gradient(180deg,rgba(11,9,7,.55),rgba(11,9,7,.2) 40%,var(--bg));}
+  background:radial-gradient(120% 90% at 70% 20%,transparent,rgba(7,6,6,.55) 55%,var(--bg) 92%),
+             linear-gradient(180deg,rgba(7,6,6,.55),rgba(7,6,6,.2) 40%,var(--bg));}
 .hero .glow{position:absolute;width:620px;height:620px;right:-120px;top:8%;z-index:-1;
-  background:radial-gradient(circle,rgba(255,111,6,.4),transparent 65%);filter:blur(20px);}
+  background:radial-gradient(circle,rgba(242,49,2,.4),transparent 65%);filter:blur(20px);}
 .hero-inner{position:relative;z-index:3;padding-top:80px}
 .eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
 .eyebrow .bar{width:46px;height:1px;background:var(--gold)}
 .hero h1{font-family:'Bebas Neue';font-size:clamp(60px,13vw,200px);line-height:.82;letter-spacing:.01em}
-.hero h1 .flicker{color:var(--ember);text-shadow:0 0 44px rgba(255,111,6,.55)}
+.hero h1 .flicker{color:var(--ember);text-shadow:0 0 44px rgba(242,49,2,.55)}
 .hero p.lead{max-width:520px;margin:30px 0 40px;font-size:clamp(16px,2vw,20px);color:var(--cream);font-weight:300}
 .hero-cta{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:16px 32px;border-radius:50px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;transition:.35s;cursor:pointer;border:none}
-.btn-primary{background:linear-gradient(135deg,var(--ember),var(--ember-2));color:#fff;box-shadow:0 12px 40px rgba(255,111,6,.35)}
-.btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 50px rgba(255,111,6,.55)}
+.btn-primary{background:linear-gradient(135deg,var(--ember),var(--ember-2));color:#fff;box-shadow:0 12px 40px rgba(242,49,2,.35)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 50px rgba(242,49,2,.55)}
 .btn-ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}
 .btn-ghost:hover{border-color:var(--cream)}
 .scroll-hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);font-size:11px;letter-spacing:.3em;text-transform:uppercase}
@@ -117,7 +117,7 @@ section.block{position:relative;z-index:2;padding:130px 0}
 .about-visual{position:relative}
 .about-visual .img-main{border-radius:14px;overflow:hidden;height:560px}
 .about-visual .img-main img{height:100%;width:100%;object-fit:cover;will-change:transform}
-.about-visual .badge{position:absolute;bottom:-30px;left:-30px;background:var(--ember);color:#fff;border-radius:50%;width:150px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 20px 50px rgba(255,111,6,.4)}
+.about-visual .badge{position:absolute;bottom:-30px;left:-30px;background:var(--ember);color:#fff;border-radius:50%;width:150px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 20px 50px rgba(242,49,2,.4)}
 .about-visual .badge b{font-family:'Bebas Neue';font-size:34px;line-height:1}
 .about-visual .badge small{font-size:10px;letter-spacing:.18em;text-transform:uppercase}
 @media(max-width:860px){.about-grid{grid-template-columns:1fr;gap:50px}.about-visual .img-main{height:420px}}
@@ -169,16 +169,16 @@ section.block{position:relative;z-index:2;padding:130px 0}
 .loc-info .row .t{font-weight:500}
 .loc-info .row .s{color:var(--muted);font-size:14px;font-weight:300}
 .map{position:relative;min-height:440px;background:#0d0b09 url("https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1200&auto=format&fit=crop") center/cover;filter:grayscale(.3) contrast(1.05)}
-.map::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,111,6,.18),rgba(11,9,7,.55))}
+.map::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(242,49,2,.18),rgba(7,6,6,.55))}
 .map .pin{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:3;text-align:center}
-.map .pin .dot{width:18px;height:18px;border-radius:50%;background:var(--ember);margin:0 auto;box-shadow:0 0 0 0 rgba(255,111,6,.6);animation:ping 1.8s infinite}
+.map .pin .dot{width:18px;height:18px;border-radius:50%;background:var(--ember);margin:0 auto;box-shadow:0 0 0 0 rgba(242,49,2,.6);animation:ping 1.8s infinite}
 .map .pin .lbl{margin-top:10px;font-family:'Bebas Neue';letter-spacing:.1em;background:var(--bg);padding:5px 12px;border-radius:6px;font-size:15px}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,111,6,.6)}70%{box-shadow:0 0 0 26px rgba(255,111,6,0)}100%{box-shadow:0 0 0 0 rgba(255,111,6,0)}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(242,49,2,.6)}70%{box-shadow:0 0 0 26px rgba(242,49,2,0)}100%{box-shadow:0 0 0 0 rgba(242,49,2,0)}}
 @media(max-width:860px){.loc-grid{grid-template-columns:1fr}.loc-info{padding:40px}}
 
 /* ---------- Order CTA ---------- */
 .order{position:relative;overflow:hidden;text-align:center}
-.order .glow{position:absolute;width:700px;height:700px;left:50%;transform:translateX(-50%);bottom:-350px;z-index:0;background:radial-gradient(circle,rgba(255,111,6,.22),transparent 65%)}
+.order .glow{position:absolute;width:700px;height:700px;left:50%;transform:translateX(-50%);bottom:-350px;z-index:0;background:radial-gradient(circle,rgba(242,49,2,.22),transparent 65%)}
 .order-inner{position:relative;z-index:2;max-width:720px;margin:0 auto}
 .order h2{font-family:'Bebas Neue';font-size:clamp(50px,8vw,120px);line-height:.86;margin-bottom:20px}
 .order p{color:var(--muted);margin-bottom:36px;font-weight:300}
@@ -193,7 +193,7 @@ section.block{position:relative;z-index:2;padding:130px 0}
 .cat-sub{color:var(--muted);font-size:14px;margin-bottom:24px}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .mcard{background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s}
-.mcard:hover{transform:translateY(-8px);border-color:rgba(255,111,6,.55);box-shadow:0 30px 60px -28px rgba(255,111,6,.6)}
+.mcard:hover{transform:translateY(-8px);border-color:rgba(242,49,2,.55);box-shadow:0 30px 60px -28px rgba(242,49,2,.6)}
 .mcard-img{height:190px;overflow:hidden;position:relative;background:#1a1510}
 .mcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
 .mcard:hover .mcard-img img{transform:scale(1.08)}
@@ -209,7 +209,7 @@ section.block{position:relative;z-index:2;padding:130px 0}
 /* ---------- Product page ---------- */
 .mcard{cursor:pointer}
 .prod{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;min-height:75vh}
-.prod-img{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(255,111,6,.5);border:1px solid var(--line)}
+.prod-img{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(242,49,2,.5);border:1px solid var(--line)}
 .prod-img img{width:100%;height:480px;object-fit:cover}
 .prod-kicker{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
 .prod-title{font-family:'Bebas Neue';font-size:clamp(44px,6vw,84px);line-height:.9}
@@ -219,9 +219,9 @@ section.block{position:relative;z-index:2;padding:130px 0}
 @media(max-width:860px){.prod{grid-template-columns:1fr;gap:30px;min-height:auto}.prod-img img{height:300px}}
 
 /* ---------- Kurv ---------- */
-.addbtn{background:rgba(255,111,6,.14);border:1px solid rgba(255,111,6,.5);color:var(--ember-2);border-radius:50px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;margin-top:12px;font-family:inherit;transition:.25s}
+.addbtn{background:rgba(242,49,2,.14);border:1px solid rgba(242,49,2,.5);color:var(--ember-2);border-radius:50px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;margin-top:12px;font-family:inherit;transition:.25s}
 .addbtn:hover{background:var(--ember);color:#fff}
-.cart-fab{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--ember),var(--ember-2));color:#fff;padding:15px 24px;border-radius:50px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 14px 40px rgba(255,111,6,.5);transition:transform .25s}
+.cart-fab{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--ember),var(--ember-2));color:#fff;padding:15px 24px;border-radius:50px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 14px 40px rgba(242,49,2,.5);transition:transform .25s}
 .cart-fab:hover{transform:translateY(-3px)}
 .cart-fab .cnt{background:rgba(0,0,0,.3);border-radius:50px;padding:2px 10px;font-size:13px}
 .cart-back{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:390;opacity:0;pointer-events:none;transition:.3s}
@@ -244,7 +244,7 @@ section.block{position:relative;z-index:2;padding:130px 0}
 /* ---------- Stepper + splash ---------- */
 .buyrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 .stepper{display:inline-flex;align-items:center;gap:14px;background:rgba(244,236,224,.04);border:1px solid var(--line);border-radius:50px;padding:5px}
-.st-btn{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,111,6,.5);background:transparent;color:var(--ember-2);font-size:17px;cursor:pointer;transition:.2s;line-height:1}
+.st-btn{width:32px;height:32px;border-radius:50%;border:1px solid rgba(242,49,2,.5);background:transparent;color:var(--ember-2);font-size:17px;cursor:pointer;transition:.2s;line-height:1}
 .st-btn:hover{background:var(--ember);color:#fff}
 .st-btn.add{background:linear-gradient(135deg,var(--ember),var(--ember-2));color:#fff;border:none}
 .st-q{font-family:'Bebas Neue';font-size:20px;color:var(--cream);min-width:22px;text-align:center}
@@ -254,20 +254,20 @@ section.block{position:relative;z-index:2;padding:130px 0}
 .c-form textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--cream);margin-bottom:12px;font-family:inherit;font-size:14px;resize:vertical}
 .c-form textarea:focus{outline:none;border-color:var(--ember)}
 .splash{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .5s}
-.splash-logo{width:220px;height:auto;animation:splashin 1s cubic-bezier(.22,1,.36,1)}
-.nav-logo{height:58px;width:auto;display:block}
-.foot-logo{width:170px;height:auto;display:block}
-.hero-logo{width:clamp(220px,34vw,460px);height:auto;display:block;filter:drop-shadow(0 0 40px rgba(255,111,6,.35))}
+.splash-logo{width:300px;height:auto;animation:splashin 1s cubic-bezier(.22,1,.36,1)}
+.nav-logo{height:46px;width:auto;display:block}
+.foot-logo{width:220px;height:auto;display:block}
+.hero-logo{width:clamp(220px,34vw,460px);height:auto;display:block;filter:drop-shadow(0 0 40px rgba(242,49,2,.35))}
 .hero-inner{text-align:center;display:flex;flex-direction:column;align-items:center}
 .hero-inner .eyebrow{justify-content:center}
 .hero p.lead{margin-left:auto!important;margin-right:auto!important}
 .hero-cta{justify-content:center}
-.hero h1 .spot{color:var(--ember);text-shadow:0 0 44px rgba(255,111,6,.45)}
+.hero h1 .spot{color:var(--ember);text-shadow:0 0 44px rgba(242,49,2,.45)}
 .lead-pro{margin:34px auto 42px;text-align:center}
 .lp-title{font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-weight:500}
 .lp-list{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 0;padding:0;margin:0}
 .lp-list li{font-size:clamp(18px,2.2vw,24px);font-weight:400;color:var(--cream);letter-spacing:.01em;padding:0 22px;position:relative}
-.lp-list li+li::before{content:'';position:absolute;left:-4px;top:50%;width:8px;height:8px;border-radius:50%;background:var(--ember);transform:translateY(-50%);box-shadow:0 0 12px rgba(255,111,6,.6)}
+.lp-list li+li::before{content:'';position:absolute;left:-4px;top:50%;width:8px;height:8px;border-radius:50%;background:var(--ember);transform:translateY(-50%);box-shadow:0 0 12px rgba(242,49,2,.6)}
 .mcard-img img{object-position:center}
 .favs{margin:0 0 34px}
 .favs-title{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-weight:600}
@@ -281,7 +281,7 @@ section.block{position:relative;z-index:2;padding:130px 0}
 @media(max-width:860px){.favs-row{grid-template-columns:1fr}
  .order-bar{display:block;position:fixed;left:16px;right:120px;bottom:24px;z-index:299;text-align:center;padding:15px 16px;border-radius:999px;background:#fff;color:#0b0907;font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}}
 .splash.hide{opacity:0;pointer-events:none}
-.splash svg{width:130px;height:130px;filter:drop-shadow(0 0 30px rgba(255,111,6,.5));animation:splashin 1s cubic-bezier(.22,1,.36,1)}
+.splash svg{width:130px;height:130px;filter:drop-shadow(0 0 30px rgba(242,49,2,.5));animation:splashin 1s cubic-bezier(.22,1,.36,1)}
 .splash .t{font-family:'Bebas Neue';font-size:46px;letter-spacing:.14em;animation:splashup .9s cubic-bezier(.22,1,.36,1)}
 .splash .t b{color:var(--ember);font-weight:400}
 @keyframes splashin{from{transform:rotate(-160deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
@@ -297,7 +297,7 @@ section.block{position:relative;z-index:2;padding:130px 0}
 .tstep{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;width:25%;text-align:center}
 .tstep .dot{width:38px;height:38px;border-radius:50%;background:var(--bg-2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;transition:.4s;filter:grayscale(1);opacity:.5}
 .tstep.done .dot{background:linear-gradient(135deg,var(--ember),var(--ember-2));border-color:transparent;filter:none;opacity:1}
-.tstep.cur .dot{box-shadow:0 0 0 0 rgba(255,111,6,.55);animation:ping 1.8s infinite}
+.tstep.cur .dot{box-shadow:0 0 0 0 rgba(242,49,2,.55);animation:ping 1.8s infinite}
 .tstep small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .tstep.done small{color:var(--cream)}
 .tready{color:var(--gold);font-size:13px;margin-top:16px;text-align:center;font-weight:600}
@@ -308,10 +308,10 @@ section.block{position:relative;z-index:2;padding:130px 0}
 .overlay.open{display:block;animation:fadein .45s ease}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .overlay-bg{position:fixed;inset:0;z-index:0;background:center/cover no-repeat;opacity:.23;pointer-events:none}
-.overlay-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,9,7,.4),transparent 30%,rgba(11,9,7,.6))}
+.overlay-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,6,.4),transparent 30%,rgba(7,6,6,.6))}
 .overlay-content{position:relative;z-index:2;padding:120px 28px 80px}
-.overlay-close{position:fixed;top:24px;right:28px;z-index:210;width:52px;height:52px;border-radius:50%;border:1px solid var(--ember);background:rgba(11,9,7,.7);backdrop-filter:blur(10px);color:var(--cream);font-size:22px;cursor:pointer;transition:.3s;display:flex;align-items:center;justify-content:center}
-.overlay-close:hover{background:var(--ember);box-shadow:0 0 30px rgba(255,111,6,.5)}
+.overlay-close{position:fixed;top:24px;right:28px;z-index:210;width:52px;height:52px;border-radius:50%;border:1px solid var(--ember);background:rgba(7,6,6,.7);backdrop-filter:blur(10px);color:var(--cream);font-size:22px;cursor:pointer;transition:.3s;display:flex;align-items:center;justify-content:center}
+.overlay-close:hover{background:var(--ember);box-shadow:0 0 30px rgba(242,49,2,.5)}
 body.no-scroll{overflow:hidden}
 
 /* ---------- Footer ---------- */
@@ -330,20 +330,20 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
 </head>
 <body>
 <div class="splash" id="splash">
-  <img src="img/logo.png" alt="The Food Spot" class="splash-logo">
+  <img src="img/logo2.png" alt="The Food Spot" class="splash-logo">
 </div>
 <div class="grain"></div>
 <div class="progress" id="progress"></div>
 
 <nav id="nav">
-  <div class="logo"><img src="img/logo.png" alt="The Food Spot" class="nav-logo"></div>
+  <div class="logo"><img src="img/logo2.png" alt="The Food Spot" class="nav-logo"></div>
   <ul>
     <li><a href="#om">Om os</a></li>
     <li><a href="#menu">Menukort</a></li>
     <li><a href="#tider">Åbningstider</a></li>
     <li><a href="#kontakt">Find os</a></li>
   </ul>
-  <a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener" class="book">Bestil online</a>
+  <a href="#menu" class="book">Bestil online</a>
   <div class="menu-toggle" id="mtoggle">≡</div>
 </nav>
 
@@ -359,7 +359,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
       <ul class="lp-list"><li>Friskbagt bagerbrød</li><li>Dagligt kød fra slagteren</li><li>Hjemmelavede dressinger</li></ul>
     </div>
     <div class="hero-cta reveal in d2">
-      <a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-primary">Bestil via Wolt →</a> <a href="https://www.just-eat.dk/menu/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-ghost">Bestil via Just Eat</a>
+      <a href="#menu" class="btn btn-primary">Bestil online →</a>
       <a href="#menu" class="btn btn-ghost">Se menukortet</a>
     </div>
   </div>
@@ -398,7 +398,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
 
     <div class="stats">
       <div class="stat reveal"><div class="num"><span class="count" data-to="4">0</span></div><div class="lbl">Afghanske risretter</div></div>
-      <div class="stat reveal d1"><div class="num"><span class="count" data-to="8">0</span></div><div class="lbl">Kategorier på menuen</div></div>
+      <div class="stat reveal d1"><div class="num"><span class="count" data-to="9">0</span></div><div class="lbl">Kategorier på menuen</div></div>
       <div class="stat reveal d2"><div class="num"><span class="count" data-to="7">0</span></div><div class="lbl">Dage åbent om ugen</div></div>
       <div class="stat reveal d3"><div class="num"><span class="count" data-to="100">0</span>%</div><div class="lbl">Hakket oksekød i burgerne</div></div>
     </div>
@@ -462,9 +462,9 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
         <h3>THE FOOD SPOT</h3>
         <div class="row"><span class="ico">⌖</span><div><div class="t">Adresse</div><div class="s">Låsbygade 24, 6000 Kolding, Danmark</div></div></div>
         <div class="row"><span class="ico">☎</span><div><div class="t">Telefon</div><div class="s"><a href="tel:+4591468220">+45 91 46 82 20</a></div></div></div>
-        <div class="row"><span class="ico">✦</span><div><div class="t">Online bestilling</div><div class="s">Bestil via Wolt eller Just Eat — levering eller afhentning</div></div></div>
+        <div class="row"><span class="ico">✦</span><div><div class="t">Online bestilling</div><div class="s">Bestil online — levering eller afhentning</div></div></div>
         <div class="row"><span class="ico">◷</span><div><div class="t">Levering</div><div class="s">Alle dage 15.30 – 21.00</div></div></div>
-        <div style="margin-top:26px"><a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-primary">Bestil via Wolt →</a> <a href="https://www.just-eat.dk/menu/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-ghost">Bestil via Just Eat</a></div>
+        <div style="margin-top:26px"><a href="#menu" class="btn btn-primary">Bestil online →</a></div>
       </div>
       <div class="map">
         <div class="pin"><div class="dot"></div><div class="lbl">THE FOOD SPOT</div></div>
@@ -481,7 +481,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
       <div class="kicker" style="color:var(--gold);letter-spacing:.32em;text-transform:uppercase;font-size:13px;margin-bottom:16px">Sulten?</div>
       <h2>BESTIL NU —<br>VI KLARER RESTEN</h2>
       <p>Frisk mad, hurtig levering og priser der er til at forstå. Bestil online, så står maden klar — eller kommer direkte til din dør.</p>
-      <a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-primary">Bestil via Wolt →</a> <a href="https://www.just-eat.dk/menu/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-ghost">Bestil via Just Eat</a>
+      <a href="#menu" class="btn btn-primary">Bestil online →</a>
     </div>
   </div>
 </section>
@@ -491,7 +491,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <div class="logo" style="display:flex;align-items:center;gap:14px"><img src="img/logo.png" alt="The Food Spot" class="foot-logo"></div>
+        <div class="logo" style="display:flex;align-items:center;gap:14px"><img src="img/logo2.png" alt="The Food Spot" class="foot-logo"></div>
         <p>Afghansk mad og streetfood i hjertet af Kolding. Risretter, burgere, shawarma og meget mere — hver dag fra 15.30.</p>
       </div>
       <div>
@@ -506,8 +506,8 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
       <div>
         <h4>Bestil</h4>
         <ul>
-          <li><a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener">Bestil via Wolt</a></li>
-          <li><a href="https://www.just-eat.dk/menu/boomerang-pizza" target="_blank" rel="noopener">Bestil via Just Eat</a></li>
+          <li><a href="#menu">Bestil online</a></li>
+          <li></li>
           <li><a href="tel:+4591468220">+45 91 46 82 20</a></li>
           <li><a href="#kontakt">Find os</a></li>
         </ul>
@@ -529,7 +529,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
     <h3 style="font-family:'Bebas Neue';font-size:34px;color:var(--ember);letter-spacing:.04em">Din kurv</h3>
     <button class="overlay-close" style="position:static;width:42px;height:42px" id="cartClose">✕</button>
   </div>
-  <div id="waitInfo" style="display:none;background:rgba(255,111,6,.1);border:1px solid rgba(255,111,6,.35);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:var(--ember-2);font-weight:600"></div>
+  <div id="waitInfo" style="display:none;background:rgba(242,49,2,.1);border:1px solid rgba(242,49,2,.35);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:var(--ember-2);font-weight:600"></div>
   <div id="trackWrap"></div>
   <div id="cartItems"></div>
   <div class="c-total">I alt <span id="cartSum">0,-</span></div>
@@ -547,7 +547,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
     <p style="color:var(--muted);font-size:11px;margin-top:12px">Ordren sendes direkte til restauranten. Du kan også ringe på 91 46 82 20.</p>
   </div>
   <div id="cDone" style="display:none;text-align:center;padding:44px 10px">
-    <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--ember),var(--ember-2));display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;margin:0 auto 24px;box-shadow:0 16px 44px rgba(255,111,6,.5)">✓</div>
+    <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--ember),var(--ember-2));display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;margin:0 auto 24px;box-shadow:0 16px 44px rgba(242,49,2,.5)">✓</div>
     <h3 style="font-family:'Bebas Neue';font-size:34px;letter-spacing:.04em;margin-bottom:6px">Tak for din ordre!</h3>
     <div id="cDoneNum" style="font-family:'Bebas Neue';font-size:22px;color:var(--gold);margin-bottom:16px"></div>
     <p style="color:var(--muted);font-size:14px;max-width:280px;margin:0 auto 28px;font-weight:300">Restauranten har modtaget din bestilling og går straks i gang. Du kan følge din ordre live øverst her i kurven.</p>
@@ -638,6 +638,7 @@ const IMG={
  grill:['1598103442097-8b74394b95c6','1562967914-608f82629710','1544025162-d76694265947','1573080496219-bb080dd4f877'],
  salat:['1512621776951-a57141f2eefd','1546069901-ba9599a7e63c','1540189549336-e6e99c3679fe'],
  durum:['1600891964092-4316c288032e','1529006557810-274b9b2fc783','1626700051175-6818013e1d4f'],
+ dessert:['1563805042-7684c019e1cb','1571877227200-a0d98ea607e9'],
  drik:['1554866585-cd94860890b7','1622483767028-3f66f32aef97','1581636625402-29b2a704ef13']
 };
 function catImg(it,i,w){
@@ -660,7 +661,9 @@ function itemImg(it,i,w){
   if(txt.includes('nuggets')||txt.includes('mix box')||txt.includes('izabella'))return u('1562967914-608f82629710');
   if(txt.includes('mozzarella sticks')||txt.includes('chili cheese'))return u('1531749668029-2db88e4276c7');
   if(txt.includes('kyllingemix')||txt.includes('p\u00F8lsemix'))return u('1544025162-d76694265947');
-  if(cat==='Tilbeh\u00F8r'||cat==='Dyppelser'||it[1].toLowerCase().includes('pommes frites'))return u('1573080496219-bb080dd4f877');
+  if(txt.includes('snack kurv'))return u('1562967914-608f82629710');
+  if(txt.includes('burger med 100'))return u('1568901346375-23c9450c58cd');
+  if(cat==='Tilbeh\u00F8r & snacks'||cat==='Tilbeh\u00F8r'||cat==='Dyppelser'||it[1].toLowerCase().includes('pommes frites'))return u('1573080496219-bb080dd4f877');
   if(cat==='Hjemmelavede burgere'||cat==='Burger'||txt.includes('cheeseburger menu')){
     if(txt.includes('chicken'))return u('1606755962773-d324e0a13086');
     if(txt.includes('vegetar'))return u('1520072959219-c595dc870360');
@@ -692,37 +695,48 @@ function itemImg(it,i,w){
 }
 const MCATS=[
  ['Afghanske risretter','\u{1F35A}','salat'],['Pasta','\u{1F35D}','pasta'],['Spydretter','\u{1F362}','grill'],['Grill','\u{1F525}','grill'],['Shawarma','\u{1F32F}','durum'],['Hjemmelavede burgere','\u{1F354}','burger'],
- ['Tilbeh\u00F8r','\u{1F35F}','grill'],['Drikkevarer','\u{1F964}','drik']
+ ['Tilbeh\u00F8r & snacks','\u{1F35F}','grill'],['Desserter','\u{1F368}','dessert'],['Drikkevarer','\u{1F964}','drik']
 ];
 const MITEMS=[
-['Afghanske risretter','Challow Ba Qurma Kofta','Basmatiris med afghanske kødboller \u00B7 Saftige, hjemmelavede kødboller tilberedt i en fyldig afghansk tomat- og løgsauce med traditionelle krydderier. Serveres med dampkogte, luftige basmatiris. En klassisk afghansk favorit med masser af smag.',115,0,'img/kofta.jpg?v=2'],
-['Afghanske risretter','Challow Ba Qurma Gosht','Basmatiris med mørt lammekød \u00B7 Mørt lammekød, langtidsbraiseret i en traditionel afghansk gryderet med løg, tomater og aromatiske krydderier. Serveres med fine basmatiris og en fyldig, smagfuld sauce.',135,0,'img/gosht.jpg?v=2'],
-['Afghanske risretter','Challow Ba Qurma Murgh','Basmatiris med afghansk kyllingegryderet \u00B7 Saftige kyllingestykker tilberedt i en hjemmelavet sauce med løg, tomater, hvidløg og afghanske krydderier. En mildt krydret og fyldig gryderet serveret med dampkogte basmatiris.',119,0,'img/murgh.jpg?v=2'],
-['Afghanske risretter','Kabuli Pulao Ba Gosht','Afghansk festpilaf med mørt lammekød \u00B7 Vores klassiske afghanske festret med aromatiske basmatiris, mørt lammekød, søde karamelliserede gulerødder, saftige rosiner og ristede mandler. En udsøgt kombination af sødme, krydderier og mørt kød.',145,1,'img/kabuli.jpg?v=2'],
-['Pasta','Cremet Pasta med Kylling & Bacon','Kyllingepasta (caféklassikeren) \u00B7 Frisk fettuccine vendt i en fyldig flødesauce med kyllingebryst, sprødstegt bacon og ristede markchampignoner. Toppet med friskrevet parmesan og bredbladet persille.',129,1],
-['Pasta','Pasta med Kalvekødboller i Tomatsauce','Frisk spaghetti vendt i en fyldig og langtidssimret tomatsauce med hvidløg, oregano og frisk basilikum. Serveres med saftige, krydrede kalvekødboller og toppes med friskrevet parmesan.',129,0],
-['Pasta','Pasta med Oksefilet i Cremet Tomatsauce','Den fyldige og milde (tomat-flødesovs) \u00B7 Frisk fettuccine vendt i en fløjlsblød tomat- og flødesauce med hvidløg, frisk basilikum og møre strimler af oksefilet. Serveres med soltørrede tomater, rucola og parmesanflager.',149,0],
-['Spydretter','Tika Kabob','Møre, langtidsmarinerede lammekødspyd grillet over åben ild for en saftig midte og let røget skorpe. Serveres med krydrede basmatiris toppet med søde rosiner og gulerødder (Kabuli Pulao), frisk salat og kølende mynte-yoghurtdip.',189,1],
-['Spydretter','Kofta Kabob','Saftige, håndformede spyd af hakket okse- og lammekød med friske krydderurter, grillet gyldne og sprøde udenpå. Serveres med dampende basmatiris, grillede tomater, rødløgssalat og syrlig korianderchutney.',169,0],
-['Spydretter','Murgh Kabob','Yoghurtmarinerede kyllingespyd grillet over gløder, så kødet forbliver ekstra saftigt og mørt. Serveres med luftige basmatiris, grillede peberfrugter, frisk grøn salat og cremet hvidløgsdressing.',159,0],
-['Grill','Kebabmix','Serveres med salat og creme fraiche dressing',90,1,'img/kebabmix.jpg'],
-['Grill','Halv grillkylling','Serveres med pommes frites, ketchup og remoulade',99,0,'img/grillkylling.jpg'],
-['Grill','Kyllingemix','Serveres med salat og creme fraiche dressing',90,0,'img/kyllingemix.jpg'],
-['Shawarma','Kylling spyd','Saftig kylling fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',79,1,'img/kyllingspyd.jpg'],
-['Shawarma','Lamme spyd','M\u00F8rt lammek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',89,0,'img/kalvespyd.jpg'],
-['Shawarma','Kalve spyd','Kalvek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'img/kalvespyd.jpg'],
-['Shawarma','Okse shawarma','Oksek\u00F8d i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1756362847925-71c792d6729c?q=80&w=600&auto=format&fit=crop'],
-['Hjemmelavede burgere','Classic burger','Hjemmelavet b\u00F8f af 100% hakket oksek\u00F8d, salat, tomat, l\u00F8g og husets dressing',89,0],
-['Hjemmelavede burgere','Cheeseburger','Hjemmelavet oksek\u00F8dsb\u00F8f med cheddar, syltede agurker og husets dressing',95,1],
-['Hjemmelavede burgere','Bacon cheeseburger','Oksek\u00F8dsb\u00F8f, cheddar, spr\u00F8d bacon, salat og BBQ-dressing',105,0],
-['Hjemmelavede burgere','Dobbelt cheeseburger','To hjemmelavede b\u00F8ffer, dobbelt cheddar og husets dressing',125,0],
-['Hjemmelavede burgere','Chicken burger','Spr\u00F8d kyllingebryst, salat, tomat og chili-mayo',95,0],
-['Hjemmelavede burgere','Vegetar burger','Hjemmelavet gr\u00F8ntsagsb\u00F8f med salat, tomat og hummus',89,0],
-['Tilbeh\u00F8r','Pommes frites','',35,0],
-['Tilbeh\u00F8r','Naan br\u00F8d','',20,0],
-['Tilbeh\u00F8r','Hummus','',25,0],
-['Tilbeh\u00F8r','Hvidl\u00F8gsdressing','',8,0],
-['Tilbeh\u00F8r','Chili dressing','',8,0],
+['Afghanske risretter','Challow Ba Qurma Kofta','Basmatiris med afghanske kødboller \u00B7 Saftige, hjemmelavede kødboller tilberedt i en fyldig afghansk tomat- og løgsauce med traditionelle krydderier. Serveres med dampkogte, luftige basmatiris. En klassisk afghansk favorit med masser af smag.',139,0,'https://images.unsplash.com/photo-1708782342102-ee13e9ac16f4?q=80&w=500&auto=format&fit=crop|https://images.unsplash.com/photo-1596797038530-2c107229654b?q=80&w=500&auto=format&fit=crop'],
+['Afghanske risretter','Afghansk Qorma-e-Gosht med Safranris','Traditionel afghansk k\u00F8dgryde tilberedt med en s\u00E6rlig blanding af aromatiske krydderier og frisk koriander. Serveres med duftende safranris.',135,0,'https://images.pexels.com/photos/16474894/pexels-photo-16474894.jpeg?auto=compress&cs=tinysrgb&w=600'],
+['Afghanske risretter','Challow Ba Qurma Murgh','Basmatiris med afghansk kyllingegryderet \u00B7 Saftige kyllingestykker tilberedt i en hjemmelavet sauce med løg, tomater, hvidløg og afghanske krydderier. En mildt krydret og fyldig gryderet serveret med dampkogte basmatiris.',135,0,'https://images.unsplash.com/photo-1788462613018-40916ff6415c?q=80&w=600&auto=format&fit=crop'],
+['Afghanske risretter','Afghansk Kabuli Pulao med Kalveskank','Traditionel afghansk risret med aromatiske krydderier, s\u00F8de guler\u00F8dder og rosiner, pyntet med pistacien\u00F8dder og mandler. Serveres med 200 g m\u00F8rt tilberedt kalveskank i en separat sk\u00E5l samt et stykke br\u00F8d.',145,1,'https://images.unsplash.com/photo-1677599083247-9be34fdca346?q=80&w=600&auto=format&fit=crop'],
+['Afghanske risretter','Borani Banjan \u2013 Afghansk Aubergine med Gr\u00E6sk Yoghurt','M\u00F8re, tilberedte auberginer serveret med cremet gr\u00E6sk yoghurt og aromatiske krydderier',69,0,'https://images.unsplash.com/photo-1700481941120-7f653f523731?q=80&w=600&auto=format&fit=crop'],
+['Pasta','Cremet Pasta med Kylling & Bacon','Kyllingepasta (caféklassikeren) \u00B7 Frisk fettuccine vendt i en fyldig flødesauce med kyllingebryst, sprødstegt bacon og ristede markchampignoner. Toppet med friskrevet parmesan og bredbladet persille.',129,1,'https://images.unsplash.com/photo-1608219992759-8d74ed8d76eb?q=80&w=600&auto=format&fit=crop'],
+['Pasta','Pasta med Kalvekødboller i Tomatsauce','Frisk spaghetti vendt i en fyldig og langtidssimret tomatsauce med hvidløg, oregano og frisk basilikum. Serveres med saftige, krydrede kalvekødboller og toppes med friskrevet parmesan.',129,0,'https://images.unsplash.com/photo-1632808664408-f8ab196b0523?q=80&w=600&auto=format&fit=crop'],
+['Pasta','Pasta med Oksefilet i Cremet Tomatsauce','Den fyldige og milde (tomat-flødesovs) \u00B7 Frisk fettuccine vendt i en fløjlsblød tomat- og flødesauce med hvidløg, frisk basilikum og møre strimler af oksefilet. Serveres med soltørrede tomater, rucola og parmesanflager.',149,0,'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?q=80&w=600&auto=format&fit=crop'],
+['Spydretter','Afghansk Tikka Kebab \u2013 Lammefilet','M\u00F8re stykker lammek\u00F8d af filet, marineret med krydderier, grillet p\u00E5 spyd og serveret med basmatiris, grillet tomat og et stykke br\u00F8d.',159,1,'https://images.unsplash.com/photo-1781332146555-5507a0fc9bc9?q=80&w=600&auto=format&fit=crop'],
+['Spydretter','Safran Kebab Koobideh','Grillede kebabspyd af krydret hakket kalvek\u00F8d med basmatiris, grillet tomat og et stykke br\u00F8d.',149,0,'https://images.unsplash.com/photo-1676471984382-a6dd86b507e9?q=80&w=600&auto=format&fit=crop'],
+['Spydretter','Kebab Barg \u2013 Safranmarineret Kalvefilet','M\u00F8r kalvefilet marineret med safran og krydderier, grillet p\u00E5 spyd og serveret med basmatiris, grillet tomat og et stykke br\u00F8d.',149,0,'https://images.pexels.com/photos/7260673/pexels-photo-7260673.jpeg?auto=compress&cs=tinysrgb&w=600'],
+['Spydretter','Safranmarineret Kyllingekebab','Saftige stykker kyllingel\u00E5r marineret med safran og udvalgte krydderier, grillet og serveret med basmatiris, grillet tomat og et stykke br\u00F8d.',139,0,'https://images.unsplash.com/photo-1646340916384-9845d7686e2e?q=80&w=600&auto=format&fit=crop'],
+['Grill','Kebabmix','Serveres med salat og creme fraiche dressing',90,1,'https://images.unsplash.com/photo-1777199298385-07e46ccc2004?q=80&w=600&auto=format&fit=crop'],
+['Grill','Halv grillkylling','Serveres med pommes frites, ketchup og remoulade',99,0,'https://images.unsplash.com/photo-1578874557108-9fc2cfb1121e?q=80&w=600&auto=format&fit=crop'],
+['Grill','Kyllingemix','Serveres med salat og creme fraiche dressing',90,0,'https://images.unsplash.com/photo-1745126009946-1b35b1a16fec?q=80&w=600&auto=format&fit=crop'],
+['Shawarma','Kylling spyd rulle','Saftig kylling fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',79,1,'https://images.unsplash.com/photo-1760888548893-bc2f7e09e972?q=80&w=600&auto=format&fit=crop'],
+['Shawarma','Lamme spyd rulle','M\u00F8rt lammek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',89,0,'https://images.unsplash.com/photo-1748955307113-992406078fee?q=80&w=600&auto=format&fit=crop'],
+['Shawarma','Kalve spyd rulle','Kalvek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1760888548893-bc2f7e09e972?q=80&w=600&auto=format&fit=crop'],
+['Shawarma','Okse shawarma rulle','Oksek\u00F8d i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1699728088614-7d1d4277414b?q=80&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Smash burger','2 x 90 g k\u00F8d, ost, syltede agurker og karamelliserede l\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',99,1,'https://images.unsplash.com/photo-1607013251379-e6eecfffe234?q=80&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Adams Speciel','200 g k\u00F8d, ost, nachos, hjertesalat, tomat, agurk, r\u00F8dl\u00F8g, jalape\u00F1os, salsa og guacamole \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',129,0,'https://images.unsplash.com/photo-1776260486895-a35357e2505b?q=80&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Cheese King','200 g k\u00F8d, ost, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',109,0,'https://images.unsplash.com/photo-1757834787931-ddd70f3379a5?q=80&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Cheese Bacon King','200 g k\u00F8d, ost, bacon, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',119,0,'https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Big King','200 g k\u00F8d, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',105,0,'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Hercules','300 g k\u00F8d, ost, jalape\u00F1os, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',139,0,'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Snack kurv','3 stk. af hver: nuggets, hotwings, chili cheese tops og mozzarella sticks',119,1,'https://images.unsplash.com/photo-1768204039907-77a974159ef0?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Snack kurv lille','2 stk. af hver: nuggets, hotwings, chili cheese tops og mozzarella sticks',89,0,'https://images.unsplash.com/photo-1696265498747-efc4c0dd7b98?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Pommes frites','',44,0,'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','B\u00F8rnemenu 1','6 stk. nuggets og pommes frites',79,0,'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','B\u00F8rnemenu 2','Spaghetti med k\u00F8dsovs',79,0,'https://images.unsplash.com/photo-1622973536968-3ead9e780960?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','B\u00F8rnemenu 3','Burger med 100 g k\u00F8d, ost, ketchup og mayonnaise',69,0,'https://images.unsplash.com/photo-1564362411991-472954b39f56?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Hummus','',15,0,'https://images.unsplash.com/photo-1637949385162-e416fb15b2ce?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Aioli','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Chutney','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Tzatziki','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=80&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Yoghurt','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=80&w=600&auto=format&fit=crop'],
+['Desserter','Hjemmelavet Safranis med Pistacie','Traditionel hjemmelavet safranis med en delikat smag af safran, toppet med spr\u00F8de pistacien\u00F8dder',69,1,'https://images.unsplash.com/photo-1579462107238-0ff854b04810?q=80&w=600&auto=format&fit=crop'],
+['Desserter','Hjemmelavet Supp\u00E9 med Appelsin og Banan','Frisklavet frugtis fremstillet af \u00E6gte appelsiner og bananer \u2013 uden kunstige smagsstoffer. Kan serveres med pistacien\u00F8dder efter \u00F8nske.',75,0,'https://images.unsplash.com/photo-1603736029103-dafad0eb0906?q=80&w=600&auto=format&fit=crop'],
+['Desserter','Klassisk Tiramisu','Italiensk dessert med lag af bl\u00F8de ladyfingers dyppet i kaffe, cremet mascarpone og et let drys kakao',55,0,'https://images.unsplash.com/photo-1766232333746-b0a2697d6d0d?q=80&w=600&auto=format&fit=crop'],
 ['Drikkevarer','Coca-Cola 0,33 l','',19,0],
 ['Drikkevarer','Pepsi Max 0,33 l','',19,0],
 ['Drikkevarer','Fanta 0,33 l','',19,0],
@@ -772,7 +786,7 @@ function openProduct(i){
       <p class="prod-desc">${it[2]||'Frisklavet til din ordre \u2014 lige til at nyde.'}</p>
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:30px">
         <div class="buyrow"><div class="stepper big"><button class="st-btn" data-minus>\u2212</button><span class="st-q">1</span><button class="st-btn add" data-plus>+</button></div><button type="button" class="btn btn-primary" data-add="${i}">\u{1F6D2} Tilf\u00F8j til kurv</button></div>
-        <a href="https://wolt.com/da/dnk/kolding/restaurant/boomerang-pizza" target="_blank" rel="noopener" class="btn btn-ghost">Wolt</a>
+        
         <a href="tel:+4591468220" class="btn btn-ghost" style="border-color:var(--gold);color:var(--gold)">\u260E Ring og bestil \u00B7 91 46 82 20</a>
         <button type="button" class="btn btn-ghost" onclick="openPage('menu')">\u2190 Tilbage til menuen</button>
       </div>
@@ -851,7 +865,7 @@ document.getElementById('cSend').addEventListener('click',()=>{
   if(mode==='Levering'&&!adr){alert('Udfyld leveringsadresse');return;}
   let o=[];try{o=JSON.parse(localStorage.getItem(OKEY)||'[]');}catch(e){}
   const num=o.reduce((m,x)=>Math.max(m,x.n||100),100)+1;
-  o.push({n:num,t:Date.now(),status:'ny',items:cart.map(c=>({qty:c.qty,n:c.n})),total:cart.reduce((s,c)=>s+c.qty*c.pr,0),mode:mode,kunde:{navn:navn,tlf:tlf,adresse:mode==='Levering'?adr:''},when:(document.getElementById('cWhenSel').value==='Hurtigst muligt'?'Hurtigst muligt':(mode==='Levering'?'Leveres kl. ':'Afhentes kl. ')+document.getElementById('cWhen').value),kommentar:document.getElementById('cKom').value.trim()});
+  o.push({n:num,t:Date.now(),status:'ny',items:cart.map(c=>({qty:c.qty,n:c.n})),total:(function(t){return t-hjulDiscount(t)})(cart.reduce((s,c)=>s+c.qty*c.pr,0)),gevinst:hjulTxt(),mode:mode,kunde:{navn:navn,tlf:tlf,adresse:mode==='Levering'?adr:''},when:(document.getElementById('cWhenSel').value==='Hurtigst muligt'?'Hurtigst muligt':(mode==='Levering'?'Leveres kl. ':'Afhentes kl. ')+document.getElementById('cWhen').value),kommentar:document.getElementById('cKom').value.trim()});
   localStorage.setItem(OKEY,JSON.stringify(o));
   cart=[];cartSave();
   const mine=myOrders();mine.push(num);localStorage.setItem('boomerang_myorders',JSON.stringify(mine.slice(-5)));
@@ -939,15 +953,108 @@ document.addEventListener('click',handleAnchor);
 
 /* ---------- Mobile toggle ---------- */
 document.getElementById('mtoggle').addEventListener('click',()=>{
-  alert('THE FOOD SPOT\n\nOm os · Menukort · Åbningstider · Find os\n\nLåsbygade 24, 6000 Kolding\nTlf. 91 46 82 20\nBestil online: just-eat.dk/menu/boomerang-pizza');
+  alert('THE FOOD SPOT\n\nOm os · Menukort · Åbningstider · Find os\n\nLåsbygade 24, 6000 Kolding\nTlf. 91 46 82 20');
 });
 
 /* ---------- Husets favoritter ---------- */
 (function(){
-  const names=['Kabuli Pulao Ba Gosht','Tika Kabob','Kylling spyd'];
+  const names=['Afghansk Kabuli Pulao med Kalveskank','Afghansk Tikka Kebab \u2013 Lammefilet','Kylling spyd rulle'];
   const row=document.getElementById('favRow');if(!row)return;
   row.innerHTML=names.map(n=>{const i=MITEMS.findIndex(x=>x[1]===n);if(i<0)return'';const it=MITEMS[i];
     return `<div class="mcard fav-card" data-i="${i}"><div class="mcard-img"><img loading="lazy" src="${itemImg(it,i,600)}" alt="${it[1]}"></div><div class="fav-body"><div class="fav-cat">${it[0]}</div><div class="fav-name">${it[1]}</div><div class="fav-price">${it[3]},-</div></div></div>`;}).join('');
+})();
+
+/* ---------- Lykkehjul (fra Z-Tacos, oversat) ---------- */
+const HJUL_KEY='tfs_hjul';
+const HJUL_PR=[
+  {t:'-5%',c:'FOOD5',pct:5},{t:'Gratis cola',c:'COLA'},
+  {t:'-10%',c:'FOOD10',pct:10},{t:'-15%',c:'FOOD15',pct:15},
+  {t:'-5%',c:'FOOD5',pct:5},{t:'Gratis cola',c:'COLA'},
+  {t:'-10%',c:'FOOD10',pct:10},{t:'-15%',c:'FOOD15',pct:15}
+];
+function hjulToday(){const d=new Date();return (''+d.getDate()).padStart(2,'0')+(''+(d.getMonth()+1)).padStart(2,'0');}
+function hjulPrize(){try{const p=JSON.parse(localStorage.getItem(HJUL_KEY)||'null');return p&&p.day===hjulToday()?p:null;}catch(e){return null;}}
+function hjulDiscount(t){const p=hjulPrize();return p&&p.pct?Math.round(t*p.pct/100):0;}
+function hjulTxt(){const p=hjulPrize();return p?p.t+' (kode '+p.c+')':'';}
+(function(){
+  const N=HJUL_PR.length,seg=2*Math.PI/N;
+  const COL=['#f23102','#f6ece2','#1a1614','#ff5a2a','#f23102','#f6ece2','#1a1614','#ff5a2a'];
+  const TXT=['#fff','#070606','#f6ece2','#fff','#fff','#070606','#f6ece2','#fff'];
+  const st=document.createElement('style');st.textContent=`
+.hj-fab{position:fixed;bottom:24px;left:24px;z-index:298;height:54px;padding:0 22px 0 16px;border-radius:999px;background:linear-gradient(120deg,var(--ember),var(--ember-2));color:#fff;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:9px;box-shadow:0 16px 38px -12px rgba(242,49,2,.8);transition:transform .2s}
+.hj-fab:hover{transform:scale(1.05)}.hj-fab .w{font-size:22px;animation:hjspin 6s linear infinite}
+@keyframes hjspin{to{transform:rotate(360deg)}}
+@media(max-width:860px){.hj-fab{bottom:92px;left:16px;height:48px;font-size:12px}}
+.hj-ov{position:fixed;inset:0;z-index:9990;display:grid;place-items:center;background:rgba(5,4,4,.85);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:20px}
+.hj-ov.open{opacity:1;visibility:visible}
+.hj-box{position:relative;width:100%;max-width:420px;text-align:center;border-radius:26px;padding:32px 24px 28px;background:radial-gradient(130% 130% at 50% 0%,rgba(242,49,2,.18),transparent 55%),linear-gradient(180deg,#151110,#0b0908);border:1px solid rgba(242,49,2,.35);box-shadow:0 40px 110px -30px #000}
+.hj-box h3{font-family:'Bebas Neue';color:var(--cream);font-size:40px;letter-spacing:.06em;line-height:1;margin-bottom:8px}.hj-box h3 b{color:var(--ember);font-weight:400}
+.hj-box p{color:var(--muted);font-size:14px;margin-bottom:20px}
+.hj-wrap{position:relative;width:300px;height:300px;margin:0 auto 22px;max-width:100%}
+.hj-wheel{width:300px;height:300px;max-width:100%;border-radius:50%;transition:transform 4.5s cubic-bezier(.17,.67,.18,1);box-shadow:0 0 0 8px rgba(246,236,226,.08),0 0 50px -10px rgba(242,49,2,.6)}
+.hj-ptr{position:absolute;top:-8px;left:50%;transform:translateX(-50%);border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid var(--cream);filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));z-index:3}
+.hj-hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;background:#0b0908;border:3px solid var(--ember);z-index:2;display:grid;place-items:center;font-size:22px}
+.hj-spin{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(120deg,var(--ember),var(--ember-2));color:#fff;font-family:'Inter',sans-serif;font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:transform .2s}
+.hj-spin:hover{transform:translateY(-2px)}.hj-spin[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+.hj-win{margin-top:6px;color:var(--cream)}.hj-win .big{font-family:'Bebas Neue';font-size:44px;color:var(--ember-2);margin:4px 0;letter-spacing:.04em}
+.hj-code{display:inline-block;margin-top:8px;padding:8px 18px;border:1px dashed rgba(242,49,2,.7);border-radius:10px;color:var(--cream);font-weight:700;letter-spacing:.15em}
+.hj-x{position:absolute;top:14px;right:16px;border:none;background:rgba(246,236,226,.08);width:34px;height:34px;border-radius:50%;color:var(--cream);font-size:18px;cursor:pointer}
+.c-gevinst{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:rgba(242,49,2,.1);border:1px solid rgba(242,49,2,.35);color:var(--ember-2);font-size:13px;font-weight:600}`;
+  document.head.appendChild(st);
+  const fab=document.createElement('button');fab.className='hj-fab';fab.innerHTML='<span class="w">🎡</span> Prøv lykken';
+  const ov=document.createElement('div');ov.className='hj-ov';
+  ov.innerHTML='<div class="hj-box"><button class="hj-x" aria-label="Luk">×</button><h3>Lykke<b>hjulet</b></h3><p>Drej hjulet og vind rabat eller en gratis gave!</p><div class="hj-wrap"><div class="hj-ptr"></div><canvas class="hj-wheel" id="hjWheel" width="600" height="600"></canvas><div class="hj-hub">🔥</div></div><button class="hj-spin" id="hjSpin">Drej hjulet</button><div class="hj-win" id="hjWin"></div></div>';
+  document.body.appendChild(fab);document.body.appendChild(ov);
+  fab.addEventListener('click',()=>{ov.classList.add('open');draw();refresh();});
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.hj-x'))ov.classList.remove('open');});
+  document.getElementById('hjSpin').addEventListener('click',spin);
+  function draw(){
+    const cv=document.getElementById('hjWheel'),ctx=cv.getContext('2d');ctx.setTransform(2,0,0,2,0,0);
+    const cx=150,cy=150,R=150;ctx.clearRect(0,0,300,300);ctx.font='bold 14px Inter, sans-serif';ctx.textAlign='right';
+    for(let i=0;i<N;i++){
+      const a0=-Math.PI/2+i*seg;
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a0+seg);ctx.closePath();ctx.fillStyle=COL[i];ctx.fill();
+      ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;ctx.stroke();
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(a0+seg/2);ctx.fillStyle=TXT[i];ctx.fillText(HJUL_PR[i].t,R-16,5);ctx.restore();
+    }
+  }
+  let rot=0,spinning=false;
+  function refresh(){
+    const sp=document.getElementById('hjSpin'),win=document.getElementById('hjWin'),p=hjulPrize();
+    if(p){sp.style.display='none';showWon(p);}else{sp.style.display='';sp.disabled=false;win.innerHTML='';}
+  }
+  function spin(){
+    if(spinning||hjulPrize()){refresh();return;}
+    spinning=true;document.getElementById('hjSpin').disabled=true;
+    const i=Math.floor(Math.random()*N);
+    rot+=360*6+(360-(i*45+22.5))-(rot%360);
+    document.getElementById('hjWheel').style.transform='rotate('+rot+'deg)';
+    setTimeout(()=>{
+      const pr=HJUL_PR[i],p={t:pr.t,c:pr.c+'-'+hjulToday(),pct:pr.pct||0,day:hjulToday()};
+      try{localStorage.setItem(HJUL_KEY,JSON.stringify(p));}catch(e){}
+      spinning=false;showWon(p);if(typeof cartRender==='function')cartRender();
+    },4700);
+  }
+  function showWon(p){
+    document.getElementById('hjSpin').style.display='none';
+    document.getElementById('hjWin').innerHTML='🎉 Tillykke! Du har vundet<div class="big">'+p.t+'</div><div class="hj-code">Kode: '+p.c+'</div><p style="margin-top:12px">Gælder kun i dag · '+(p.pct?'rabatten trækkes automatisk fra i kurven.':'gaven følger automatisk med din ordre.')+' Ved bestilling på telefon: oplys koden.</p>';
+  }
+  // vis gevinst i kurven
+  const tot=document.querySelector('.c-total');
+  if(tot){const g=document.createElement('div');g.id='cGevinst';g.className='c-gevinst';g.style.display='none';tot.parentNode.insertBefore(g,tot.nextSibling);}
+  if(typeof cartRender==='function'){const old=cartRender;window.cartRender=cartRender=function(){old();
+    const t=cart.reduce((s,c)=>s+c.qty*c.pr,0),p=hjulPrize(),g=document.getElementById('cGevinst');if(!g)return;
+    if(p&&cart.length){const d=hjulDiscount(t);g.style.display='block';
+      g.innerHTML='🎁 Lykkehjul: '+p.t+(d?' · −'+d+',-':' følger med')+' <span style="opacity:.7">('+p.c+')</span>';
+      if(d)document.getElementById('cartSum').textContent=(t-d)+',-';}
+    else g.style.display='none';};cartRender();}
+})();
+
+/* ---------- Dobbeltbilleder (url1|url2) ---------- */
+(function(){
+  const st=document.createElement('style');st.textContent='.dual{display:flex;width:100%;height:100%;gap:2px}.dual img{flex:1;width:50%!important;height:100%!important;object-fit:cover}';document.head.appendChild(st);
+  function fix(root){(root.querySelectorAll?root:document).querySelectorAll('img').forEach(im=>{const s=im.getAttribute('src')||'';if(s.indexOf('|')<0||im.dataset.dual)return;const [a,b]=s.split('|');const d=document.createElement('div');d.className='dual';d.innerHTML='<img alt="" src="'+a+'"><img alt="" src="'+b+'">';d.querySelectorAll('img').forEach(x=>x.dataset.dual=1);im.replaceWith(d);});}
+  fix(document);new MutationObserver(()=>fix(document)).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
