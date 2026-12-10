@@ -2,6 +2,8 @@
 <html lang="da">
 <head>
 <meta charset="UTF-8" />
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+<link rel="preconnect" href="https://images.pexels.com" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>THE FOOD SPOT · Afghansk mad &amp; streetfood i Kolding</title>
 <meta name="description" content="The Food Spot — afghansk mad og streetfood i hjertet af Kolding. Menukort, takeaway, online bestilling og åbningstider. Låsbygade 24, 6000 Kolding." />
@@ -68,7 +70,7 @@ nav .book:hover{background:var(--ember);box-shadow:0 0 30px rgba(242,49,2,.5)}
 /* ---------- Hero ---------- */
 .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;z-index:2}
 .hero-bg{position:absolute;inset:-12% 0;z-index:-2;will-change:transform;
-  background:url("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=1600&auto=format&fit=crop") center/cover;}
+  background:url("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=70&w=1600&auto=format&fit=crop") center/cover;}
 .hero-bg::after{content:'';position:absolute;inset:0;
   background:radial-gradient(120% 90% at 70% 20%,transparent,rgba(7,6,6,.55) 55%,var(--bg) 92%),
              linear-gradient(180deg,rgba(7,6,6,.55),rgba(7,6,6,.2) 40%,var(--bg));}
@@ -168,7 +170,7 @@ section.block{position:relative;z-index:2;padding:130px 0}
 .loc-info .row .ico{color:var(--gold);font-size:20px;width:24px}
 .loc-info .row .t{font-weight:500}
 .loc-info .row .s{color:var(--muted);font-size:14px;font-weight:300}
-.map{position:relative;min-height:440px;background:#0d0b09 url("https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1200&auto=format&fit=crop") center/cover;filter:grayscale(.3) contrast(1.05)}
+.map{position:relative;min-height:440px;background:#0d0b09 url("https://images.unsplash.com/photo-1524661135-423995f22d0b?q=70&w=1200&auto=format&fit=crop") center/cover;filter:grayscale(.3) contrast(1.05)}
 .map::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(242,49,2,.18),rgba(7,6,6,.55))}
 .map .pin{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:3;text-align:center}
 .map .pin .dot{width:18px;height:18px;border-radius:50%;background:var(--ember);margin:0 auto;box-shadow:0 0 0 0 rgba(242,49,2,.6);animation:ping 1.8s infinite}
@@ -356,6 +358,16 @@ html,body{overflow-x:hidden;max-width:100%}
   .fav-card .mcard-img{height:150px!important}
   .fav-name{font-size:17px!important}
 }
+@media(max-width:860px){
+  .grain{display:none!important}
+  nav.scrolled,.mtabs,.overlay-close,.hj-ov,.mdrawer-back{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  nav.scrolled{background:rgba(7,6,6,.96)!important}
+  .mtabs{background:#100e0d!important}
+  .hero-bg{background-image:url("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=60&w=900&auto=format&fit=crop")!important;transform:none!important}
+  .hero .glow{display:none}
+  .marquee-track,nav .logo .dot{animation:none!important}
+  #aboutImg{transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -421,7 +433,7 @@ html,body{overflow-x:hidden;max-width:100%}
         <p class="sig reveal d2">— Holdet bag The Food Spot</p>
       </div>
       <div class="about-visual reveal d1">
-        <div class="img-main"><img id="aboutImg" src="https://images.unsplash.com/photo-1596797038530-2c107229654b?q=80&w=1000&auto=format&fit=crop" alt="Afghansk risret"></div>
+        <div class="img-main"><img id="aboutImg" src="https://images.unsplash.com/photo-1596797038530-2c107229654b?q=70&w=1000&auto=format&fit=crop" alt="Afghansk risret"></div>
         <div class="badge"><b>KOLDING</b><small>Låsbygade 24</small></div>
       </div>
     </div>
@@ -597,7 +609,7 @@ html,body{overflow-x:hidden;max-width:100%}
 (function(){
   const sp=document.getElementById('splash');
   const seen=localStorage.getItem('boomerang_seen');
-  const dur=seen?800:2000;
+  const dur=seen?150:700;
   localStorage.setItem('boomerang_seen','1');
   setTimeout(()=>{sp.classList.add('hide');setTimeout(()=>sp.remove(),550);},dur);
 })();
@@ -610,7 +622,7 @@ function onScroll(){
   progress.style.width=(h>0?(st/h)*100:0)+'%';
   nav.classList.toggle('scrolled',st>40);
   const bg=document.getElementById('heroBg');
-  if(bg) bg.style.transform='translateY('+st*0.4+'px)';
+  if(bg&&window.innerWidth>860) bg.style.transform='translateY('+st*0.4+'px)';
 }
 window.addEventListener('scroll',onScroll,{passive:true});onScroll();
 
@@ -652,7 +664,7 @@ counters.forEach(c=>cio.observe(c));
 
 /* ---------- About image subtle parallax ---------- */
 const aboutImg=document.getElementById('aboutImg');
-if(aboutImg){
+if(aboutImg&&window.innerWidth>860){
   window.addEventListener('scroll',()=>{
     const r=aboutImg.getBoundingClientRect();
     const off=(r.top-window.innerHeight/2)/window.innerHeight;
@@ -674,12 +686,12 @@ const IMG={
 function catImg(it,i,w){
   const c=MCATS.find(x=>x[0]===it[0]);
   const pool=IMG[c?c[2]:'pizza'];
-  return 'https://images.unsplash.com/photo-'+pool[i%pool.length]+'?q=80&w='+w+'&auto=format&fit=crop';
+  return 'https://images.unsplash.com/photo-'+pool[i%pool.length]+'?q=70&w='+w+'&auto=format&fit=crop';
 }
 function itemImg(it,i,w){
   if(it[5])return it[5];
   const txt=(it[1]+' '+it[2]).toLowerCase(),cat=it[0];
-  const u=id=>'https://images.unsplash.com/photo-'+id+'?q=80&w='+w+'&auto=format&fit=crop';
+  const u=id=>'https://images.unsplash.com/photo-'+id+'?q=70&w='+w+'&auto=format&fit=crop';
   if(cat==='Spydretter')return u('1529692236671-f1f6cf9683ba');
   if(txt.includes('shawarma'))return u('1529006557810-274b9b2fc783');
   if(cat==='Afghanske risretter')return u(['1596797038530-2c107229654b','1633945274405-b6c8069047b0','1563379091339-03b21ab4a4f8'][i%3]);
@@ -728,45 +740,45 @@ const MCATS=[
  ['Tilbeh\u00F8r & snacks','\u{1F35F}','grill'],['Desserter','\u{1F368}','dessert'],['Drikkevarer','\u{1F964}','drik']
 ];
 const MITEMS=[
-['Afghanske risretter','Challow Ba Qurma Kofta','Basmatiris med afghanske kødboller \u00B7 Saftige, hjemmelavede kødboller tilberedt i en fyldig afghansk tomat- og løgsauce med traditionelle krydderier. Serveres med dampkogte, luftige basmatiris. En klassisk afghansk favorit med masser af smag.',139,0,'https://images.unsplash.com/photo-1708782342102-ee13e9ac16f4?q=80&w=500&auto=format&fit=crop|https://images.unsplash.com/photo-1596797038530-2c107229654b?q=80&w=500&auto=format&fit=crop'],
+['Afghanske risretter','Challow Ba Qurma Kofta','Basmatiris med afghanske kødboller \u00B7 Saftige, hjemmelavede kødboller tilberedt i en fyldig afghansk tomat- og løgsauce med traditionelle krydderier. Serveres med dampkogte, luftige basmatiris. En klassisk afghansk favorit med masser af smag.',139,0,'https://images.unsplash.com/photo-1708782342102-ee13e9ac16f4?q=70&w=500&auto=format&fit=crop|https://images.unsplash.com/photo-1596797038530-2c107229654b?q=70&w=500&auto=format&fit=crop'],
 ['Afghanske risretter','Afghansk Qorma-e-Gosht med Safranris','Traditionel afghansk k\u00F8dgryde tilberedt med en s\u00E6rlig blanding af aromatiske krydderier og frisk koriander. Serveres med duftende safranris.',135,0,'https://images.pexels.com/photos/16474894/pexels-photo-16474894.jpeg?auto=compress&cs=tinysrgb&w=600'],
-['Afghanske risretter','Challow Ba Qurma Murgh','Basmatiris med afghansk kyllingegryderet \u00B7 Saftige kyllingestykker tilberedt i en hjemmelavet sauce med løg, tomater, hvidløg og afghanske krydderier. En mildt krydret og fyldig gryderet serveret med dampkogte basmatiris.',135,0,'https://images.unsplash.com/photo-1788462613018-40916ff6415c?q=80&w=600&auto=format&fit=crop'],
-['Afghanske risretter','Afghansk Kabuli Pulao med Kalveskank','Traditionel afghansk risret med aromatiske krydderier, s\u00F8de guler\u00F8dder og rosiner, pyntet med pistacien\u00F8dder og mandler. Serveres med 200 g m\u00F8rt tilberedt kalveskank i en separat sk\u00E5l samt et stykke br\u00F8d.',145,1,'https://images.unsplash.com/photo-1677599083247-9be34fdca346?q=80&w=600&auto=format&fit=crop'],
-['Afghanske risretter','Borani Banjan \u2013 Afghansk Aubergine med Gr\u00E6sk Yoghurt','M\u00F8re, tilberedte auberginer serveret med cremet gr\u00E6sk yoghurt og aromatiske krydderier',69,0,'https://images.unsplash.com/photo-1700481941120-7f653f523731?q=80&w=600&auto=format&fit=crop'],
-['Pasta','Cremet Pasta med Kylling & Bacon','Kyllingepasta (caféklassikeren) \u00B7 Frisk fettuccine vendt i en fyldig flødesauce med kyllingebryst, sprødstegt bacon og ristede markchampignoner. Toppet med friskrevet parmesan og bredbladet persille.',129,1,'https://images.unsplash.com/photo-1608219992759-8d74ed8d76eb?q=80&w=600&auto=format&fit=crop'],
-['Pasta','Pasta med Kalvekødboller i Tomatsauce','Frisk spaghetti vendt i en fyldig og langtidssimret tomatsauce med hvidløg, oregano og frisk basilikum. Serveres med saftige, krydrede kalvekødboller og toppes med friskrevet parmesan.',129,0,'https://images.unsplash.com/photo-1632808664408-f8ab196b0523?q=80&w=600&auto=format&fit=crop'],
-['Pasta','Pasta med Oksefilet i Cremet Tomatsauce','Den fyldige og milde (tomat-flødesovs) \u00B7 Frisk fettuccine vendt i en fløjlsblød tomat- og flødesauce med hvidløg, frisk basilikum og møre strimler af oksefilet. Serveres med soltørrede tomater, rucola og parmesanflager.',149,0,'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?q=80&w=600&auto=format&fit=crop'],
-['Spydretter','Afghansk Tikka Kebab \u2013 Lammefilet','M\u00F8re stykker lammek\u00F8d af filet, marineret med krydderier, grillet p\u00E5 spyd og serveret med basmatiris, grillet tomat og et stykke br\u00F8d.',159,1,'https://images.unsplash.com/photo-1781332146555-5507a0fc9bc9?q=80&w=600&auto=format&fit=crop'],
-['Spydretter','Safran Kebab Koobideh','Grillede kebabspyd af krydret hakket kalvek\u00F8d med basmatiris, grillet tomat og et stykke br\u00F8d.',149,0,'https://images.unsplash.com/photo-1676471984382-a6dd86b507e9?q=80&w=600&auto=format&fit=crop'],
+['Afghanske risretter','Challow Ba Qurma Murgh','Basmatiris med afghansk kyllingegryderet \u00B7 Saftige kyllingestykker tilberedt i en hjemmelavet sauce med løg, tomater, hvidløg og afghanske krydderier. En mildt krydret og fyldig gryderet serveret med dampkogte basmatiris.',135,0,'https://images.unsplash.com/photo-1788462613018-40916ff6415c?q=70&w=600&auto=format&fit=crop'],
+['Afghanske risretter','Afghansk Kabuli Pulao med Kalveskank','Traditionel afghansk risret med aromatiske krydderier, s\u00F8de guler\u00F8dder og rosiner, pyntet med pistacien\u00F8dder og mandler. Serveres med 200 g m\u00F8rt tilberedt kalveskank i en separat sk\u00E5l samt et stykke br\u00F8d.',145,1,'https://images.unsplash.com/photo-1677599083247-9be34fdca346?q=70&w=600&auto=format&fit=crop'],
+['Afghanske risretter','Borani Banjan \u2013 Afghansk Aubergine med Gr\u00E6sk Yoghurt','M\u00F8re, tilberedte auberginer serveret med cremet gr\u00E6sk yoghurt og aromatiske krydderier',69,0,'https://images.unsplash.com/photo-1700481941120-7f653f523731?q=70&w=600&auto=format&fit=crop'],
+['Pasta','Cremet Pasta med Kylling & Bacon','Kyllingepasta (caféklassikeren) \u00B7 Frisk fettuccine vendt i en fyldig flødesauce med kyllingebryst, sprødstegt bacon og ristede markchampignoner. Toppet med friskrevet parmesan og bredbladet persille.',129,1,'https://images.unsplash.com/photo-1608219992759-8d74ed8d76eb?q=70&w=600&auto=format&fit=crop'],
+['Pasta','Pasta med Kalvekødboller i Tomatsauce','Frisk spaghetti vendt i en fyldig og langtidssimret tomatsauce med hvidløg, oregano og frisk basilikum. Serveres med saftige, krydrede kalvekødboller og toppes med friskrevet parmesan.',129,0,'https://images.unsplash.com/photo-1632808664408-f8ab196b0523?q=70&w=600&auto=format&fit=crop'],
+['Pasta','Pasta med Oksefilet i Cremet Tomatsauce','Den fyldige og milde (tomat-flødesovs) \u00B7 Frisk fettuccine vendt i en fløjlsblød tomat- og flødesauce med hvidløg, frisk basilikum og møre strimler af oksefilet. Serveres med soltørrede tomater, rucola og parmesanflager.',149,0,'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?q=70&w=600&auto=format&fit=crop'],
+['Spydretter','Afghansk Tikka Kebab \u2013 Lammefilet','M\u00F8re stykker lammek\u00F8d af filet, marineret med krydderier, grillet p\u00E5 spyd og serveret med basmatiris, grillet tomat og et stykke br\u00F8d.',159,1,'https://images.unsplash.com/photo-1781332146555-5507a0fc9bc9?q=70&w=600&auto=format&fit=crop'],
+['Spydretter','Safran Kebab Koobideh','Grillede kebabspyd af krydret hakket kalvek\u00F8d med basmatiris, grillet tomat og et stykke br\u00F8d.',149,0,'https://images.unsplash.com/photo-1676471984382-a6dd86b507e9?q=70&w=600&auto=format&fit=crop'],
 ['Spydretter','Kebab Barg \u2013 Safranmarineret Kalvefilet','M\u00F8r kalvefilet marineret med safran og krydderier, grillet p\u00E5 spyd og serveret med basmatiris, grillet tomat og et stykke br\u00F8d.',149,0,'https://images.pexels.com/photos/7260673/pexels-photo-7260673.jpeg?auto=compress&cs=tinysrgb&w=600'],
-['Spydretter','Safranmarineret Kyllingekebab','Saftige stykker kyllingel\u00E5r marineret med safran og udvalgte krydderier, grillet og serveret med basmatiris, grillet tomat og et stykke br\u00F8d.',139,0,'https://images.unsplash.com/photo-1646340916384-9845d7686e2e?q=80&w=600&auto=format&fit=crop'],
-['Grill','Kebabmix','Serveres med salat og creme fraiche dressing',90,1,'https://images.unsplash.com/photo-1777199298385-07e46ccc2004?q=80&w=600&auto=format&fit=crop'],
-['Grill','Halv grillkylling','Serveres med pommes frites, ketchup og remoulade',99,0,'https://images.unsplash.com/photo-1578874557108-9fc2cfb1121e?q=80&w=600&auto=format&fit=crop'],
-['Grill','Kyllingemix','Serveres med salat og creme fraiche dressing',90,0,'https://images.unsplash.com/photo-1745126009946-1b35b1a16fec?q=80&w=600&auto=format&fit=crop'],
-['Shawarma','Kylling spyd rulle','Saftig kylling fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',79,1,'https://images.unsplash.com/photo-1760888548893-bc2f7e09e972?q=80&w=600&auto=format&fit=crop'],
-['Shawarma','Lamme spyd rulle','M\u00F8rt lammek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',89,0,'https://images.unsplash.com/photo-1748955307113-992406078fee?q=80&w=600&auto=format&fit=crop'],
-['Shawarma','Kalve spyd rulle','Kalvek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1760888548893-bc2f7e09e972?q=80&w=600&auto=format&fit=crop'],
-['Shawarma','Okse shawarma rulle','Oksek\u00F8d i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1699728088614-7d1d4277414b?q=80&w=600&auto=format&fit=crop'],
-['Hjemmelavede burgere','Smash burger','2 x 90 g k\u00F8d, ost, syltede agurker og karamelliserede l\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',99,1,'https://images.unsplash.com/photo-1607013251379-e6eecfffe234?q=80&w=600&auto=format&fit=crop'],
-['Hjemmelavede burgere','Adams Speciel','200 g k\u00F8d, ost, nachos, hjertesalat, tomat, agurk, r\u00F8dl\u00F8g, jalape\u00F1os, salsa og guacamole \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',129,0,'https://images.unsplash.com/photo-1776260486895-a35357e2505b?q=80&w=600&auto=format&fit=crop'],
-['Hjemmelavede burgere','Cheese King','200 g k\u00F8d, ost, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',109,0,'https://images.unsplash.com/photo-1757834787931-ddd70f3379a5?q=80&w=600&auto=format&fit=crop'],
-['Hjemmelavede burgere','Cheese Bacon King','200 g k\u00F8d, ost, bacon, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',119,0,'https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=600&auto=format&fit=crop'],
-['Hjemmelavede burgere','Big King','200 g k\u00F8d, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',105,0,'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=600&auto=format&fit=crop'],
-['Hjemmelavede burgere','Hercules','300 g k\u00F8d, ost, jalape\u00F1os, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',139,0,'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','Snack kurv','3 stk. af hver: nuggets, hotwings, chili cheese tops og mozzarella sticks',119,1,'https://images.unsplash.com/photo-1768204039907-77a974159ef0?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','Snack kurv lille','2 stk. af hver: nuggets, hotwings, chili cheese tops og mozzarella sticks',89,0,'https://images.unsplash.com/photo-1696265498747-efc4c0dd7b98?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','Pommes frites','',44,0,'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','B\u00F8rnemenu 1','6 stk. nuggets og pommes frites',79,0,'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','B\u00F8rnemenu 2','Spaghetti med k\u00F8dsovs',79,0,'https://images.unsplash.com/photo-1622973536968-3ead9e780960?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','B\u00F8rnemenu 3','Burger med 100 g k\u00F8d, ost, ketchup og mayonnaise',69,0,'https://images.unsplash.com/photo-1564362411991-472954b39f56?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','Hummus','',15,0,'https://images.unsplash.com/photo-1637949385162-e416fb15b2ce?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','Aioli','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','Chutney','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','Tzatziki','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=80&w=600&auto=format&fit=crop'],
-['Tilbeh\u00F8r & snacks','Yoghurt','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=80&w=600&auto=format&fit=crop'],
-['Desserter','Hjemmelavet Safranis med Pistacie','Traditionel hjemmelavet safranis med en delikat smag af safran, toppet med spr\u00F8de pistacien\u00F8dder',69,1,'https://images.unsplash.com/photo-1579462107238-0ff854b04810?q=80&w=600&auto=format&fit=crop'],
-['Desserter','Hjemmelavet Supp\u00E9 med Appelsin og Banan','Frisklavet frugtis fremstillet af \u00E6gte appelsiner og bananer \u2013 uden kunstige smagsstoffer. Kan serveres med pistacien\u00F8dder efter \u00F8nske.',75,0,'https://images.unsplash.com/photo-1603736029103-dafad0eb0906?q=80&w=600&auto=format&fit=crop'],
-['Desserter','Klassisk Tiramisu','Italiensk dessert med lag af bl\u00F8de ladyfingers dyppet i kaffe, cremet mascarpone og et let drys kakao',55,0,'https://images.unsplash.com/photo-1766232333746-b0a2697d6d0d?q=80&w=600&auto=format&fit=crop'],
+['Spydretter','Safranmarineret Kyllingekebab','Saftige stykker kyllingel\u00E5r marineret med safran og udvalgte krydderier, grillet og serveret med basmatiris, grillet tomat og et stykke br\u00F8d.',139,0,'https://images.unsplash.com/photo-1646340916384-9845d7686e2e?q=70&w=600&auto=format&fit=crop'],
+['Grill','Kebabmix','Serveres med salat og creme fraiche dressing',90,1,'https://images.unsplash.com/photo-1777199298385-07e46ccc2004?q=70&w=600&auto=format&fit=crop'],
+['Grill','Halv grillkylling','Serveres med pommes frites, ketchup og remoulade',99,0,'https://images.unsplash.com/photo-1578874557108-9fc2cfb1121e?q=70&w=600&auto=format&fit=crop'],
+['Grill','Kyllingemix','Serveres med salat og creme fraiche dressing',90,0,'https://images.unsplash.com/photo-1745126009946-1b35b1a16fec?q=70&w=600&auto=format&fit=crop'],
+['Shawarma','Kylling spyd rulle','Saftig kylling fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',79,1,'https://images.unsplash.com/photo-1760888548893-bc2f7e09e972?q=70&w=600&auto=format&fit=crop'],
+['Shawarma','Lamme spyd rulle','M\u00F8rt lammek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',89,0,'https://images.unsplash.com/photo-1748955307113-992406078fee?q=70&w=600&auto=format&fit=crop'],
+['Shawarma','Kalve spyd rulle','Kalvek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1760888548893-bc2f7e09e972?q=70&w=600&auto=format&fit=crop'],
+['Shawarma','Okse shawarma rulle','Oksek\u00F8d i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1699728088614-7d1d4277414b?q=70&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Smash burger','2 x 90 g k\u00F8d, ost, syltede agurker og karamelliserede l\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',99,1,'https://images.unsplash.com/photo-1607013251379-e6eecfffe234?q=70&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Adams Speciel','200 g k\u00F8d, ost, nachos, hjertesalat, tomat, agurk, r\u00F8dl\u00F8g, jalape\u00F1os, salsa og guacamole \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',129,0,'https://images.unsplash.com/photo-1776260486895-a35357e2505b?q=70&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Cheese King','200 g k\u00F8d, ost, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',109,0,'https://images.unsplash.com/photo-1757834787931-ddd70f3379a5?q=70&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Cheese Bacon King','200 g k\u00F8d, ost, bacon, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',119,0,'https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=70&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Big King','200 g k\u00F8d, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',105,0,'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=70&w=600&auto=format&fit=crop'],
+['Hjemmelavede burgere','Hercules','300 g k\u00F8d, ost, jalape\u00F1os, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',139,0,'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Snack kurv','3 stk. af hver: nuggets, hotwings, chili cheese tops og mozzarella sticks',119,1,'https://images.unsplash.com/photo-1768204039907-77a974159ef0?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Snack kurv lille','2 stk. af hver: nuggets, hotwings, chili cheese tops og mozzarella sticks',89,0,'https://images.unsplash.com/photo-1696265498747-efc4c0dd7b98?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Pommes frites','',44,0,'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','B\u00F8rnemenu 1','6 stk. nuggets og pommes frites',79,0,'https://images.unsplash.com/photo-1562967914-608f82629710?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','B\u00F8rnemenu 2','Spaghetti med k\u00F8dsovs',79,0,'https://images.unsplash.com/photo-1622973536968-3ead9e780960?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','B\u00F8rnemenu 3','Burger med 100 g k\u00F8d, ost, ketchup og mayonnaise',69,0,'https://images.unsplash.com/photo-1564362411991-472954b39f56?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Hummus','',15,0,'https://images.unsplash.com/photo-1637949385162-e416fb15b2ce?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Aioli','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Chutney','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Tzatziki','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=70&w=600&auto=format&fit=crop'],
+['Tilbeh\u00F8r & snacks','Yoghurt','',10,0,'https://images.unsplash.com/photo-1562967916-eb82221dfb92?q=70&w=600&auto=format&fit=crop'],
+['Desserter','Hjemmelavet Safranis med Pistacie','Traditionel hjemmelavet safranis med en delikat smag af safran, toppet med spr\u00F8de pistacien\u00F8dder',69,1,'https://images.unsplash.com/photo-1579462107238-0ff854b04810?q=70&w=600&auto=format&fit=crop'],
+['Desserter','Hjemmelavet Supp\u00E9 med Appelsin og Banan','Frisklavet frugtis fremstillet af \u00E6gte appelsiner og bananer \u2013 uden kunstige smagsstoffer. Kan serveres med pistacien\u00F8dder efter \u00F8nske.',75,0,'https://images.unsplash.com/photo-1603736029103-dafad0eb0906?q=70&w=600&auto=format&fit=crop'],
+['Desserter','Klassisk Tiramisu','Italiensk dessert med lag af bl\u00F8de ladyfingers dyppet i kaffe, cremet mascarpone og et let drys kakao',55,0,'https://images.unsplash.com/photo-1766232333746-b0a2697d6d0d?q=70&w=600&auto=format&fit=crop'],
 ['Drikkevarer','Coca-Cola 0,33 l','',19,0],
 ['Drikkevarer','Pepsi Max 0,33 l','',19,0],
 ['Drikkevarer','Fanta 0,33 l','',19,0],
@@ -943,11 +955,11 @@ renderTrack();
 
 /* ---------- Fullscreen section pages ---------- */
 const pageBgs={
-  menu:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?q=80&w=1600&auto=format&fit=crop',
-  om:'https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=1600&auto=format&fit=crop',
-  tider:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1600&auto=format&fit=crop',
-  kontakt:'https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1600&auto=format&fit=crop',
-  bestil:'https://images.unsplash.com/photo-1639737611208-a01d87b78605?q=80&w=1600&auto=format&fit=crop'
+  menu:'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?q=70&w=1600&auto=format&fit=crop',
+  om:'https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=70&w=1600&auto=format&fit=crop',
+  tider:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=70&w=1600&auto=format&fit=crop',
+  kontakt:'https://images.unsplash.com/photo-1524661135-423995f22d0b?q=70&w=1600&auto=format&fit=crop',
+  bestil:'https://images.unsplash.com/photo-1639737611208-a01d87b78605?q=70&w=1600&auto=format&fit=crop'
 };
 const overlay=document.getElementById('overlay'),oBg=document.getElementById('overlayBg'),oContent=document.getElementById('overlayContent');
 function openPage(id){
