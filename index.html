@@ -327,6 +327,32 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
 @media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.foot-grid{grid-template-columns:1fr}}
 </style>
+<style id="mobil-fix">
+/* Mobil-tilpasning */
+html,body{overflow-x:hidden;max-width:100%}
+@media(max-width:860px){
+  .order-bar{display:none!important}
+  .hj-fab{bottom:24px!important;left:16px!important;width:56px;height:56px!important;padding:0!important;justify-content:center;border-radius:50%}
+  .hj-fab .t{display:none}
+  .cart-fab{bottom:24px!important;right:16px!important;padding:14px 20px!important;font-size:15px!important}
+}
+@media(max-width:600px){
+  .eyebrow{font-size:11px;letter-spacing:.18em;gap:8px;margin-bottom:18px;text-align:center}
+  .eyebrow .bar{display:none}
+  .hero h1{font-size:clamp(48px,15vw,80px)!important}
+  .lead-pro{margin:24px auto 30px}
+  .lp-title{font-size:11px;letter-spacing:.2em}
+  .lp-list{flex-direction:column;gap:6px}
+  .lp-list li{font-size:17px;padding:0}
+  .lp-list li+li::before{display:none}
+  .hero-cta{flex-direction:column;gap:12px;width:100%;max-width:320px;margin:0 auto}
+  .hero-cta .btn{width:100%;justify-content:center;padding:15px 20px;letter-spacing:.1em}
+  .btn{letter-spacing:.1em}
+  .scroll-hint{display:none}
+  input,select,textarea{font-size:16px!important}
+  .wrap{padding-left:18px;padding-right:18px}
+}
+</style>
 </head>
 <body>
 <div class="splash" id="splash">
@@ -1001,7 +1027,7 @@ function hjulTxt(){const p=hjulPrize();return p?p.t+' (kode '+p.c+')':'';}
 .hj-x{position:absolute;top:14px;right:16px;border:none;background:rgba(246,236,226,.08);width:34px;height:34px;border-radius:50%;color:var(--cream);font-size:18px;cursor:pointer}
 .c-gevinst{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:rgba(242,49,2,.1);border:1px solid rgba(242,49,2,.35);color:var(--ember-2);font-size:13px;font-weight:600}`;
   document.head.appendChild(st);
-  const fab=document.createElement('button');fab.className='hj-fab';fab.innerHTML='<span class="w">🎡</span> Prøv lykken';
+  const fab=document.createElement('button');fab.className='hj-fab';fab.innerHTML='<span class="w">🎡</span><span class="t"> Prøv lykken</span>';
   const ov=document.createElement('div');ov.className='hj-ov';
   ov.innerHTML='<div class="hj-box"><button class="hj-x" aria-label="Luk">×</button><h3>Lykke<b>hjulet</b></h3><p>Drej hjulet og vind rabat eller en gratis gave!</p><div class="hj-wrap"><div class="hj-ptr"></div><canvas class="hj-wheel" id="hjWheel" width="600" height="600"></canvas><div class="hj-hub">🔥</div></div><button class="hj-spin" id="hjSpin">Drej hjulet</button><div class="hj-win" id="hjWin"></div></div>';
   document.body.appendChild(fab);document.body.appendChild(ov);
