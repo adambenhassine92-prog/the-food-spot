@@ -1,0 +1,69 @@
+// Køkken-dashboard. Kræver header "x-pin" = miljøvariablen DASHBOARD_PIN (sættes i Vercel).
+// GET  /api/admin                      -> dagens og gårsdagens ordrer + ventetid
+// POST /api/admin {n, status}           -> skift status på en ordre
+// POST /api/admin {wait}                -> sæt ventetid i minutter (vises for kunderne)
+import { redis, URL_, TOKEN, readBody } from './_redis.js';
+
+const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
+
+function pinOk(req) {
+  const pin = process.env.DASHBOARD_PIN;
+  if (!pin) return false;
+  const got = String(req.headers['x-pin'] || '');
+  if (got.length !== pin.length) return false;
+  let d = 0;
+  for (let i = 0; i < pin.length; i++) d |= pin.charCodeAt(i) ^ got.charCodeAt(i);
+  return d === 0;
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!URL_ || !TOKEN) return res.status(503).json({ error: 'not_configured' });
+  if (!process.env.DASHBOARD_PIN) return res.status(503).json({ error: 'no_pin' });
+
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'ukendt';
+  if (!pinOk(req)) {
+    // Bremser gæt på PIN: max 10 forkerte forsøg pr. IP pr. 15 min
+    const [bad] = await redis([['INCR', `rl:pin:${ip}`], ['EXPIRE', `rl:pin:${ip}`, 900]]);
+    return res.status(bad > 10 ? 429 : 401).json({ error: 'pin' });
+  }
+
+  try {
+    if (req.method === 'GET') {
+      const since = Date.now() - 1000 * 60 * 60 * 36;
+      const [ids, wait] = await redis([
+        ['ZRANGEBYSCORE', 'orders:index', String(since), '+inf'],
+        ['GET', 'settings:wait']
+      ]);
+      let orders = [];
+      if (ids && ids.length) {
+        const raws = await redis(ids.map(id => ['GET', `order:${id}`]));
+        orders = raws.filter(Boolean).map(r => { const o = JSON.parse(r); delete o.token; return o; });
+      }
+      orders.sort((a, b) => b.t - a.t);
+      return res.status(200).json({ orders, wait: wait || '' });
+    }
+
+    if (req.method === 'POST') {
+      const b = readBody(req);
+      if (b.wait !== undefined) {
+        const w = String(b.wait).replace(/[^0-9]/g, '').slice(0, 3);
+        await redis([w ? ['SET', 'settings:wait', w] : ['DEL', 'settings:wait']]);
+        return res.status(200).json({ ok: true, wait: w });
+      }
+      const n = parseInt(b.n, 10);
+      if (!n || !STATUSES.includes(b.status)) return res.status(400).json({ error: 'params' });
+      const [raw] = await redis([['GET', `order:${n}`]]);
+      if (!raw) return res.status(404).json({ error: 'not_found' });
+      const o = JSON.parse(raw);
+      o.status = b.status;
+      o.updated = Date.now();
+      await redis([['SET', `order:${n}`, JSON.stringify(o), 'KEEPTTL']]);
+      return res.status(200).json({ ok: true });
+    }
+
+    return res.status(405).json({ error: 'method' });
+  } catch (e) {
+    return res.status(500).json({ error: 'server' });
+  }
+}

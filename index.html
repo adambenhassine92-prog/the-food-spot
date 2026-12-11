@@ -914,24 +914,33 @@ document.addEventListener('click',e=>{
   const q=e.target.closest('[data-cq]');
   if(q){const c=cart[+q.dataset.cq];if(!c)return;c.qty+=+q.dataset.d;if(c.qty<1)cart.splice(+q.dataset.cq,1);cartSave();}
 });
-document.getElementById('cSend').addEventListener('click',()=>{
+document.getElementById('cSend').addEventListener('click',async()=>{
   if(new Date().getDay()===1){alert('Vi har lukket om mandagen. Du er velkommen til at bestille tirsdag–søndag fra kl. 15.00.');return;}
   if(!cart.length){alert('Kurven er tom');return;}
   const navn=document.getElementById('cNavn').value.trim(),tlf=document.getElementById('cTlf').value.trim();
   const mode=document.getElementById('cMode').value,adr=document.getElementById('cAdr').value.trim();
   if(!navn||!tlf){alert('Udfyld navn og telefon');return;}
   if(mode==='Levering'&&!adr){alert('Udfyld leveringsadresse');return;}
-  let o=[];try{o=JSON.parse(localStorage.getItem(OKEY)||'[]');}catch(e){}
-  const num=o.reduce((m,x)=>Math.max(m,x.n||100),100)+1;
-  o.push({n:num,t:Date.now(),status:'ny',items:cart.map(c=>({qty:c.qty,n:c.n})),total:(function(t){return t-hjulDiscount(t)})(cart.reduce((s,c)=>s+c.qty*c.pr,0)),gevinst:hjulTxt(),mode:mode,kunde:{navn:navn,tlf:tlf,adresse:mode==='Levering'?adr:''},when:(document.getElementById('cWhenSel').value==='Hurtigst muligt'?'Hurtigst muligt':(mode==='Levering'?'Leveres kl. ':'Afhentes kl. ')+document.getElementById('cWhen').value),kommentar:document.getElementById('cKom').value.trim()});
-  localStorage.setItem(OKEY,JSON.stringify(o));
+  const when=(document.getElementById('cWhenSel').value==='Hurtigst muligt'?'Hurtigst muligt':(mode==='Levering'?'Leveres kl. ':'Afhentes kl. ')+document.getElementById('cWhen').value);
+  const kommentar=document.getElementById('cKom').value.trim();
+  const hp=hjulPrize();
+  const payload={items:cart.map(c=>({qty:c.qty,n:c.n,pr:c.pr})),navn,tlf,mode,adresse:mode==='Levering'?adr:'',when,kommentar,kode:hp?hp.c:''};
+  const btn=document.getElementById('cSend');btn.disabled=true;const old=btn.textContent;btn.textContent='Sender…';
+  let res=null;
+  try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});res={status:r.status,data:await r.json().catch(()=>({}))};}catch(e){res=null;}
+  btn.disabled=false;btn.textContent=old;
+  if(!res||res.status!==200||!res.data.n){
+    const msg=res&&res.status===429?'Du har sendt mange ordrer på kort tid. Ring venligst til os på 61 10 20 66.':'Ordren kunne ikke sendes lige nu. Prøv igen, eller ring til os på 61 10 20 66.';
+    alert(msg);return;
+  }
+  const num=res.data.n;
+  const mine=myOrders();mine.push({n:num,t:res.data.t,mode,when,ts:Date.now()});localStorage.setItem('tfs_myorders',JSON.stringify(mine.slice(-5)));
   cart=[];cartSave();
-  const mine=myOrders();mine.push(num);localStorage.setItem('boomerang_myorders',JSON.stringify(mine.slice(-5)));
-  renderTrack();
+  trackCache={};renderTrack();pollTrack();
   document.getElementById('cartItems').style.display='none';
   document.querySelector('.c-total').style.display='none';
   document.getElementById('cForm').style.display='none';
-  document.getElementById('cDoneNum').textContent='Ordre #'+num+' \u00B7 '+mode;
+  document.getElementById('cDoneNum').textContent='Ordre #'+num+' · '+mode;
   document.getElementById('cDone').style.display='block';
   ['cNavn','cTlf','cAdr','cKom'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('cAdrWrap').style.display='none';
@@ -944,30 +953,34 @@ cartRender();
 
 /* ---------- Ordre-tracking (kunde) ---------- */
 const TSTEPS=[['ny','\u{1F4E5}','Modtaget'],['tilberedning','\u{1F468}\u200D\u{1F373}','Tilberedes'],['klar','\u2714','Klar'],['afsluttet','\u{1F4E6}','Afsluttet']];
-function myOrders(){try{return JSON.parse(localStorage.getItem('boomerang_myorders')||'[]');}catch(e){return[];}}
+function myOrders(){try{return JSON.parse(localStorage.getItem('tfs_myorders')||'[]').filter(o=>o&&o.n&&o.t&&Date.now()-(o.ts||0)<1000*60*60*12);}catch(e){return[];}}
+let trackCache={},trackWait=null;
+async function pollTrack(){
+  const mine=myOrders();if(!mine.length)return;
+  const o=mine[mine.length-1];
+  try{const r=await fetch('/api/orders?n='+o.n+'&t='+encodeURIComponent(o.t),{cache:'no-store'});if(r.ok){const d=await r.json();trackCache[o.n]=d;trackWait=d.wait;renderTrack();}}catch(e){}
+}
 function renderTrack(){
   const wi=document.getElementById('waitInfo');
-  const wt=localStorage.getItem('boomerang_wait');
-  if(wi){if(wt){wi.style.display='block';wi.textContent='\u23F1 Aktuel ventetid lige nu: ca. '+wt+' min';}else wi.style.display='none';}
+  if(wi){if(trackWait){wi.style.display='block';wi.textContent='⏱ Aktuel ventetid lige nu: ca. '+trackWait+' min';}else wi.style.display='none';}
   const wrap=document.getElementById('trackWrap');if(!wrap)return;
-  let orders=[];try{orders=JSON.parse(localStorage.getItem(OKEY)||'[]');}catch(e){}
-  const mine=myOrders();
-  const act=orders.filter(o=>mine.includes(o.n)).sort((a,b)=>b.t-a.t);
-  const o=act[0];
-  if(!o){wrap.innerHTML='';return;}
+  const mine=myOrders();const m=mine[mine.length-1];
+  if(!m){wrap.innerHTML='';return;}
+  const d=trackCache[m.n]||{status:'ny'};
+  const o={n:m.n,mode:m.mode,when:m.when,status:d.status||'ny'};
+  if(o.status==='annulleret'){wrap.innerHTML=`<div class="track"><h4>Ordre #${o.n}</h4><div class="tready" style="color:#ff8a7a">Ordren er annulleret. Ring til os på 61 10 20 66, hvis du har spørgsmål.</div></div>`;return;}
   const idx=Math.max(0,TSTEPS.findIndex(t=>t[0]===o.status));
   const lastLbl=o.mode==='Levering'?'Leveret':'Afhentet';
   wrap.innerHTML=`<div class="track">
-    <h4>F\u00F8lg din ordre</h4>
-    <div class="tnum">#${o.n} \u00B7 ${o.mode} \u00B7 ${o.when}</div>
+    <h4>Følg din ordre</h4>
+    <div class="tnum">#${o.n} · ${o.mode} · ${o.when}</div>
     <div class="tsteps"><div class="tbar" style="width:${(idx/3*76).toFixed(1)}%"></div>${TSTEPS.map((t,i)=>`<div class="tstep ${i<=idx?'done':''} ${i===idx&&o.status!=='afsluttet'?'cur':''}"><div class="dot">${t[1]}</div><small>${i===3?lastLbl:t[2]}</small></div>`).join('')}</div>
-    ${o.status==='klar'?`<div class="tready">Din mad er klar${o.mode==='Levering'?' og p\u00E5 vej til dig!':' til afhentning!'} \u{1F525}</div>`:''}
-    ${o.status==='afsluttet'?`<div class="tready" style="color:#5ee492">Tak for din bestilling \u2014 velbekomme! \u{1F44B}</div>`:''}
+    ${o.status==='klar'?`<div class="tready">Din mad er klar${o.mode==='Levering'?' og på vej til dig!':' til afhentning!'} \u{1F525}</div>`:''}
+    ${o.status==='afsluttet'?`<div class="tready" style="color:#5ee492">Tak for din bestilling — velbekomme! \u{1F44B}</div>`:''}
   </div>`;
 }
-setInterval(renderTrack,2500);
-window.addEventListener('storage',e=>{if(e.key===OKEY)renderTrack();});
-renderTrack();
+setInterval(pollTrack,8000);
+renderTrack();pollTrack();
 
 /* ---------- Fullscreen section pages ---------- */
 const pageBgs={

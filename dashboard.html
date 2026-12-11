@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Køkken · THE FOOD SPOT</title>
+<link rel="icon" type="image/png" href="img/logo2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070606;--bg2:#121010;--card:#1a1615;--line:rgba(246,236,226,.1);--cream:#f6ece2;--muted:#a59786;--ember:#f23102;--ember2:#ff5a2a;--ok:#3ecf7a;--warn:#ffb020}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--cream);font:15px/1.45 'Inter',system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;background:rgba(7,6,6,.96);border-bottom:1px solid var(--line)}
+.top img{height:38px}
+.top h1{font-family:'Bebas Neue';font-size:28px;letter-spacing:.06em;font-weight:400}
+.top .sp{flex:1}
+.pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--muted)}
+.pill select{background:transparent;color:var(--cream);border:none;font:inherit;font-weight:600}
+.pill select option{background:#1a1615}
+.live{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.live.off{background:#777;box-shadow:none}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--cream);border-radius:10px;padding:9px 14px;font-weight:600;font-size:13px}
+.btn.pri{background:linear-gradient(120deg,var(--ember),var(--ember2));border:none;color:#fff}
+.tabs{display:flex;gap:8px;padding:14px 20px 0;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:8px 16px;font-weight:600;font-size:13px}
+.tab.on{background:var(--cream);color:#070606;border-color:var(--cream)}
+.tab b{margin-left:6px;background:var(--ember);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:18px 20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.ny{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember),0 10px 40px -14px rgba(242,49,2,.6);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 1px var(--ember),0 10px 50px -8px rgba(242,49,2,.9)}}
+.card.tilberedning{border-color:var(--warn)}
+.card.klar{border-color:var(--ok)}
+.card.afsluttet,.card.annulleret{opacity:.55}
+.hd{display:flex;align-items:baseline;gap:10px}
+.num{font-family:'Bebas Neue';font-size:34px;line-height:1;letter-spacing:.03em}
+.badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:4px 9px;border-radius:999px;background:rgba(246,236,226,.08)}
+.badge.ny{background:var(--ember);color:#fff}.badge.tilberedning{background:var(--warn);color:#111}.badge.klar{background:var(--ok);color:#06140c}
+.time{margin-left:auto;color:var(--muted);font-size:13px;text-align:right}
+.mode{font-weight:700}
+.when{color:var(--warn);font-weight:600;font-size:14px}
+.items{list-style:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+.items li{display:flex;gap:10px;padding:4px 0;font-size:15px}
+.items li b{min-width:28px;color:var(--ember2)}
+.items li span:last-child{margin-left:auto;color:var(--muted);white-space:nowrap}
+.kunde{font-size:14px}.kunde a{color:var(--cream)}
+.kom{background:rgba(255,176,32,.1);border-left:3px solid var(--warn);padding:8px 10px;border-radius:6px;font-size:14px}
+.gev{background:rgba(62,207,122,.1);border-left:3px solid var(--ok);padding:8px 10px;border-radius:6px;font-size:13px}
+.tot{display:flex;justify-content:space-between;font-weight:700;font-size:17px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1;padding:12px 10px;font-size:14px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:80px 20px}
+.login{max-width:360px;margin:12vh auto;padding:30px;background:var(--card);border:1px solid var(--line);border-radius:20px;text-align:center}
+.login img{height:70px;margin-bottom:10px}
+.login input{width:100%;margin:18px 0 12px;padding:15px;border-radius:12px;border:1px solid var(--line);background:#0d0b0a;color:var(--cream);font-size:22px;text-align:center;letter-spacing:.3em}
+.login .btn{width:100%;padding:14px;font-size:15px}
+.err{color:#ff7a66;font-size:13px;min-height:18px}
+.note{color:var(--muted);font-size:12px;margin-top:14px}
+.banner{margin:14px 20px 0;padding:10px 14px;border-radius:10px;background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.35);color:var(--warn);font-size:13px;display:none}
+@media print{.top,.tabs,.acts,.banner{display:none}.card{break-inside:avoid;border:1px solid #000;color:#000;background:#fff;box-shadow:none;animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<audio id="ding" preload="auto" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="></audio>
+<script>
+{
+const app=document.getElementById('app');
+const ST={ny:'Ny',tilberedning:'Tilberedes',klar:'Klar',afsluttet:'Afsluttet',annulleret:'Annulleret'};
+let pin='',orders=[],filter='aktive',known=null,timer=null,wait='',online=true,audioOk=false;
+try{pin=sessionStorage.getItem('tfs_pin')||'';}catch(e){}
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kr=n=>(Math.round(n)||0)+',-';
+const clock=t=>new Date(t).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'});
+const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'lige nu':m<60?m+' min siden':Math.floor(m/60)+' t siden';};
+
+function beep(){
+  try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();
+    [0,0.25,0.5].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=d===0.25?1175:880;
+      g.gain.setValueAtTime(0.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(0.5,c.currentTime+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+d+0.22);
+      o.connect(g);g.connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+0.25);});
+  }catch(e){}
+}
+
+async function api(method,body){
+  const r=await fetch('/api/admin',{method,headers:{'Content-Type':'application/json','x-pin':pin},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  const d=await r.json().catch(()=>({}));
+  return {status:r.status,data:d};
+}
+
+function loginView(msg){
+  app.innerHTML=`<div class="login"><img src="img/logo2.png" alt="The Food Spot"><h2 style="font-family:'Bebas Neue';font-size:30px;letter-spacing:.05em;font-weight:400">Køkken-dashboard</h2>
+  <form id="lf"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" aria-label="PIN-kode"><div class="err">${esc(msg||'')}</div><button class="btn pri" type="submit">Log ind</button></form>
+  <div class="note">Kun for personale hos The Food Spot.</div></div>`;
+  const i=document.getElementById('pin');i.focus();
+  document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();pin=i.value.trim();if(!pin)return;
+    const r=await api('GET');
+    if(r.status===200){try{sessionStorage.setItem('tfs_pin',pin);}catch(e){}audioOk=true;beep();start(r.data);}
+    else if(r.status===429)loginView('For mange forkerte forsøg. Vent 15 minutter.');
+    else if(r.data.error==='no_pin')loginView('Der er ikke sat en PIN-kode op i Vercel endnu (DASHBOARD_PIN).');
+    else if(r.data.error==='not_configured')loginView('Databasen er ikke forbundet.');
+    else loginView('Forkert PIN-kode.');
+  });
+}
+
+function start(d){
+  apply(d);
+  app.innerHTML=`<div class="top"><img src="img/logo2.png" alt=""><h1>Køkken</h1><div class="sp"></div>
+    <div class="pill"><span class="live" id="live"></span><span id="liveTxt">Live</span></div>
+    <label class="pill">⏱ Ventetid <select id="wait"><option value="">ikke vist</option>${[10,15,20,25,30,40,45,60,75,90].map(m=>`<option value="${m}">${m} min</option>`).join('')}</select></label>
+    <button class="btn" id="snd">🔔 Test lyd</button><button class="btn" id="out">Log ud</button></div>
+    <div class="banner" id="banner">🔔 Tryk et sted på siden for at slå lyd til ved nye ordrer.</div>
+    <div class="tabs" id="tabs"></div><div class="grid" id="grid"></div>`;
+  document.getElementById('wait').value=wait;
+  document.getElementById('wait').addEventListener('change',async e=>{wait=e.target.value;await api('POST',{wait});});
+  document.getElementById('snd').addEventListener('click',()=>{audioOk=true;beep();document.getElementById('banner').style.display='none';});
+  document.getElementById('out').addEventListener('click',()=>{try{sessionStorage.removeItem('tfs_pin');}catch(e){}pin='';clearInterval(timer);loginView();});
+  document.addEventListener('click',()=>{if(!audioOk){audioOk=true;document.getElementById('banner').style.display='none';}},{once:true});
+  if(!audioOk)document.getElementById('banner').style.display='block';
+  render();
+  clearInterval(timer);timer=setInterval(refresh,5000);
+}
+
+function apply(d){
+  orders=d.orders||[];wait=d.wait||'';
+  const ids=new Set(orders.map(o=>o.n));
+  if(known){const fresh=orders.filter(o=>!known.has(o.n)&&o.status==='ny');if(fresh.length){beep();document.title='('+fresh.length+') NY ORDRE · Køkken';}}
+  known=ids;
+}
+
+async function refresh(){
+  try{const r=await api('GET');
+    if(r.status===401){clearInterval(timer);loginView('Log ind igen.');return;}
+    if(r.status===200){online=true;apply(r.data);render();}else online=false;
+  }catch(e){online=false;}
+  const l=document.getElementById('live'),t=document.getElementById('liveTxt');
+  if(l){l.classList.toggle('off',!online);t.textContent=online?'Live':'Ingen forbindelse';}
+}
+
+function render(){
+  const tabs=document.getElementById('tabs'),grid=document.getElementById('grid');if(!grid)return;
+  const today=new Date().toDateString();
+  const groups={aktive:o=>['ny','tilberedning','klar'].includes(o.status),ny:o=>o.status==='ny',tilberedning:o=>o.status==='tilberedning',klar:o=>o.status==='klar',afsluttet:o=>['afsluttet','annulleret'].includes(o.status)&&new Date(o.t).toDateString()===today};
+  const names={aktive:'Aktive',ny:'Nye',tilberedning:'Tilberedes',klar:'Klar',afsluttet:'Afsluttet i dag'};
+  tabs.innerHTML=Object.keys(groups).map(k=>{const c=orders.filter(groups[k]).length;return `<button class="tab ${filter===k?'on':''}" data-f="${k}">${names[k]}${c&&k!=='afsluttet'?`<b>${c}</b>`:` (${c})`}</button>`;}).join('');
+  const list=orders.filter(groups[filter]).sort((a,b)=>filter==='afsluttet'?b.t-a.t:a.t-b.t);
+  const nNy=orders.filter(o=>o.status==='ny').length;
+  if(!nNy)document.title='Køkken · THE FOOD SPOT';
+  grid.innerHTML=list.length?list.map(card).join(''):`<div class="empty">Ingen ordrer her lige nu 👨‍🍳</div>`;
+  const omsat=orders.filter(o=>o.status==='afsluttet'&&new Date(o.t).toDateString()===today).reduce((s,o)=>s+(o.total||0),0);
+  if(filter==='afsluttet'&&list.length)grid.insertAdjacentHTML('afterbegin',`<div class="empty" style="padding:0 0 4px;text-align:left">Omsætning afsluttet i dag: <b style="color:var(--cream)">${kr(omsat)}</b></div>`);
+}
+
+function card(o){
+  const next={ny:['tilberedning','✅ Accepter / Tilbered'],tilberedning:['klar','🔔 Klar'],klar:['afsluttet',o.mode==='Levering'?'🚗 Leveret':'📦 Afhentet']}[o.status];
+  return `<div class="card ${o.status}">
+    <div class="hd"><span class="num">#${o.n}</span><span class="badge ${o.status}">${ST[o.status]||esc(o.status)}</span><span class="time">${clock(o.t)}<br>${ago(o.t)}</span></div>
+    <div><span class="mode">${o.mode==='Levering'?'🚗 Levering':'🛍️ Afhentning'}</span> · <span class="when">${esc(o.when)}</span></div>
+    <ul class="items">${(o.items||[]).map(i=>`<li><b>${i.qty}×</b><span>${esc(i.n)}</span><span>${kr(i.qty*i.pr)}</span></li>`).join('')}</ul>
+    ${o.kommentar?`<div class="kom">💬 ${esc(o.kommentar)}</div>`:''}
+    ${o.gevinst?`<div class="gev">🎁 Lykkehjul: ${esc(o.gevinst)}${o.rabat?` · −${kr(o.rabat)}`:''}</div>`:''}
+    <div class="tot"><span>I alt${o.rabat?' (efter rabat)':''}</span><span>${kr(o.total)}</span></div>
+    <div class="kunde">👤 ${esc(o.kunde&&o.kunde.navn)} · <a href="tel:${esc((o.kunde&&o.kunde.tlf||'').replace(/\s/g,''))}">${esc(o.kunde&&o.kunde.tlf)}</a>${o.kunde&&o.kunde.adresse?`<br>📍 ${esc(o.kunde.adresse)}`:''}</div>
+    <div class="acts">${next?`<button class="btn pri" data-n="${o.n}" data-s="${next[0]}">${next[1]}</button>`:''}
+      ${['ny','tilberedning','klar'].includes(o.status)?`<button class="btn" data-n="${o.n}" data-s="annulleret" data-confirm="1">Annuller</button>`:''}
+      ${['afsluttet','annulleret'].includes(o.status)?`<button class="btn" data-n="${o.n}" data-s="ny">Gendan</button>`:''}</div>
+  </div>`;
+}
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-f]');if(t){filter=t.dataset.f;render();return;}
+  const b=e.target.closest('[data-n][data-s]');if(!b)return;
+  if(b.dataset.confirm){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tryk igen for at annullere';setTimeout(()=>{b.dataset.armed='';b.textContent='Annuller';},3000);return;}}
+  b.disabled=true;
+  const r=await api('POST',{n:+b.dataset.n,status:b.dataset.s});
+  if(r.status===200){const o=orders.find(x=>x.n===+b.dataset.n);if(o)o.status=b.dataset.s;render();}else{b.disabled=false;}
+});
+
+if(pin){api('GET').then(r=>{if(r.status===200)start(r.data);else loginView();}).catch(()=>loginView('Ingen forbindelse.'));}else loginView();
+}
+</script>
+</body>
+</html>

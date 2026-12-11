@@ -1,0 +1,78 @@
+// Ordrer fra kunder.
+// POST /api/orders           -> opret ordre (offentlig)   svar: { n, t }
+// GET  /api/orders?n=..&t=.. -> status på egen ordre (offentlig, kræver ordrens token)
+import { redis, URL_, TOKEN, readBody, clip } from './_redis.js';
+
+const TTL = 60 * 60 * 24 * 14; // ordrer gemmes i 14 dage
+const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!URL_ || !TOKEN) return res.status(503).json({ error: 'not_configured' });
+
+  try {
+    if (req.method === 'GET') {
+      const n = parseInt(req.query.n, 10);
+      const t = clip(req.query.t, 40);
+      if (!n || !t) return res.status(400).json({ error: 'params' });
+      const [raw, wait] = await redis([['GET', `order:${n}`], ['GET', 'settings:wait']]);
+      if (!raw) return res.status(404).json({ error: 'not_found' });
+      const o = JSON.parse(raw);
+      if (o.token !== t) return res.status(404).json({ error: 'not_found' });
+      return res.status(200).json({ n: o.n, status: o.status, mode: o.mode, when: o.when, wait: wait || null });
+    }
+
+    if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
+
+    const b = readBody(req);
+    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'ukendt';
+
+    // Simpel spam-beskyttelse: max 8 ordrer pr. IP pr. time
+    const [cnt] = await redis([['INCR', `rl:order:${ip}`], ['EXPIRE', `rl:order:${ip}`, 3600]]);
+    if (cnt > 8) return res.status(429).json({ error: 'too_many' });
+
+    const items = Array.isArray(b.items) ? b.items.slice(0, 60).map(i => ({
+      qty: Math.max(1, Math.min(50, parseInt(i.qty, 10) || 1)),
+      n: clip(i.n, 120),
+      pr: Math.max(0, Math.min(5000, Number(i.pr) || 0))
+    })).filter(i => i.n) : [];
+    if (!items.length) return res.status(400).json({ error: 'empty' });
+
+    const navn = clip(b.navn, 80), tlf = clip(b.tlf, 30);
+    const mode = b.mode === 'Levering' ? 'Levering' : 'Afhentning';
+    const adresse = mode === 'Levering' ? clip(b.adresse, 160) : '';
+    if (!navn || !tlf) return res.status(400).json({ error: 'kunde' });
+    if (mode === 'Levering' && !adresse) return res.status(400).json({ error: 'adresse' });
+
+    const subtotal = items.reduce((s, i) => s + i.qty * i.pr, 0);
+
+    // Lykkehjul: koden tjekkes på serveren og kan kun bruges én gang
+    let gevinst = '', rabat = 0;
+    const code = clip(b.kode, 40).toUpperCase();
+    if (code) {
+      const [g, used] = await redis([['GET', `hjul:code:${code}`], ['SET', `hjul:used:${code}`, '1', 'NX', 'EX', TTL]]);
+      if (g && used === 'OK') {
+        const p = JSON.parse(g);
+        rabat = p.pct ? Math.round(subtotal * p.pct / 100) : 0;
+        gevinst = `${p.t} (kode ${code})`;
+      }
+    }
+
+    const [n] = await redis([['INCR', 'order:seq']]);
+    const num = 100 + n;
+    const token = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
+    const order = {
+      n: num, token, t: Date.now(), status: 'ny', items, subtotal, rabat, total: subtotal - rabat,
+      gevinst, mode, when: clip(b.when, 60) || 'Hurtigst muligt', kommentar: clip(b.kommentar, 400),
+      kunde: { navn, tlf, adresse }
+    };
+    await redis([
+      ['SET', `order:${num}`, JSON.stringify(order), 'EX', TTL],
+      ['ZADD', 'orders:index', order.t, String(num)]
+    ]);
+    return res.status(200).json({ n: num, t: token, total: order.total, rabat });
+  } catch (e) {
+    return res.status(500).json({ error: 'server' });
+  }
+}
+
