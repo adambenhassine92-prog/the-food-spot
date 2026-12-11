@@ -24,6 +24,9 @@ export default async function handler(req, res) {
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
 
+    const [closed] = await redis([['GET', 'settings:closed']]);
+    if (closed) return res.status(423).json({ error: 'closed' });
+
     const b = readBody(req);
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'ukendt';
 

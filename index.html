@@ -572,6 +572,7 @@ html,body{overflow-x:hidden;max-width:100%}
     <button class="overlay-close" style="position:static;width:42px;height:42px" id="cartClose">✕</button>
   </div>
   <div id="waitInfo" style="display:none;background:rgba(242,49,2,.1);border:1px solid rgba(242,49,2,.35);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:var(--ember-2);font-weight:600"></div>
+  <div id="closedInfo" style="display:none;background:rgba(242,49,2,.12);border:1px solid rgba(242,49,2,.45);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px;color:var(--cream)"><b>⛔ Online-bestilling er midlertidigt lukket.</b><br>Der er travlt lige nu – ring til os på <a href="tel:+4561102066" style="color:var(--ember-2)">61 10 20 66</a> eller kom forbi.</div>
   <div id="trackWrap"></div>
   <div id="cartItems"></div>
   <div class="c-total">I alt <span id="cartSum">0,-</span></div>
@@ -887,7 +888,15 @@ function cartResetView(){
   document.getElementById('cForm').style.display='';
   document.getElementById('cDone').style.display='none';
 }
-function cartOpen(){cartResetView();cDrawer.classList.add('open');cBack.classList.add('open');}
+let siteOpen=true;
+async function checkStatus(){
+  try{const r=await fetch('/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();siteOpen=d.open!==false;if(d.wait)trackWait=d.wait;}}catch(e){}
+  const box=document.getElementById('closedInfo'),btn=document.getElementById('cSend');
+  if(box)box.style.display=siteOpen?'none':'block';
+  if(btn){btn.disabled=!siteOpen;btn.style.opacity=siteOpen?'':'.45';}
+  if(typeof renderTrack==='function')renderTrack();
+}
+function cartOpen(){cartResetView();cDrawer.classList.add('open');cBack.classList.add('open');checkStatus();}
 function cartCloseFn(){cDrawer.classList.remove('open');cBack.classList.remove('open');}
 cFab.addEventListener('click',cartOpen);
 cBack.addEventListener('click',cartCloseFn);
@@ -930,7 +939,7 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});res={status:r.status,data:await r.json().catch(()=>({}))};}catch(e){res=null;}
   btn.disabled=false;btn.textContent=old;
   if(!res||res.status!==200||!res.data.n){
-    const msg=res&&res.status===429?'Du har sendt mange ordrer på kort tid. Ring venligst til os på 61 10 20 66.':'Ordren kunne ikke sendes lige nu. Prøv igen, eller ring til os på 61 10 20 66.';
+    const msg=res&&res.status===423?'Vi tager desværre ikke imod online-bestillinger lige nu. Ring til os på 61 10 20 66.':res&&res.status===429?'Du har sendt mange ordrer på kort tid. Ring venligst til os på 61 10 20 66.':'Ordren kunne ikke sendes lige nu. Prøv igen, eller ring til os på 61 10 20 66.';
     alert(msg);return;
   }
   const num=res.data.n;

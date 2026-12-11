@@ -24,6 +24,10 @@ button{font:inherit;cursor:pointer}
 .live.off{background:#777;box-shadow:none}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--cream);border-radius:10px;padding:9px 14px;font-weight:600;font-size:13px}
 .btn.pri{background:linear-gradient(120deg,var(--ember),var(--ember2));border:none;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:16px 20px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.sv{font-family:'Bebas Neue';font-size:32px;line-height:1;letter-spacing:.03em}
+.sl{color:var(--muted);font-size:12px;margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
 .tabs{display:flex;gap:8px;padding:14px 20px 0;flex-wrap:wrap}
 .tab{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:8px 16px;font-weight:600;font-size:13px}
 .tab.on{background:var(--cream);color:#070606;border-color:var(--cream)}
@@ -70,21 +74,28 @@ button{font:inherit;cursor:pointer}
 {
 const app=document.getElementById('app');
 const ST={ny:'Ny',tilberedning:'Tilberedes',klar:'Klar',afsluttet:'Afsluttet',annulleret:'Annulleret'};
-let pin='',orders=[],filter='aktive',known=null,timer=null,wait='',online=true,audioOk=false;
+let pin='',orders=[],filter='aktive',known=null,timer=null,wait='',online=true,audioOk=false,siteOpen=true,ringT=null;
+let sound='alarm',vol=1;try{sound=localStorage.getItem('tfs_sound')||'alarm';vol=parseFloat(localStorage.getItem('tfs_vol')||'1');}catch(e){}
 try{pin=sessionStorage.getItem('tfs_pin')||'';}catch(e){}
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kr=n=>(Math.round(n)||0)+',-';
 const clock=t=>new Date(t).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'});
 const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'lige nu':m<60?m+' min siden':Math.floor(m/60)+' t siden';};
 
+let actx=null;
+function ctx(){const C=window.AudioContext||window.webkitAudioContext;if(!actx)actx=new C();if(actx.state==='suspended')actx.resume();return actx;}
+function tone(c,out,t,f,dur,type,g0){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(g0,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.05);}
 function beep(){
-  try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();
-    [0,0.25,0.5].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=d===0.25?1175:880;
-      g.gain.setValueAtTime(0.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(0.5,c.currentTime+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+d+0.22);
-      o.connect(g);g.connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+0.25);});
+  if(sound==='off')return;
+  try{const c=ctx(),t=c.currentTime;
+    const comp=c.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;
+    const master=c.createGain();master.gain.value=Math.max(0.1,Math.min(1,vol))*1.6;master.connect(comp);comp.connect(c.destination);
+    if(sound==='ding'){[[0,880],[0.28,1175],[0.56,1568]].forEach(([d,f])=>tone(c,master,t+d,f,0.5,'sine',0.9));}
+    else if(sound==='klokke'){for(let r=0;r<2;r++)[[0,1318],[0.12,1046],[0.24,1318],[0.36,1046]].forEach(([d,f])=>tone(c,master,t+r*0.7+d,f,0.14,'triangle',1));}
+    else{for(let r=0;r<4;r++){tone(c,master,t+r*0.36,988,0.16,'square',0.55);tone(c,master,t+r*0.36+0.17,740,0.16,'square',0.55);}}
   }catch(e){}
 }
-
+function ringLoop(){clearInterval(ringT);ringT=setInterval(()=>{if(orders.some(o=>o.status==='ny'))beep();},12000);}
 async function api(method,body){
   const r=await fetch('/api/admin',{method,headers:{'Content-Type':'application/json','x-pin':pin},body:body?JSON.stringify(body):undefined,cache:'no-store'});
   const d=await r.json().catch(()=>({}));
@@ -111,21 +122,48 @@ function start(d){
   app.innerHTML=`<div class="top"><img src="img/logo2.png" alt=""><h1>Køkken</h1><div class="sp"></div>
     <div class="pill"><span class="live" id="live"></span><span id="liveTxt">Live</span></div>
     <label class="pill">⏱ Ventetid <select id="wait"><option value="">ikke vist</option>${[10,15,20,25,30,40,45,60,75,90].map(m=>`<option value="${m}">${m} min</option>`).join('')}</select></label>
-    <button class="btn" id="snd">🔔 Test lyd</button><button class="btn" id="out">Log ud</button></div>
+    <label class="pill">🔔 <select id="sound"><option value="alarm">Alarm (høj)</option><option value="klokke">Klokke</option><option value="ding">Ding</option><option value="off">Lyd fra</option></select><input id="vol" type="range" min="0.2" max="1" step="0.1" style="width:70px;accent-color:#f23102" aria-label="Lydstyrke"></label>
+    <button class="btn" id="snd">Test lyd</button>
+    <button class="btn" id="openBtn"></button><button class="btn" id="out">Log ud</button></div>
     <div class="banner" id="banner">🔔 Tryk et sted på siden for at slå lyd til ved nye ordrer.</div>
-    <div class="tabs" id="tabs"></div><div class="grid" id="grid"></div>`;
+    <div class="stats" id="stats"></div><div class="tabs" id="tabs"></div><div class="grid" id="grid"></div>`;
+  const sd=document.getElementById('sound'),vl=document.getElementById('vol');sd.value=sound;vl.value=vol;
+  sd.addEventListener('change',()=>{sound=sd.value;try{localStorage.setItem('tfs_sound',sound);}catch(e){}beep();});
+  vl.addEventListener('change',()=>{vol=parseFloat(vl.value);try{localStorage.setItem('tfs_vol',vol);}catch(e){}beep();});
+  document.getElementById('openBtn').addEventListener('click',async()=>{
+    const want=!siteOpen;
+    if(!want&&!confirmClose())return;
+    const r=await api('POST',{open:want});if(r.status===200){siteOpen=want;renderTop();}
+  });
+  ringLoop();renderTop();
   document.getElementById('wait').value=wait;
   document.getElementById('wait').addEventListener('change',async e=>{wait=e.target.value;await api('POST',{wait});});
   document.getElementById('snd').addEventListener('click',()=>{audioOk=true;beep();document.getElementById('banner').style.display='none';});
-  document.getElementById('out').addEventListener('click',()=>{try{sessionStorage.removeItem('tfs_pin');}catch(e){}pin='';clearInterval(timer);loginView();});
+  document.getElementById('out').addEventListener('click',()=>{try{sessionStorage.removeItem('tfs_pin');}catch(e){}pin='';clearInterval(timer);clearInterval(ringT);loginView();});
   document.addEventListener('click',()=>{if(!audioOk){audioOk=true;document.getElementById('banner').style.display='none';}},{once:true});
   if(!audioOk)document.getElementById('banner').style.display='block';
   render();
   clearInterval(timer);timer=setInterval(refresh,5000);
 }
 
+function confirmClose(){const b=document.getElementById('openBtn');if(b.dataset.armed==='1')return true;b.dataset.armed='1';b.textContent='Tryk igen for at lukke';setTimeout(()=>{b.dataset.armed='';renderTop();},3000);return false;}
+function renderTop(){
+  const b=document.getElementById('openBtn');if(!b)return;b.dataset.armed='';
+  b.textContent=siteOpen?'🟢 Online-bestilling: ÅBEN':'⛔ Online-bestilling: LUKKET';
+  b.style.background=siteOpen?'rgba(62,207,122,.15)':'rgba(242,49,2,.25)';b.style.borderColor=siteOpen?'rgba(62,207,122,.5)':'#f23102';
+}
+function renderStats(){
+  const el=document.getElementById('stats');if(!el)return;
+  const today=new Date().toDateString();
+  const td=orders.filter(o=>new Date(o.t).toDateString()===today&&o.status!=='annulleret');
+  const oms=td.reduce((s,o)=>s+(o.total||0),0);
+  const aktive=orders.filter(o=>['ny','tilberedning','klar'].includes(o.status)).length;
+  const snit=td.length?oms/td.length:0;
+  const lev=td.filter(o=>o.mode==='Levering').length;
+  el.innerHTML=[['Ordrer i dag',td.length],['Omsætning i dag',kr(oms)],['Gns. pr. ordre',kr(snit)],['Aktive nu',aktive],['Levering / afhentning',lev+' / '+(td.length-lev)]].map(([l,v])=>`<div class="stat"><div class="sv">${v}</div><div class="sl">${l}</div></div>`).join('');
+}
 function apply(d){
-  orders=d.orders||[];wait=d.wait||'';
+  orders=d.orders||[];wait=d.wait||'';siteOpen=d.open!==false;
   const ids=new Set(orders.map(o=>o.n));
   if(known){const fresh=orders.filter(o=>!known.has(o.n)&&o.status==='ny');if(fresh.length){beep();document.title='('+fresh.length+') NY ORDRE · Køkken';}}
   known=ids;
@@ -141,6 +179,7 @@ async function refresh(){
 }
 
 function render(){
+  renderStats();renderTop();
   const tabs=document.getElementById('tabs'),grid=document.getElementById('grid');if(!grid)return;
   const today=new Date().toDateString();
   const groups={aktive:o=>['ny','tilberedning','klar'].includes(o.status),ny:o=>o.status==='ny',tilberedning:o=>o.status==='tilberedning',klar:o=>o.status==='klar',afsluttet:o=>['afsluttet','annulleret'].includes(o.status)&&new Date(o.t).toDateString()===today};
@@ -150,8 +189,6 @@ function render(){
   const nNy=orders.filter(o=>o.status==='ny').length;
   if(!nNy)document.title='Køkken · THE FOOD SPOT';
   grid.innerHTML=list.length?list.map(card).join(''):`<div class="empty">Ingen ordrer her lige nu 👨‍🍳</div>`;
-  const omsat=orders.filter(o=>o.status==='afsluttet'&&new Date(o.t).toDateString()===today).reduce((s,o)=>s+(o.total||0),0);
-  if(filter==='afsluttet'&&list.length)grid.insertAdjacentHTML('afterbegin',`<div class="empty" style="padding:0 0 4px;text-align:left">Omsætning afsluttet i dag: <b style="color:var(--cream)">${kr(omsat)}</b></div>`);
 }
 
 function card(o){

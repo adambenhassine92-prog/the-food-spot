@@ -31,9 +31,10 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const since = Date.now() - 1000 * 60 * 60 * 36;
-      const [ids, wait] = await redis([
+      const [ids, wait, closed] = await redis([
         ['ZRANGEBYSCORE', 'orders:index', String(since), '+inf'],
-        ['GET', 'settings:wait']
+        ['GET', 'settings:wait'],
+        ['GET', 'settings:closed']
       ]);
       let orders = [];
       if (ids && ids.length) {
@@ -41,11 +42,15 @@ export default async function handler(req, res) {
         orders = raws.filter(Boolean).map(r => { const o = JSON.parse(r); delete o.token; return o; });
       }
       orders.sort((a, b) => b.t - a.t);
-      return res.status(200).json({ orders, wait: wait || '' });
+      return res.status(200).json({ orders, wait: wait || '', open: !closed });
     }
 
     if (req.method === 'POST') {
       const b = readBody(req);
+      if (b.open !== undefined) {
+        await redis([b.open ? ['DEL', 'settings:closed'] : ['SET', 'settings:closed', '1']]);
+        return res.status(200).json({ ok: true, open: !!b.open });
+      }
       if (b.wait !== undefined) {
         const w = String(b.wait).replace(/[^0-9]/g, '').slice(0, 3);
         await redis([w ? ['SET', 'settings:wait', w] : ['DEL', 'settings:wait']]);
