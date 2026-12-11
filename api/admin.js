@@ -7,9 +7,9 @@ import { redis, URL_, TOKEN, readBody } from './_redis.js';
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
 
 function pinOk(req) {
-  const pin = process.env.DASHBOARD_PIN;
+  const pin = String(process.env.DASHBOARD_PIN || '').trim();
   if (!pin) return false;
-  const got = String(req.headers['x-pin'] || '');
+  const got = String(req.headers['x-pin'] || '').trim();
   if (got.length !== pin.length) return false;
   let d = 0;
   for (let i = 0; i < pin.length; i++) d |= pin.charCodeAt(i) ^ got.charCodeAt(i);
@@ -19,7 +19,7 @@ function pinOk(req) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!URL_ || !TOKEN) return res.status(503).json({ error: 'not_configured' });
-  if (!process.env.DASHBOARD_PIN) return res.status(503).json({ error: 'no_pin' });
+  if (!String(process.env.DASHBOARD_PIN || '').trim()) return res.status(503).json({ error: 'no_pin' });
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'ukendt';
   if (!pinOk(req)) {
