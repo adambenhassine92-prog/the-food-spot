@@ -976,6 +976,7 @@ function renderTrack(){
   const mine=myOrders();const m=mine[mine.length-1];
   if(!m){wrap.innerHTML='';return;}
   const d=trackCache[m.n]||{status:'ny'};
+  if(d.status==='afsluttet'){try{localStorage.setItem('tfs_myorders',JSON.stringify(myOrders().filter(x=>x.n!==m.n)));}catch(e){}wrap.innerHTML='';return;}
   const o={n:m.n,mode:m.mode,when:m.when,status:d.status||'ny'};
   if(o.status==='annulleret'){wrap.innerHTML=`<div class="track"><h4>Ordre #${o.n}</h4><div class="tready" style="color:#ff8a7a">Ordren er annulleret. Ring til os på 61 10 20 66, hvis du har spørgsmål.</div></div>`;return;}
   const idx=Math.max(0,TSTEPS.findIndex(t=>t[0]===o.status));
