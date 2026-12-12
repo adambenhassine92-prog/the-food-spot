@@ -296,14 +296,49 @@ function bon(o){
     ${o.kunde&&o.kunde.adresse?`<a class="addr" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.kunde.adresse)}">📍 ${esc(o.kunde.adresse)} <u>· Vis rute</u></a>`:''}
     <div class="meta"><span>${esc(o.kunde&&o.kunde.navn)} · <a href="tel:${tel}">${esc(o.kunde&&o.kunde.tlf)}</a></span><b>${kr(o.total)}</b></div>
     <div class="acts"><button class="go ${o.status}" data-n="${o.n}" data-s="${{ny:'tilberedning',tilberedning:'klar',klar:'afsluttet'}[o.status]}">${next} →</button>
+      <button class="more" data-print="${o.n}" title="Udskriv bon" aria-label="Udskriv bon #${o.n}">🖨</button>
       <button class="more" data-cancel="${o.n}" title="Annuller ordre" aria-label="Annuller ordre #${o.n}">✕</button></div>
   </article>`;
+}
+
+/* ---------- Udskriv bon (80 mm bonprinter) ---------- */
+let autoPrint=false;try{autoPrint=localStorage.getItem('tfs_autoprint')==='1';}catch(e){}
+function printBon(o){
+  const L=s=>esc(s==null?'':String(s));
+  const d=new Date(o.t),dt=d.toLocaleDateString('da-DK')+' '+hhmm(o.t);
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Bon #${o.n}</title><style>
+  @page{size:80mm auto;margin:0}*{box-sizing:border-box}
+  body{width:80mm;margin:0;padding:4mm 4mm 8mm;font:14px/1.35 Arial,Helvetica,sans-serif;color:#000}
+  .c{text-align:center}.big{font-size:34px;font-weight:900;letter-spacing:1px}.h{font-size:18px;font-weight:900}
+  .mode{border:2px solid #000;padding:3px;margin:6px 0;font-size:18px;font-weight:900;text-align:center}
+  hr{border:0;border-top:1px dashed #000;margin:6px 0}
+  table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:3px 0;font-size:16px;font-weight:700}
+  td.q{width:11mm}td.p{text-align:right;white-space:nowrap;font-weight:400}
+  .note{border:2px solid #000;padding:4px;margin:6px 0;font-weight:700}
+  .tot td{font-size:18px;font-weight:900}.sm{font-size:12px}
+  </style></head><body>
+  <div class="c h">THE FOOD SPOT</div><div class="c sm">Låsbygade 5, 6000 Kolding · 61 10 20 66</div><hr>
+  <div class="c big">#${o.n}</div>
+  <div class="mode">${o.mode==='Levering'?'LEVERING':'AFHENTNING'}</div>
+  <div class="c"><b>${!o.when||o.when==='Hurtigst muligt'?'HURTIGST MULIGT':'KL. '+L(o.when)}</b><br><span class="sm">Bestilt ${dt}</span></div><hr>
+  <table>${(o.items||[]).map(i=>`<tr><td class="q">${i.qty}×</td><td>${L(i.n)}</td><td class="p">${i.qty*i.pr},-</td></tr>`).join('')}</table>
+  ${o.kommentar?`<div class="note">OBS: ${L(o.kommentar)}</div>`:''}
+  ${o.gevinst?`<div class="note">Gevinst: ${L(o.gevinst)}</div>`:''}<hr>
+  <table>${o.rabat?`<tr><td>Subtotal</td><td class="p">${o.subtotal},-</td></tr><tr><td>Rabat</td><td class="p">-${o.rabat},-</td></tr>`:''}
+  <tr class="tot"><td>TOTAL</td><td class="p">${o.total},- kr</td></tr></table><hr>
+  <div><b>${L(o.kunde&&o.kunde.navn)}</b><br>Tlf. ${L(o.kunde&&o.kunde.tlf)}${o.kunde&&o.kunde.adresse?'<br>'+L(o.kunde.adresse):''}</div>
+  <hr><div class="c sm">Tak for din bestilling!</div></body></html>`;
+  let f=document.getElementById('printFrame');if(f)f.remove();
+  f=document.createElement('iframe');f.id='printFrame';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  const w=f.contentWindow;w.document.open();w.document.write(html);w.document.close();
+  setTimeout(()=>{w.focus();w.print();},250);
 }
 
 async function setStatus(n,s,btn){
   if(btn)btn.disabled=true;
   const r=await api('POST',{n,status:s});
-  if(r.status===200){const o=orders.find(x=>x.n===n);if(o)o.status=s;render();}else if(btn)btn.disabled=false;
+  if(r.status===200){const o=orders.find(x=>x.n===n);if(o){o.status=s;if(s==='tilberedning'&&autoPrint)printBon(o);}render();}else if(btn)btn.disabled=false;
 }
 
 async function toggleOpen(){
@@ -341,6 +376,9 @@ function renderDrawer(){
     <div class="dsec"><h4>Udsolgt i dag</h4>
       <p style="color:var(--mut);font-size:12px;margin-bottom:8px">Tryk på en ret for at markere den som udsolgt. Den kan så ikke bestilles på hjemmesiden. Nulstilles automatisk i morgen.</p>
       <div class="sold-list" id="soldList">${menu?soldHtml():'<p style="color:var(--mut)">Henter menu…</p>'}</div></div>
+    <div class="dsec"><h4>Bonprinter</h4>
+      <div class="row"><label for="ap">Udskriv automatisk ved ACCEPTER</label><input id="ap" type="checkbox" style="width:22px;height:22px"></div>
+      <p style="color:var(--mut);font-size:12px;margin-top:8px">Du kan altid trykke 🖨 på en ordre. Bonen er lavet til 80 mm bonprinter.</p></div>
     <div class="dsec"><h4>Lyd ved nye ordrer</h4>
       <div class="row"><label for="snd">Lyd</label><select id="snd"><option value="alarm">Alarm (høj)</option><option value="klokke">Klokke</option><option value="ding">Ding</option><option value="off">Lyd fra</option></select></div>
       <div class="row"><label for="vol">Lydstyrke</label><input id="vol" type="range" min="0.2" max="1" step="0.1"></div>
@@ -350,6 +388,7 @@ function renderDrawer(){
     <div class="dsec"><button class="btnfull" id="logout">Log ud</button></div>
   </div>`;
   const s=document.getElementById('snd'),v=document.getElementById('vol');s.value=sound;v.value=vol;
+  const ap=document.getElementById('ap');ap.checked=autoPrint;ap.onchange=()=>{autoPrint=ap.checked;try{localStorage.setItem('tfs_autoprint',autoPrint?'1':'0');}catch(e){}};
   s.onchange=()=>{sound=s.value;try{localStorage.setItem('tfs_sound',sound);}catch(e){}beep();};
   v.onchange=()=>{vol=parseFloat(v.value);try{localStorage.setItem('tfs_vol',vol);}catch(e){}beep();};
   document.getElementById('test').onclick=()=>{audioOk=true;beep();const sb=document.getElementById('soundbar');if(sb)sb.style.display='none';};
@@ -360,6 +399,8 @@ function renderDrawer(){
 document.addEventListener('click',async e=>{
   const so=e.target.closest('[data-sold]');
   if(so){const n=so.dataset.sold,on=!soldout.includes(n);so.style.opacity=.5;const r=await api('POST',{soldout:{name:n,on}});if(r.status===200){soldout=on?[...soldout,n]:soldout.filter(x=>x!==n);}renderDrawer();return;}
+  const pr=e.target.closest('[data-print]');
+  if(pr){const o=orders.find(x=>x.n===+pr.dataset.print);if(o)printBon(o);return;}
   const c=e.target.closest('[data-cancel]');
   if(c){if(!c.classList.contains('armed')){c.classList.add('armed');c.textContent='Annuller?';setTimeout(()=>{c.classList.remove('armed');c.textContent='✕';},3000);return;}
     setStatus(+c.dataset.cancel,'annulleret',c);return;}
