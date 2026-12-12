@@ -333,6 +333,19 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
 .info-page p{margin:10px 0;color:rgba(246,236,226,.85)}.info-page a{color:var(--gold)}
 .info-list{columns:2;padding-left:20px;margin:14px 0;color:rgba(246,236,226,.85)}
 .prod-meta.allg{color:rgba(246,236,226,.75);font-size:13px;margin-top:8px}
+.ingr{margin-top:22px;border:1px solid rgba(246,236,226,.12);border-radius:18px;padding:14px 16px;background:rgba(0,0,0,.25);max-width:520px}
+.ingr-h{font:600 12px/1.4 'Inter';letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ingr-h span{letter-spacing:.04em;text-transform:none;color:rgba(246,236,226,.55);font-weight:500}
+.ig{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(246,236,226,.08)}
+.ig:last-child{border-bottom:none}
+.ig-n{flex:1;color:var(--cream);font-size:16px}
+.ig-b{width:34px;height:34px;border-radius:50%;border:1px solid rgba(242,49,2,.5);background:none;color:var(--cream);font-size:18px;cursor:pointer}
+.ig-b.add{background:var(--ember);border-color:var(--ember);color:#fff}
+.ig[data-s="-1"] .ig-n{text-decoration:line-through;opacity:.45}
+.ig[data-s="-1"] .ig-n::after{content:'  UDEN';text-decoration:none;display:inline-block;margin-left:8px;font-size:11px;letter-spacing:.12em;color:#ff6a6a;opacity:1}
+.ig[data-s="1"] .ig-n{color:var(--gold);font-weight:700}
+.ig[data-s="1"] .ig-n::after{content:'EKSTRA +10';margin-left:8px;font-size:11px;letter-spacing:.12em;color:var(--gold)}
+.c-mod{display:block;color:var(--gold);font-size:12px;margin-top:2px}
 </style>
 <style id="mobil-fix">
 /* Mobil-tilpasning */
@@ -851,6 +864,44 @@ function openInfo(k){if(!INFO[k])return;oContent.innerHTML='<div class="info-pag
   oBg.style.backgroundImage='none';overlay.classList.add('open');document.body.classList.add('no-scroll');overlay.scrollTop=0;}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-info]');if(!a)return;e.preventDefault();e.stopPropagation();
   if(typeof cartCloseFn==='function')cartCloseFn();openInfo(a.dataset.info);},true);
+/* ---------- Tilpas råvarer (− uden) ---------- */
+const EKSTRA_PRIS=10;
+const RISSPYD=['Basmatiris','Grillet tomat','Hjemmelavet sovs','Brød'];
+const SHAW=['Salat','Løg','Tomat','Agurk','Hjemmelavet dressing','Persille'];
+const INGR={
+'Challow Ba Qurma Kofta':['Basmatiris','Kødboller','Tomat- og løgsauce'],
+'Afghansk Qorma-e-Gosht med Safranris':['Safranris','Kødgryde','Koriander'],
+'Challow Ba Qurma Murgh':['Basmatiris','Kyllingegryde','Løg','Tomat','Hvidløg'],
+'Afghansk Kabuli Pulao med Kalveskank':['Ris','Gulerødder','Rosiner','Pistacienødder','Mandler','Brød'],
+'Borani Banjan \u2013 Afghansk Aubergine med Gr\u00E6sk Yoghurt':['Aubergine','Græsk yoghurt'],
+'Cremet Pasta med Kylling & Bacon':['Kylling','Bacon','Champignon','Parmesan','Persille'],
+'Pasta med Kalvekødboller i Tomatsauce':['Kalvekødboller','Hvidløg','Basilikum','Parmesan'],
+'Pasta med Oksefilet i Cremet Tomatsauce':['Oksefilet','Hvidløg','Basilikum','Soltørrede tomater','Rucola','Parmesan'],
+'Afghansk Tikka Kebab \u2013 Lammefilet':RISSPYD,'Safran Kebab Koobideh':RISSPYD,
+'Kebab Barg \u2013 Safranmarineret Kalvefilet':RISSPYD,'Safranmarineret Kyllingekebab':RISSPYD,
+'Kebabmix':['Kebab','Pommes frites','Salat','Creme fraiche dressing'],
+'Kyllingemix':['Kyllingekebab','Pommes frites','Salat','Creme fraiche dressing'],
+'Halv grillkylling':['Pommes frites','Ketchup','Remoulade'],
+'Kylling spyd rulle':SHAW,'Lamme spyd rulle':SHAW,'Kalve spyd rulle':SHAW,'Okse shawarma rulle':SHAW,
+'Smash burger':['Ost','Syltede agurker','Karamelliserede løg','Aioli','Burgerdressing'],
+'Adams Speciel':['Ost','Nachos','Hjertesalat','Tomat','Agurk','Rødløg','Jalapeños','Salsa','Guacamole','Aioli'],
+'Cheese King':['Ost','Hjertesalat','Tomat','Agurk','Rødløg','Aioli','Burgerdressing'],
+'Cheese Bacon King':['Ost','Bacon','Hjertesalat','Tomat','Agurk','Rødløg','Aioli','Burgerdressing'],
+'Big King':['Hjertesalat','Tomat','Agurk','Rødløg','Aioli','Burgerdressing'],
+'Hercules':['Ost','Jalapeños','Hjertesalat','Tomat','Agurk','Rødløg','Aioli','Burgerdressing'],
+'Børnemenu 3':['Ost','Ketchup','Mayonnaise']
+};
+function ingrFor(it){return INGR[it[1]]||null;}
+function ingrHTML(it){const L=ingrFor(it);if(!L)return'';
+  return `<div class="ingr"><div class="ingr-h">Tilpas din ret <span>Tryk \u2212 for at fjerne en r\u00E5vare</span></div>${L.map((g,k)=>`<div class="ig" data-g="${k}" data-s="0"><button type="button" class="ig-b" data-ig="-1">\u2212</button><span class="ig-n">${g}</span></div>`).join('')}</div>`;}
+function ingrRead(box,it){const L=ingrFor(it);if(!box||!L)return{m:'',x:0};const u=[],e=[];
+  box.querySelectorAll('.ig').forEach(r=>{const s=+r.dataset.s,g=L[+r.dataset.g];if(s<0)u.push(g);if(s>0)e.push(g);});
+  return{m:[...u.map(g=>'uden '+g.toLowerCase()),...e.map(g=>'ekstra '+g.toLowerCase())].join(', '),x:e.length*EKSTRA_PRIS};}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ig]');if(!b)return;e.stopPropagation();
+  const r=b.closest('.ig');const s=+r.dataset.s<0?0:-1;r.dataset.s=s;b.textContent=s<0?'\u21BA':'\u2212';
+  const box=r.closest('.ingr'),pg=box.closest('.prod');if(pg){const it=MITEMS[+pg.dataset.i];const x=ingrRead(box,it).x;pg.querySelector('.prod-price').textContent=(it[3]+x)+',-';}
+},true);
+
 /* ---------- Product page ---------- */
 function prodImg(it,w){
   const idx=MITEMS.filter(x=>x[0]===it[0]).indexOf(it);
@@ -860,13 +911,13 @@ function openProduct(i){
   const it=MITEMS[i];if(!it)return;
   const cat=MCATS.find(c=>c[0]===it[0]);
   const img=prodImg(it,1200);
-  oContent.innerHTML=`<div class="prod">
+  oContent.innerHTML=`<div class="prod" data-i="${i}">
     <div class="prod-img">${it[4]?'<span class="pop">\u2605 Popul\u00E6r</span>':''}<img src="${img}" onerror="this.onerror=null;this.src='${catImg(it,0,1200)}'" alt="${it[1]}"></div>
     <div>
       <div class="prod-kicker">${cat[1]} ${it[0]} \u00B7 The Food Spot</div>
       <h2 class="prod-title">${it[1]}</h2>
       <div class="prod-price">${it[3]},-</div>
-      <p class="prod-desc">${it[2]||'Frisklavet til din ordre \u2014 lige til at nyde.'}</p>
+      <p class="prod-desc">${it[2]||'Frisklavet til din ordre \u2014 lige til at nyde.'}</p>${ingrHTML(it)}
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:30px">
         <div class="buyrow"><div class="stepper big"><button class="st-btn" data-minus>\u2212</button><span class="st-q">1</span><button class="st-btn add" data-plus>+</button></div><button type="button" class="btn btn-primary" data-add="${i}">\u{1F6D2} Tilf\u00F8j til kurv</button></div>
         
@@ -897,15 +948,15 @@ function cartRender(){
   const n=cart.reduce((s,c)=>s+c.qty,0),t=cart.reduce((s,c)=>s+c.qty*c.pr,0);
   document.getElementById('cartCount').textContent=n;
   document.getElementById('cartTotal').textContent=t?t+',-':'';
-  document.getElementById('cartItems').innerHTML=cart.length?cart.map((c,idx)=>`<div class="c-item"><div><b>${c.qty}\u00D7</b> ${c.n}</div><div class="c-right"><span>${c.qty*c.pr},-</span><button data-cq="${idx}" data-d="-1">\u2212</button><button data-cq="${idx}" data-d="1">+</button></div></div>`).join(''):'<p class="c-empty">Kurven er tom</p>';
+  document.getElementById('cartItems').innerHTML=cart.length?cart.map((c,idx)=>`<div class="c-item"><div><b>${c.qty}\u00D7</b> ${c.n}${c.m?`<small class="c-mod">${c.m}</small>`:''}</div><div class="c-right"><span>${c.qty*c.pr},-</span><button data-cq="${idx}" data-d="-1">\u2212</button><button data-cq="${idx}" data-d="1">+</button></div></div>`).join(''):'<p class="c-empty">Kurven er tom</p>';
   document.getElementById('cartSum').textContent=t+',-';
 }
-function cartAdd(i,qty){
-  qty=qty||1;
+function cartAdd(i,qty,mod){
+  qty=qty||1;mod=mod||{m:'',x:0};
   const it=MITEMS[i];if(!it)return;
   if(soldSet.has(it[1])){alert(it[1]+' er desværre udsolgt i dag.');return;}
-  const x=cart.find(c=>c.i===i);
-  if(x)x.qty+=qty;else cart.push({i:i,n:it[1],pr:it[3],qty:qty});
+  const x=cart.find(c=>c.i===i&&(c.m||'')===mod.m);
+  if(x)x.qty+=qty;else cart.push({i:i,n:it[1],m:mod.m,pr:it[3]+mod.x,qty:qty});
   cartSave();
   cFab.style.transform='scale(1.12)';setTimeout(()=>cFab.style.transform='',200);
 }
@@ -951,7 +1002,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-plus]')){const el=e.target.closest('.buyrow').querySelector('.st-q');el.textContent=+el.textContent+1;return;}
   if(e.target.closest('[data-minus]')){const el=e.target.closest('.buyrow').querySelector('.st-q');el.textContent=Math.max(1,+el.textContent-1);return;}
   const add=e.target.closest('[data-add]');
-  if(add){const row=add.closest('.buyrow');const n=row?+row.querySelector('.st-q').textContent:1;cartAdd(+add.dataset.add,n);if(row)row.querySelector('.st-q').textContent=1;return;}
+  if(add){const row=add.closest('.buyrow');const n=row?+row.querySelector('.st-q').textContent:1;const pg=add.closest('.prod'),ai=+add.dataset.add;const mod=pg?ingrRead(pg.querySelector('.ingr'),MITEMS[ai]):null;cartAdd(ai,n,mod);if(pg){pg.querySelectorAll('.ig').forEach(r=>{r.dataset.s=0;r.querySelector('.ig-b').textContent='\u2212';});pg.querySelector('.prod-price').textContent=MITEMS[ai][3]+',-';}if(row)row.querySelector('.st-q').textContent=1;return;}
   const q=e.target.closest('[data-cq]');
   if(q){const c=cart[+q.dataset.cq];if(!c)return;c.qty+=+q.dataset.d;if(c.qty<1)cart.splice(+q.dataset.cq,1);cartSave();}
 });
@@ -965,7 +1016,7 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   const when=(document.getElementById('cWhenSel').value==='Hurtigst muligt'?'Hurtigst muligt':(mode==='Levering'?'Leveres kl. ':'Afhentes kl. ')+document.getElementById('cWhen').value);
   const kommentar=document.getElementById('cKom').value.trim();
   const hp=hjulPrize();
-  const payload={items:cart.map(c=>({qty:c.qty,n:c.n,pr:c.pr})),navn,tlf,mode,adresse:mode==='Levering'?adr:'',when,kommentar,kode:hp?hp.c:''};
+  const payload={items:cart.map(c=>({qty:c.qty,n:c.n,m:c.m||'',pr:c.pr})),navn,tlf,mode,adresse:mode==='Levering'?adr:'',when,kommentar,kode:hp?hp.c:''};
   const btn=document.getElementById('cSend');btn.disabled=true;const old=btn.textContent;btn.textContent='Sender…';
   let res=null;
   try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});res={status:r.status,data:await r.json().catch(()=>({}))};}catch(e){res=null;}

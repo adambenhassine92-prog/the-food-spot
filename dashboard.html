@@ -290,7 +290,7 @@ function bon(o){
       <span class="tag ${o.mode==='Levering'?'lev':'afh'}">${o.mode==='Levering'?'🚗 Levering':'🛍️ Afhentning'}</span>
       <span class="age mono" data-age="${o.t}"></span></div>
     <div class="when ${asap?'asap':''}">${asap?'Hurtigst muligt · bestilt '+hhmm(o.t):'⏰ '+esc(o.when)}</div>
-    <ul class="items">${(o.items||[]).map(i=>`<li><span class="q mono">${i.qty}×</span><span>${esc(i.n)}</span></li>`).join('')}</ul>
+    <ul class="items">${(o.items||[]).map(i=>`<li><span class="q mono">${i.qty}×</span><span>${esc(i.n)}${i.m?`<small style="display:block;color:#ffb020;font-size:15px;font-weight:700">${esc(i.m)}</small>`:''}</span></li>`).join('')}</ul>
     ${o.kommentar?`<div class="note">💬 ${esc(o.kommentar)}</div>`:''}
     ${o.gevinst?`<div class="gift">🎁 ${esc(o.gevinst)}</div>`:''}
     ${o.kunde&&o.kunde.adresse?`<a class="addr" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.kunde.adresse)}">📍 ${esc(o.kunde.adresse)} <u>· Vis rute</u></a>`:''}
@@ -321,7 +321,7 @@ function printBon(o){
   <div class="c big">#${o.n}</div>
   <div class="mode">${o.mode==='Levering'?'LEVERING':'AFHENTNING'}</div>
   <div class="c"><b>${!o.when||o.when==='Hurtigst muligt'?'HURTIGST MULIGT':'KL. '+L(o.when)}</b><br><span class="sm">Bestilt ${dt}</span></div><hr>
-  <table>${(o.items||[]).map(i=>`<tr><td class="q">${i.qty}×</td><td>${L(i.n)}</td><td class="p">${i.qty*i.pr},-</td></tr>`).join('')}</table>
+  <table>${(o.items||[]).map(i=>`<tr><td class="q">${i.qty}×</td><td>${L(i.n)}${i.m?`<div style="font-size:14px;font-weight:900">» ${L(i.m).toUpperCase()}</div>`:""}</td><td class="p">${i.qty*i.pr},-</td></tr>`).join('')}</table>
   ${o.kommentar?`<div class="note">OBS: ${L(o.kommentar)}</div>`:''}
   ${o.gevinst?`<div class="note">Gevinst: ${L(o.gevinst)}</div>`:''}<hr>
   <table>${o.rabat?`<tr><td>Subtotal</td><td class="p">${o.subtotal},-</td></tr><tr><td>Rabat</td><td class="p">-${o.rabat},-</td></tr>`:''}
