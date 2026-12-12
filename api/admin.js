@@ -2,7 +2,7 @@
 // GET  /api/admin                      -> dagens og gårsdagens ordrer + ventetid
 // POST /api/admin {n, status}           -> skift status på en ordre
 // POST /api/admin {wait}                -> sæt ventetid i minutter (vises for kunderne)
-import { redis, URL_, TOKEN, readBody } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, dkDay, clip } from './_redis.js';
 
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
 
@@ -31,10 +31,11 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const since = Date.now() - 1000 * 60 * 60 * 36;
-      const [ids, wait, closed] = await redis([
+      const [ids, wait, closed, sold] = await redis([
         ['ZRANGEBYSCORE', 'orders:index', String(since), '+inf'],
         ['GET', 'settings:wait'],
-        ['GET', 'settings:closed']
+        ['GET', 'settings:closed'],
+        ['SMEMBERS', `soldout:${dkDay()}`]
       ]);
       let orders = [];
       if (ids && ids.length) {
@@ -42,11 +43,17 @@ export default async function handler(req, res) {
         orders = raws.filter(Boolean).map(r => { const o = JSON.parse(r); delete o.token; return o; });
       }
       orders.sort((a, b) => b.t - a.t);
-      return res.status(200).json({ orders, wait: wait || '', open: !closed });
+      return res.status(200).json({ orders, wait: wait || '', open: !closed, soldout: sold || [] });
     }
 
     if (req.method === 'POST') {
       const b = readBody(req);
+      if (b.soldout) {
+        const name = clip(b.soldout.name, 120), key = `soldout:${dkDay()}`;
+        if (!name) return res.status(400).json({ error: 'params' });
+        await redis([b.soldout.on ? ['SADD', key, name] : ['SREM', key, name], ['EXPIRE', key, 60 * 60 * 36]]);
+        return res.status(200).json({ ok: true });
+      }
       if (b.open !== undefined) {
         await redis([b.open ? ['DEL', 'settings:closed'] : ['SET', 'settings:closed', '1']]);
         return res.status(200).json({ ok: true, open: !!b.open });

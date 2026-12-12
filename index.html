@@ -877,6 +877,7 @@ function cartRender(){
 function cartAdd(i,qty){
   qty=qty||1;
   const it=MITEMS[i];if(!it)return;
+  if(soldSet.has(it[1])){alert(it[1]+' er desværre udsolgt i dag.');return;}
   const x=cart.find(c=>c.i===i);
   if(x)x.qty+=qty;else cart.push({i:i,n:it[1],pr:it[3],qty:qty});
   cartSave();
@@ -888,9 +889,14 @@ function cartResetView(){
   document.getElementById('cForm').style.display='';
   document.getElementById('cDone').style.display='none';
 }
-let siteOpen=true;
+let siteOpen=true,soldSet=new Set();
+function markSold(){
+  document.querySelectorAll('.mcard[data-i]').forEach(c=>{const it=MITEMS[+c.dataset.i];if(!it)return;const so=soldSet.has(it[1]);c.classList.toggle('sold',so);
+    c.querySelectorAll('[data-add]').forEach(b=>{b.disabled=so;b.textContent=so?'Udsolgt i dag':'Tilføj til kurv';});});
+}
+(function(){const st=document.createElement('style');st.textContent='.mcard.sold{opacity:.5;filter:grayscale(.8)}.mcard.sold .mcard-img::after{content:"UDSOLGT I DAG";position:absolute;inset:auto 0 0 0;padding:8px;text-align:center;background:rgba(242,49,2,.9);color:#fff;font-weight:800;letter-spacing:.12em;font-size:12px}';document.head.appendChild(st);})();
 async function checkStatus(){
-  try{const r=await fetch('/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();siteOpen=d.open!==false;if(d.wait)trackWait=d.wait;}}catch(e){}
+  try{const r=await fetch('/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();siteOpen=d.open!==false;if(d.wait)trackWait=d.wait;soldSet=new Set(d.soldout||[]);markSold();}}catch(e){}
   const box=document.getElementById('closedInfo'),btn=document.getElementById('cSend');
   if(box)box.style.display=siteOpen?'none':'block';
   if(btn){btn.disabled=!siteOpen;btn.style.opacity=siteOpen?'':'.45';}
@@ -939,6 +945,7 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});res={status:r.status,data:await r.json().catch(()=>({}))};}catch(e){res=null;}
   btn.disabled=false;btn.textContent=old;
   if(!res||res.status!==200||!res.data.n){
+    if(res&&res.status===409){alert('Desværre udsolgt i dag: '+((res.data.items||[]).join(', '))+'. Fjern det fra kurven og prøv igen.');checkStatus();return;}
     const msg=res&&res.status===423?'Vi tager desværre ikke imod online-bestillinger lige nu. Ring til os på 61 10 20 66.':res&&res.status===429?'Du har sendt mange ordrer på kort tid. Ring venligst til os på 61 10 20 66.':'Ordren kunne ikke sendes lige nu. Prøv igen, eller ring til os på 61 10 20 66.';
     alert(msg);return;
   }
@@ -946,6 +953,7 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   const mine=myOrders();mine.push({n:num,t:res.data.t,mode,when,ts:Date.now()});localStorage.setItem('tfs_myorders',JSON.stringify(mine.slice(-5)));
   cart=[];cartSave();
   trackCache={};renderTrack();pollTrack();
+setTimeout(checkStatus,800);setInterval(checkStatus,60000);
   document.getElementById('cartItems').style.display='none';
   document.querySelector('.c-total').style.display='none';
   document.getElementById('cForm').style.display='none';
@@ -1017,6 +1025,7 @@ function openPage(id){
   overlay.classList.add('open');
   document.body.classList.add('no-scroll');
   overlay.scrollTop=0;
+  if(typeof markSold==='function')markSold();
 }
 function closePage(){
   overlay.classList.remove('open');

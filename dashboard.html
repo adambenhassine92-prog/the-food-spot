@@ -96,7 +96,16 @@ button{cursor:pointer}
 .meta{display:flex;justify-content:space-between;gap:10px;padding:8px 14px 12px;font-size:14px;color:var(--mut)}
 .meta b{color:var(--ink);font-size:16px}
 .meta a{color:var(--ink)}
-.addr{padding:0 14px 10px;font-size:14px;color:#a9d0ff}
+.addr{display:block;margin:2px 14px 10px;padding:10px 12px;border-radius:10px;background:rgba(90,169,255,.12);font-size:15px;font-weight:600;color:#a9d0ff;text-decoration:none}
+.addr u{text-decoration:none;color:#fff;font-weight:800}
+.search{height:46px;width:260px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;outline:none}
+.search:focus{border-color:var(--red)}
+.sold-list{display:flex;flex-direction:column;gap:6px}
+.sold-cat{font-size:12px;color:var(--mut);margin:12px 0 4px;font-weight:700}
+.si{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--card);cursor:pointer;font-weight:600}
+.si .sw{margin-left:auto;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(47,211,122,.14);color:#8ff0b8}
+.si.off{background:rgba(242,49,2,.18)}
+.si.off .sw{background:var(--red);color:#fff}
 .acts{display:grid;grid-template-columns:1fr auto;gap:8px;padding:0 12px 12px}
 .go{height:62px;border:none;border-radius:12px;font-size:19px;font-weight:800;letter-spacing:.02em}
 .go.ny{background:var(--red);color:#fff}
@@ -138,6 +147,7 @@ button{cursor:pointer}
   .list{overflow:visible}
   .kpis{display:none}
 }
+@media (max-width:980px){.search{width:100%;order:10}}
 @media (max-width:560px){.top{gap:8px}.clock{font-size:20px}.tbtn{height:42px;padding:0 12px;font-size:13px}}
 </style>
 </head>
@@ -153,7 +163,7 @@ const mins=t=>Math.max(0,Math.floor((Date.now()-t)/60000));
 const today=()=>new Date().toDateString();
 
 let pin='',orders=[],wait='',siteOpen=true,online=true,known=null,pollT=null,ringT=null,clockT=null,audioOk=false;
-let sound='alarm',vol=1;
+let sound='alarm',vol=1,q='',soldout=[],menu=null;
 try{pin=sessionStorage.getItem('tfs_pin')||'';sound=localStorage.getItem('tfs_sound')||'alarm';vol=parseFloat(localStorage.getItem('tfs_vol')||'1');}catch(e){}
 
 let actx=null;
@@ -203,6 +213,7 @@ function appView(d){
       <div class="clock mono" id="clock"></div>
       <div class="live"><span class="dot" id="dot"></span><span id="liveTxt">Live</span></div>
       <div class="sp"></div>
+      <input class="search" id="search" type="search" placeholder="🔍 Søg navn, tlf. eller #nr" aria-label="Søg ordre">
       <div class="kpis" id="kpis"></div>
       <label class="tbtn wait">⏱ Ventetid
         <select id="wait" aria-label="Ventetid"><option value="">–</option>${[10,15,20,25,30,40,45,60,75,90].map(m=>`<option value="${m}">${m} min</option>`).join('')}</select></label>
@@ -215,6 +226,7 @@ function appView(d){
   </div>
   <div class="back" id="back"></div>
   <aside class="drawer" id="drawer" aria-label="Menu"></aside>`;
+  const se=document.getElementById('search');se.addEventListener('input',()=>{q=se.value.trim().toLowerCase();render();});
   const w=document.getElementById('wait');w.value=wait;
   w.addEventListener('change',async()=>{wait=w.value;await api('POST',{wait});});
   document.getElementById('openBtn').addEventListener('click',toggleOpen);
@@ -235,7 +247,7 @@ function tick(){
 }
 
 function apply(d,first){
-  orders=d.orders||[];wait=d.wait||'';siteOpen=d.open!==false;
+  orders=d.orders||[];wait=d.wait||'';siteOpen=d.open!==false;soldout=d.soldout||[];
   const ids=new Set(orders.map(o=>o.n));
   if(!first&&known){const fresh=orders.filter(o=>!known.has(o.n)&&o.status==='ny');if(fresh.length)beep();}
   known=ids;
@@ -254,7 +266,7 @@ async function refresh(){
 
 function render(){
   ['ny','tilberedning','klar'].forEach(k=>{
-    const list=orders.filter(o=>o.status===k).sort((a,b)=>a.t-b.t);
+    const list=orders.filter(o=>o.status===k&&match(o)).sort((a,b)=>a.t-b.t);
     const c=document.getElementById('c-'+k);c.textContent=list.length;c.classList.toggle('has',list.length>0);
     const emp={ny:['📭','Ingen nye ordrer'],tilberedning:['🍳','Intet i gang'],klar:['✅','Intet venter på afhentning']}[k];
     document.getElementById('l-'+k).innerHTML=list.length?list.map(bon).join(''):`<div class="empty"><i>${emp[0]}</i>${emp[1]}</div>`;
@@ -268,6 +280,7 @@ function render(){
   if(document.getElementById('drawer').classList.contains('on'))renderDrawer();
 }
 
+function match(o){if(!q)return true;const h=('#'+o.n+' '+o.n+' '+(o.kunde&&o.kunde.navn||'')+' '+(o.kunde&&o.kunde.tlf||'').replace(/\s/g,'')+' '+(o.kunde&&o.kunde.adresse||'')).toLowerCase();return h.includes(q.replace(/\s/g,''))||h.includes(q);}
 function bon(o){
   const next={ny:'ACCEPTER',tilberedning:'KLAR',klar:o.mode==='Levering'?'LEVERET':'AFHENTET'}[o.status];
   const asap=!o.when||o.when==='Hurtigst muligt';
@@ -280,7 +293,7 @@ function bon(o){
     <ul class="items">${(o.items||[]).map(i=>`<li><span class="q mono">${i.qty}×</span><span>${esc(i.n)}</span></li>`).join('')}</ul>
     ${o.kommentar?`<div class="note">💬 ${esc(o.kommentar)}</div>`:''}
     ${o.gevinst?`<div class="gift">🎁 ${esc(o.gevinst)}</div>`:''}
-    ${o.kunde&&o.kunde.adresse?`<div class="addr">📍 ${esc(o.kunde.adresse)}</div>`:''}
+    ${o.kunde&&o.kunde.adresse?`<a class="addr" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.kunde.adresse)}">📍 ${esc(o.kunde.adresse)} <u>· Vis rute</u></a>`:''}
     <div class="meta"><span>${esc(o.kunde&&o.kunde.navn)} · <a href="tel:${tel}">${esc(o.kunde&&o.kunde.tlf)}</a></span><b>${kr(o.total)}</b></div>
     <div class="acts"><button class="go ${o.status}" data-n="${o.n}" data-s="${{ny:'tilberedning',tilberedning:'klar',klar:'afsluttet'}[o.status]}">${next} →</button>
       <button class="more" data-cancel="${o.n}" title="Annuller ordre" aria-label="Annuller ordre #${o.n}">✕</button></div>
@@ -300,7 +313,18 @@ async function toggleOpen(){
   const r=await api('POST',{open:!siteOpen});if(r.status===200){siteOpen=!siteOpen;render();}
 }
 
-function openDrawer(){renderDrawer();document.getElementById('drawer').classList.add('on');document.getElementById('back').classList.add('on');}
+function openDrawer(){if(!menu)loadMenu();renderDrawer();document.getElementById('drawer').classList.add('on');document.getElementById('back').classList.add('on');}
+async function loadMenu(){
+  try{const t=await (await fetch('/',{cache:'no-store'})).text();
+    const m=[...t.matchAll(/^\['([^']*)','((?:[^'\\]|\\.)*)'/gm)].map(x=>{const dec=v=>{try{return JSON.parse('"'+v.replace(/"/g,'\\"')+'"');}catch(e){return v;}};return [dec(x[1]),dec(x[2])];});
+    menu=m;if(document.getElementById('drawer').classList.contains('on'))renderDrawer();
+  }catch(e){}
+}
+function soldHtml(){
+  let cur='',h='';
+  menu.forEach(([c,n])=>{if(c!==cur){cur=c;h+=`<div class="sold-cat">${esc(c)}</div>`;}const off=soldout.includes(n);h+=`<div class="si ${off?'off':''}" data-sold="${esc(n)}"><span>${esc(n)}</span><span class="sw">${off?'UDSOLGT':'På lager'}</span></div>`;});
+  return h;
+}
 function closeDrawer(){document.getElementById('drawer').classList.remove('on');document.getElementById('back').classList.remove('on');}
 function renderDrawer(){
   const td=orders.filter(o=>new Date(o.t).toDateString()===today());
@@ -314,6 +338,9 @@ function renderDrawer(){
       <div class="st"><b>${kr(ok.length?oms/ok.length:0)}</b><span>Gns. pr. ordre</span></div>
       <div class="st"><b>${lev} / ${ok.length-lev}</b><span>Levering / afhentning</span></div>
     </div></div>
+    <div class="dsec"><h4>Udsolgt i dag</h4>
+      <p style="color:var(--mut);font-size:12px;margin-bottom:8px">Tryk på en ret for at markere den som udsolgt. Den kan så ikke bestilles på hjemmesiden. Nulstilles automatisk i morgen.</p>
+      <div class="sold-list" id="soldList">${menu?soldHtml():'<p style="color:var(--mut)">Henter menu…</p>'}</div></div>
     <div class="dsec"><h4>Lyd ved nye ordrer</h4>
       <div class="row"><label for="snd">Lyd</label><select id="snd"><option value="alarm">Alarm (høj)</option><option value="klokke">Klokke</option><option value="ding">Ding</option><option value="off">Lyd fra</option></select></div>
       <div class="row"><label for="vol">Lydstyrke</label><input id="vol" type="range" min="0.2" max="1" step="0.1"></div>
@@ -330,7 +357,9 @@ function renderDrawer(){
   document.getElementById('logout').onclick=()=>{try{sessionStorage.removeItem('tfs_pin');}catch(e){}pin='';closeDrawer();loginView();};
 }
 
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
+  const so=e.target.closest('[data-sold]');
+  if(so){const n=so.dataset.sold,on=!soldout.includes(n);so.style.opacity=.5;const r=await api('POST',{soldout:{name:n,on}});if(r.status===200){soldout=on?[...soldout,n]:soldout.filter(x=>x!==n);}renderDrawer();return;}
   const c=e.target.closest('[data-cancel]');
   if(c){if(!c.classList.contains('armed')){c.classList.add('armed');c.textContent='Annuller?';setTimeout(()=>{c.classList.remove('armed');c.textContent='✕';},3000);return;}
     setStatus(+c.dataset.cancel,'annulleret',c);return;}

@@ -1,7 +1,7 @@
 // Ordrer fra kunder.
 // POST /api/orders           -> opret ordre (offentlig)   svar: { n, t }
 // GET  /api/orders?n=..&t=.. -> status på egen ordre (offentlig, kræver ordrens token)
-import { redis, URL_, TOKEN, readBody, clip } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, clip, dkDay } from './_redis.js';
 
 const TTL = 60 * 60 * 24 * 14; // ordrer gemmes i 14 dage
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
@@ -40,6 +40,9 @@ export default async function handler(req, res) {
       pr: Math.max(0, Math.min(5000, Number(i.pr) || 0))
     })).filter(i => i.n) : [];
     if (!items.length) return res.status(400).json({ error: 'empty' });
+    const [sold] = await redis([['SMEMBERS', `soldout:${dkDay()}`]]);
+    const hit = items.filter(i => (sold || []).includes(i.n)).map(i => i.n);
+    if (hit.length) return res.status(409).json({ error: 'soldout', items: hit });
 
     const navn = clip(b.navn, 80), tlf = clip(b.tlf, 30);
     const mode = b.mode === 'Levering' ? 'Levering' : 'Afhentning';
