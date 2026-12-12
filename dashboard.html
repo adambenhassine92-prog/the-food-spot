@@ -149,6 +149,24 @@ button{cursor:pointer}
 }
 @media (max-width:980px){.search{width:100%;order:10}}
 @media (max-width:560px){.top{gap:8px}.clock{font-size:20px}.tbtn{height:42px;padding:0 12px;font-size:13px}}
+#report{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:40;display:none;overflow:auto;padding:30px 16px}
+#report.on{display:block}
+.rp{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px 30px}
+.rph{display:flex;justify-content:space-between;align-items:center}.rph h2{font-size:26px}
+.rpx{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:inherit;font-size:18px;cursor:pointer}
+.rptabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.rptabs button{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;font-weight:700;cursor:pointer}
+.rptabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.rpl{color:var(--mut);margin-bottom:12px}
+.rpk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rpk div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rpk b{display:block;font-size:26px}.rpk span{color:var(--mut);font-size:13px}
+.rps{margin:14px 0;color:var(--mut)}.rps b{color:inherit}
+.rp h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:22px 0 8px}
+.rpt{width:100%;border-collapse:collapse}.rpt td{padding:8px 4px;border-bottom:1px dashed var(--line)}
+.rpt td:nth-child(n+2){text-align:right;white-space:nowrap}
+.rph2{display:flex;align-items:center;gap:10px;margin:5px 0}.rph2 span{width:56px;color:var(--mut);font-size:13px}
+.rph2 i{display:block;height:14px;background:var(--red);border-radius:4px;min-width:4px}.rph2 b{font-size:13px}
 </style>
 </head>
 <body>
@@ -335,6 +353,44 @@ function printBon(o){
   setTimeout(()=>{w.focus();w.print();},250);
 }
 
+
+/* ---------- Rapport ---------- */
+function repRange(k){const d=new Date();d.setHours(0,0,0,0);const day=864e5;
+  const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));
+  if(k==='idag')return[d.getTime(),Date.now(),'I dag'];
+  if(k==='igaar')return[d.getTime()-day,d.getTime(),'I går'];
+  if(k==='uge')return[mon.getTime(),Date.now(),'Denne uge'];
+  return[mon.getTime()-7*day,mon.getTime(),'Sidste uge'];}
+async function openReport(k){
+  let el=document.getElementById('report');
+  if(!el){el=document.createElement('div');el.id='report';document.body.appendChild(el);}
+  const [f,t,label]=repRange(k);
+  el.innerHTML=`<div class="rp"><div class="rph"><h2>📊 Rapport</h2><button class="rpx" id="rpx">✕</button></div>
+    <div class="rptabs">${[['idag','I dag'],['igaar','I går'],['uge','Denne uge'],['sidste','Sidste uge']].map(([a,b])=>`<button data-rep="${a}" class="${a===k?'on':''}">${b}</button>`).join('')}</div>
+    <div id="rpbody"><p style="color:var(--mut)">Henter…</p></div></div>`;
+  el.classList.add('on');
+  document.getElementById('rpx').onclick=()=>el.classList.remove('on');
+  const r=await fetch(`/api/admin?from=${f}&to=${t}`,{headers:{'x-pin':pin},cache:'no-store'}).then(x=>x.json()).catch(()=>null);
+  const b=document.getElementById('rpbody');if(!b)return;
+  if(!r||!r.report){b.innerHTML='<p style="color:var(--red2)">Kunne ikke hente rapporten.</p>';return;}
+  const all=r.report,ok=all.filter(o=>o.status!=='annulleret'),can=all.length-ok.length;
+  const oms=ok.reduce((s,o)=>s+(o.total||0),0),rab=ok.reduce((s,o)=>s+(o.rabat||0),0);
+  const lev=ok.filter(o=>o.mode==='Levering').length;
+  const by={};ok.forEach(o=>(o.items||[]).forEach(i=>{const x=by[i.n]||(by[i.n]={q:0,kr:0});x.q+=i.qty;x.kr+=i.qty*i.pr;}));
+  const top=Object.entries(by).sort((a,b)=>b[1].q-a[1].q);
+  const hrs={};ok.forEach(o=>{const h=new Date(o.t).getHours();hrs[h]=(hrs[h]||0)+1;});
+  const hk=Object.keys(hrs).map(Number).sort((a,b)=>a-b),hm=Math.max(1,...Object.values(hrs));
+  const days={};if(k==='uge'||k==='sidste')ok.forEach(o=>{const d=new Date(o.t).toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'numeric'});const x=days[d]||(days[d]={n:0,kr:0});x.n++;x.kr+=o.total||0;});
+  b.innerHTML=`<p class="rpl">${label} · ${new Date(f).toLocaleDateString('da-DK')}${k==='uge'||k==='sidste'?' – '+new Date(t-1).toLocaleDateString('da-DK'):''}</p>
+   <div class="rpk"><div><b>${kr(oms)}</b><span>Omsætning</span></div><div><b>${ok.length}</b><span>Ordrer</span></div><div><b>${kr(ok.length?oms/ok.length:0)}</b><span>Gns. pr. ordre</span></div></div>
+   <p class="rps">🚗 Levering: <b>${lev}</b> · 🛍️ Afhentning: <b>${ok.length-lev}</b> · ✕ Annulleret: <b>${can}</b> · 🎁 Rabat givet: <b>${kr(rab)}</b></p>
+   ${Object.keys(days).length?`<h4>Pr. dag</h4><table class="rpt">${Object.entries(days).map(([d,x])=>`<tr><td>${d}</td><td>${x.n} ordrer</td><td>${kr(x.kr)}</td></tr>`).join('')}</table>`:''}
+   <h4>Mest solgte</h4>${top.length?`<table class="rpt">${top.map(([n,x],i)=>`<tr><td>${i+1}. ${esc(n)}</td><td>${x.q} stk</td><td>${kr(x.kr)}</td></tr>`).join('')}</table>`:'<p style="color:var(--mut)">Ingen salg i perioden.</p>'}
+   ${hk.length?`<h4>Travleste tidspunkter</h4>${hk.map(h=>`<div class="rph2"><span>${String(h).padStart(2,'0')}–${String(h+1).padStart(2,'0')}</span><i style="width:${hrs[h]/hm*100}%"></i><b>${hrs[h]}</b></div>`).join('')}`:''}
+   <p style="color:var(--mut);font-size:12px;margin-top:20px">Tæller kun online-ordrer. Omsætning er efter rabat. Ordrer gemmes i 14 dage.</p>`;
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rep]');if(t)openReport(t.dataset.rep);});
+
 async function setStatus(n,s,btn){
   if(btn)btn.disabled=true;
   const r=await api('POST',{n,status:s});
@@ -367,6 +423,7 @@ function renderDrawer(){
   const done=orders.filter(o=>['afsluttet','annulleret'].includes(o.status)).sort((a,b)=>b.t-a.t).slice(0,40);
   document.getElementById('drawer').innerHTML=`<div class="dh"><h3>Menu</h3><button id="dx" aria-label="Luk">✕</button></div>
   <div class="dbody">
+    <div class="dsec"><button class="btnfull" id="repBtn" style="background:var(--red);color:#fff;border-color:var(--red);font-weight:800">📊 Rapport · omsætning &amp; mest solgte</button></div>
     <div class="dsec"><h4>I dag</h4><div class="stats">
       <div class="st"><b>${ok.length}</b><span>Ordrer</span></div>
       <div class="st"><b>${kr(oms)}</b><span>Omsætning</span></div>
@@ -393,6 +450,7 @@ function renderDrawer(){
   v.onchange=()=>{vol=parseFloat(v.value);try{localStorage.setItem('tfs_vol',vol);}catch(e){}beep();};
   document.getElementById('test').onclick=()=>{audioOk=true;beep();const sb=document.getElementById('soundbar');if(sb)sb.style.display='none';};
   document.getElementById('dx').onclick=closeDrawer;
+  document.getElementById('repBtn').onclick=()=>{closeDrawer();openReport('idag');};
   document.getElementById('logout').onclick=()=>{try{sessionStorage.removeItem('tfs_pin');}catch(e){}pin='';closeDrawer();loginView();};
 }
 

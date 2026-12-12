@@ -29,6 +29,19 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (req.method === 'GET' && req.query && req.query.from) {
+      // Rapport: ordrer i et tidsrum (max 15 dage), uden kundeoplysninger
+      const to = Math.min(Number(req.query.to) || Date.now(), Date.now());
+      const from = Math.max(Number(req.query.from) || 0, to - 1000 * 60 * 60 * 24 * 15);
+      const [ids] = await redis([['ZRANGEBYSCORE', 'orders:index', String(from), String(to)]]);
+      let rows = [];
+      if (ids && ids.length) {
+        const raws = await redis(ids.map(id => ['GET', `order:${id}`]));
+        rows = raws.filter(Boolean).map(r => { const o = JSON.parse(r);
+          return { n: o.n, t: o.t, status: o.status, mode: o.mode, items: o.items, subtotal: o.subtotal, rabat: o.rabat || 0, total: o.total }; });
+      }
+      return res.status(200).json({ report: rows });
+    }
     if (req.method === 'GET') {
       const since = Date.now() - 1000 * 60 * 60 * 36;
       const [ids, wait, closed, sold] = await redis([
