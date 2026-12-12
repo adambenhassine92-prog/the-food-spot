@@ -328,6 +328,11 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
 .foot-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:26px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 @media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.foot-grid{grid-template-columns:1fr}}
+.info-page{max-width:760px;margin:0 auto;padding:40px 0 60px;color:var(--cream);font-size:16px;line-height:1.7}
+.info-page h3{font:600 13px/1.4 'Inter';letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:28px 0 6px}
+.info-page p{margin:10px 0;color:rgba(246,236,226,.85)}.info-page a{color:var(--gold)}
+.info-list{columns:2;padding-left:20px;margin:14px 0;color:rgba(246,236,226,.85)}
+.prod-meta.allg{color:rgba(246,236,226,.75);font-size:13px;margin-top:8px}
 </style>
 <style id="mobil-fix">
 /* Mobil-tilpasning */
@@ -549,7 +554,8 @@ html,body{overflow-x:hidden;max-width:100%}
         <h4>Bestil</h4>
         <ul>
           <li><a href="#menu">Bestil online</a></li>
-          <li></li>
+          <li><a href="#" data-info="allergener">Allergener</a></li>
+          <li><a href="#" data-info="privatliv">Privatliv &amp; cookies</a></li>
           <li><a href="tel:+4561102066">+45 61 10 20 66</a></li>
           <li><a href="#kontakt">Find os</a></li>
         </ul>
@@ -585,7 +591,7 @@ html,body{overflow-x:hidden;max-width:100%}
     <label for="cWhenSel">Tidspunkt</label>
     <select id="cWhenSel"><option>Hurtigst muligt</option><option>Vælg tidspunkt</option></select>
     <div id="cWhenWrap" style="display:none"><label for="cWhen">Ønsket tidspunkt</label><select id="cWhen"></select></div>
-    <label for="cKom">Kommentar til ordren (valgfrit)</label><textarea id="cKom" rows="2" placeholder="Fx: ekstra dressing"></textarea>
+    <label for="cKom">Kommentar til ordren (valgfrit)</label><textarea id="cKom" rows="2" placeholder="Fx: ekstra dressing, allergier"></textarea><p class="c-legal" style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5">Har du allergier, så skriv dem i kommentaren eller ring 61 10 20 66. Dine oplysninger bruges kun til din bestilling — <a href="#" data-info="privatliv" style="color:var(--gold)">privatlivspolitik</a>.</p>
     <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:6px" id="cSend">Send ordre →</button>
     <p style="color:var(--muted);font-size:11px;margin-top:12px">Ordren sendes direkte til restauranten. Du kan også ringe på 61 10 20 66.</p>
   </div>
@@ -825,6 +831,26 @@ document.addEventListener('click',e=>{
   root.querySelectorAll('.mtab').forEach(x=>x.classList.toggle('active',x.dataset.cat===cat));
 });
 
+
+/* ---------- Allergener & privatliv ---------- */
+const INFO={
+allergener:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">Allergener</h2>
+<p>Vi tager allergier alvorligt. Vores retter kan indeholde de 14 allergener, som skal oplyses efter EU-reglerne:</p>
+<ul class="info-list"><li>Gluten (hvede, rug, byg, havre)</li><li>Krebsdyr</li><li>Æg</li><li>Fisk</li><li>Jordnødder</li><li>Soja</li><li>Mælk (inkl. laktose)</li><li>Nødder (fx mandler, pistacie, cashew)</li><li>Selleri</li><li>Sennep</li><li>Sesam</li><li>Svovldioxid og sulfitter</li><li>Lupin</li><li>Bløddyr</li></ul>
+<p><b>Spørg altid personalet</b>, hvis du har en allergi eller intolerance. Vi fortæller gerne præcist, hvad hver ret indeholder. Ring på <a href="tel:+4561102066">61 10 20 66</a>, spørg i restauranten, eller skriv din allergi i kommentarfeltet, når du bestiller online.</p>
+<p>Vi tilbereder alle retter i samme køkken, så vi kan ikke garantere, at der ikke er spor af andre allergener.</p>`,
+privatliv:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">Privatliv &amp; cookies</h2>
+<h3>Hvem er vi</h3><p>THE FOOD SPOT, Låsbygade 5, 6000 Kolding · Tlf. 61 10 20 66 · CVR: [indsættes]. Vi er dataansvarlige for de oplysninger, du giver os.</p>
+<h3>Hvilke oplysninger og hvorfor</h3><p>Når du bestiller online, bruger vi dit <b>navn, telefonnummer</b>, din <b>adresse</b> (ved levering) og en eventuel kommentar. Det gør vi kun for at kunne lave, levere og kontakte dig om din bestilling. Grundlaget er, at vi skal opfylde din bestilling (GDPR art. 6, stk. 1, litra b).</p>
+<h3>Hvor længe</h3><p>Ordrer slettes automatisk efter 14 dage. Hvis vi skal gemme oplysninger efter bogføringsloven, gemmer vi dem så længe, loven kræver det. Vi sælger eller deler aldrig dine oplysninger til markedsføring.</p>
+<h3>Hvem behandler data for os</h3><p>Hjemmesiden ligger hos Vercel. Ordrerne gemmes hos Upstash (database). Skrifttyper hentes fra Google Fonts, og nogle billeder hentes fra Unsplash og Pexels. Når de hentes, ser de tjenester din IP-adresse.</p>
+<h3>Cookies</h3><p>Vi bruger <b>ingen cookies til sporing, statistik eller reklame</b>. Vi gemmer kun nødvendige oplysninger lokalt i din browser: din kurv, dine aktive ordrer (så du kan følge dem) og om du har drejet lykkehjulet. Det er nødvendigt for, at siden virker, og derfor skal vi ikke bede om samtykke. Du kan altid slette det i din browsers indstillinger.</p>
+<h3>Dine rettigheder</h3><p>Du har ret til at få indsigt i dine oplysninger og få dem rettet eller slettet. Kontakt os på 61 10 20 66. Du kan klage til Datatilsynet (datatilsynet.dk).</p>`
+};
+function openInfo(k){if(!INFO[k])return;oContent.innerHTML='<div class="info-page">'+INFO[k]+'<p style="margin-top:30px"><button type="button" class="btn btn-ghost" onclick="closePage()">\u2190 Tilbage</button></p></div>';
+  oBg.style.backgroundImage='none';overlay.classList.add('open');document.body.classList.add('no-scroll');overlay.scrollTop=0;}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-info]');if(!a)return;e.preventDefault();e.stopPropagation();
+  if(typeof cartCloseFn==='function')cartCloseFn();openInfo(a.dataset.info);},true);
 /* ---------- Product page ---------- */
 function prodImg(it,w){
   const idx=MITEMS.filter(x=>x[0]===it[0]).indexOf(it);
@@ -847,7 +873,7 @@ function openProduct(i){
         <a href="tel:+4561102066" class="btn btn-ghost" style="border-color:var(--gold);color:var(--gold)">\u260E Ring og bestil \u00B7 61 10 20 66</a>
         <button type="button" class="btn btn-ghost" onclick="openPage('menu')">\u2190 Tilbage til menuen</button>
       </div>
-      <p class="prod-meta">Billedet er illustrativt \u00B7 L\u00E5sbygade 5, 6000 Kolding</p>
+      <p class="prod-meta">Billedet er illustrativt \u00B7 L\u00E5sbygade 5, 6000 Kolding</p><p class="prod-meta allg">\u26A0\uFE0F Allergier? Sp\u00F8rg os om allergener f\u00F8r du bestiller \u2014 ring <a href="tel:+4561102066" style="color:var(--gold)">61 10 20 66</a> eller skriv det i kommentarfeltet. <a href="#" data-info="allergener" style="color:var(--gold)">L\u00E6s mere</a></p>
     </div>
   </div>`;
   oBg.style.backgroundImage='url('+img+')';
