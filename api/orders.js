@@ -37,7 +37,6 @@ export default async function handler(req, res) {
     const items = Array.isArray(b.items) ? b.items.slice(0, 60).map(i => ({
       qty: Math.max(1, Math.min(50, parseInt(i.qty, 10) || 1)),
       n: clip(i.n, 120),
-      m: clip(i.m || '', 300),
       pr: Math.max(0, Math.min(5000, Number(i.pr) || 0))
     })).filter(i => i.n) : [];
     if (!items.length) return res.status(400).json({ error: 'empty' });

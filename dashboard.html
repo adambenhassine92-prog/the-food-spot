@@ -290,7 +290,7 @@ function bon(o){
       <span class="tag ${o.mode==='Levering'?'lev':'afh'}">${o.mode==='Levering'?'🚗 Levering':'🛍️ Afhentning'}</span>
       <span class="age mono" data-age="${o.t}"></span></div>
     <div class="when ${asap?'asap':''}">${asap?'Hurtigst muligt · bestilt '+hhmm(o.t):'⏰ '+esc(o.when)}</div>
-    <ul class="items">${(o.items||[]).map(i=>`<li><span class="q mono">${i.qty}×</span><span>${esc(i.n)}${i.m?`<small style="display:block;color:#ffb020;font-size:15px;font-weight:700">${esc(i.m)}</small>`:''}</span></li>`).join('')}</ul>
+    <ul class="items">${(o.items||[]).map(i=>`<li><span class="q mono">${i.qty}×</span><span>${esc(i.n)}</span></li>`).join('')}</ul>
     ${o.kommentar?`<div class="note">💬 ${esc(o.kommentar)}</div>`:''}
     ${o.gevinst?`<div class="gift">🎁 ${esc(o.gevinst)}</div>`:''}
     ${o.kunde&&o.kunde.adresse?`<a class="addr" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.kunde.adresse)}">📍 ${esc(o.kunde.adresse)} <u>· Vis rute</u></a>`:''}
