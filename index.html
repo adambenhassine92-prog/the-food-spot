@@ -1303,6 +1303,10 @@ function handleAnchor(e){
   if(pageBgs[id]){e.preventDefault();openPage(id);}
 }
 document.addEventListener('click',handleAnchor);
+/* Åbn menuen direkte fra QR-kode / link: thefoodspot.dk/#menu eller ?menu */
+(function(){const q=location.search,h=location.hash.slice(1);
+  const id=/[?&]menu\b/.test(q)?'menu':(pageBgs[h]?h:'');
+  if(id)setTimeout(()=>{openPage(id);history.replaceState(null,'',location.pathname);},350);})();
 
 /* ---------- Mobile toggle ---------- */
 (function(){
