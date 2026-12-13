@@ -355,6 +355,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
 @keyframes obp{70%{box-shadow:0 0 0 9px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
 @media(max-width:600px){.obadge{font-size:11px;padding:9px 14px;letter-spacing:.08em}}
 .stampc{margin:8px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,176,32,.45);background:rgba(255,176,32,.08)}
+.sc-more{float:right;color:#ffc65a;font-weight:600;font-size:12px;text-decoration:underline;letter-spacing:0}
 .sc-h{font-weight:800;font-size:13px;letter-spacing:.06em;color:#ffc65a;margin-bottom:8px}
 .sc-row{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
 .sc-row span{aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(246,236,226,.3);display:flex;align-items:center;justify-content:center;font-size:14px;color:#1a0d00}
@@ -582,6 +583,7 @@ html,body{overflow-x:hidden;max-width:100%}
         <h4>Bestil</h4>
         <ul>
           <li><a href="#menu">Bestil online</a></li>
+          <li><a href="#" data-info="stempelkort">⭐ Stempelkort</a></li>
           <li><a href="#" data-info="allergener">Allergener</a></li>
           <li><a href="#" data-info="privatliv">Privatliv &amp; cookies</a></li>
           <li><a href="tel:+4561102066">+45 61 10 20 66</a></li>
@@ -880,7 +882,7 @@ function stampRender(){
       const prev=document.getElementById('stampPick');const cur=prev&&prev.value;
       pick=el.length?`<label for="stampPick" style="margin-top:8px">Vælg din gratis ret</label><select id="stampPick">${el.map(c=>`<option value="${c.n.replace(/"/g,'&quot;')}" ${c.n===cur?'selected':''}>${c.n} (${c.pr},-)</option>`).join('')}</select>`
         :`<div class="sc-t">Læg en ret i kurven, så kan du vælge den gratis (drikkevarer tæller ikke).</div>`;}
-    box.innerHTML=`<div class="sc-h">🎁 Dit stempelkort</div><div class="sc-row">${Array.from({length:d.need},(_,i)=>`<span class="${i<s?'on':''}">${i<s?'★':''}</span>`).join('')}</div>`+
+    box.innerHTML=`<div class="sc-h">🎁 Dit stempelkort <a href="#" data-info="stempelkort" class="sc-more">Læs mere</a></div><div class="sc-row">${Array.from({length:d.need},(_,i)=>`<span class="${i<s?'on':''}">${i<s?'★':''}</span>`).join('')}</div>`+
       (left<=0?`<div class="sc-t win">🎉 Du har optjent en GRATIS ret! Vælg hvilken herunder.</div>`+pick
       :`<div class="sc-t">${s} af ${d.need} · ${left} ordre${left===1?'':'r'} mere til en gratis ret</div>`);
     box.style.display='block';}
@@ -888,6 +890,22 @@ function stampRender(){
 document.getElementById('cTlf').addEventListener('input',()=>{clearTimeout(stampT);stampT=setTimeout(stampLoad,500);});
 /* ---------- Allergener & privatliv ---------- */
 const INFO={
+stempelkort:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">⭐ Stempelkort</h2>
+<p style="font-size:19px"><b>Hver 10. ret er GRATIS</b> – og du skal ikke oprette nogen konto.</p>
+<h3>Sådan gør du</h3>
+<p><b>1. Bestil online</b> på thefoodspot.dk og skriv dit telefonnummer. Dit stempelkort følger nummeret.</p>
+<p><b>2. Få et stempel ★</b> – når du har hentet eller fået leveret din mad, får du automatisk 1 stempel.</p>
+<p><b>3. Ved 10 stempler</b> vælger du selv en gratis ret fra din kurv næste gang, du bestiller. Prisen trækkes fra med det samme. Bagefter starter kortet forfra.</p>
+<h3>Godt at vide</h3>
+<ul class="info-list" style="columns:1">
+<li>Du kan se dit stempelkort i kurven, så snart du skriver dit telefonnummer.</li>
+<li>Du får højst 1 stempel om dagen.</li>
+<li>Den gratis ret kan være alle retter på menuen – drikkevarer tæller ikke med.</li>
+<li>Brug det samme telefonnummer og navn hver gang.</li>
+<li>Annullerede ordrer giver ikke stempler.</li>
+<li>Bestiller du på telefon eller i restauranten, så sig dit nummer – så giver vi dig stemplet.</li>
+</ul>
+<p>Spørgsmål? Ring på <a href="tel:+4561102066">61 10 20 66</a>.</p>`,
 allergener:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">Allergener</h2>
 <p>Vi tager allergier alvorligt. Vores retter kan indeholde de 14 allergener, som skal oplyses efter EU-reglerne:</p>
 <ul class="info-list"><li>Gluten (hvede, rug, byg, havre)</li><li>Krebsdyr</li><li>Æg</li><li>Fisk</li><li>Jordnødder</li><li>Soja</li><li>Mælk (inkl. laktose)</li><li>Nødder (fx mandler, pistacie, cashew)</li><li>Selleri</li><li>Sennep</li><li>Sesam</li><li>Svovldioxid og sulfitter</li><li>Lupin</li><li>Bløddyr</li></ul>
