@@ -57,7 +57,6 @@ export default async function handler(req, res) {
       }
       const now = Date.now();
       const preCount = orders.filter(o => o.t > now && o.status !== 'annulleret').length;
-      orders = orders.filter(o => o.t <= now);
       orders.sort((a, b) => b.t - a.t);
       return res.status(200).json({ orders, preCount, wait: wait || '', open: !closed, hours: hoursState(), soldout: sold || [] });
     }

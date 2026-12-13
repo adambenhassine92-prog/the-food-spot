@@ -189,6 +189,9 @@ button{cursor:pointer}
 .poGo{padding:16px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:900;font-size:17px;letter-spacing:.06em;cursor:pointer}
 .potoast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1f7a3a;color:#fff;padding:14px 22px;border-radius:12px;font-weight:800;z-index:60}
 @media(max-width:820px){.pogrid{grid-template-columns:1fr}.pomenu{max-height:none}}
+.bon.pre{border:2px solid #a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.15)}
+.prebar{background:#7c5cff;color:#fff;font-weight:900;letter-spacing:.08em;font-size:14px;padding:8px 12px;margin:-1px -1px 10px;border-radius:12px 12px 0 0;text-align:center}
+.age.pre{background:rgba(124,92,255,.2);color:#c4b5fd}
 </style>
 </head>
 <body>
@@ -277,20 +280,20 @@ function appView(d){
   if(!audioOk){sb.style.display='block';sb.addEventListener('click',()=>{audioOk=true;beep();sb.style.display='none';});}
   tick();clockT=setInterval(tick,1000);
   pollT=setInterval(refresh,5000);
-  ringT=setInterval(()=>{if(orders.some(o=>o.status==='ny'))beep();},12000);
+  ringT=setInterval(()=>{if(orders.some(o=>o.status==='ny'&&!(o.t>Date.now())))beep();},12000);
   render();
 }
 function col(k,t){return `<section class="col ${k}"><div class="colh"><span class="bar"></span><h2>${t}</h2><span class="cnt" id="c-${k}">0</span></div><div class="list" id="l-${k}"></div></section>`;}
 
 function tick(){
   const c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'});
-  document.querySelectorAll('[data-age]').forEach(el=>{const m=mins(+el.dataset.age);el.textContent=m+' min';el.className='age mono '+(m<10?'g':m<20?'y':'r');});
+  document.querySelectorAll('[data-age]').forEach(el=>{const t0=+el.dataset.age;if(t0>Date.now()){const r=Math.ceil((t0-Date.now())/60000);el.textContent='om '+(r>=60?Math.floor(r/60)+'t'+String(r%60).padStart(2,'0'):r+' min');el.className='age mono pre';return;}const m=mins(t0);el.textContent=m+' min';el.className='age mono '+(m<10?'g':m<20?'y':'r');});
 }
 
 function apply(d,first){
   orders=d.orders||[];wait=d.wait||'';siteOpen=d.open!==false;hrs=d.hours||{open:true};preCount=d.preCount||0;soldout=d.soldout||[];
   const ids=new Set(orders.map(o=>o.n));
-  if(!first&&known){const fresh=orders.filter(o=>!known.has(o.n)&&o.status==='ny');if(fresh.length)beep();}
+  if(!first&&known){const fresh=orders.filter(o=>!known.has(o.n)&&o.status==='ny'&&!(o.t>Date.now()));if(fresh.length)beep();}
   known=ids;
   const nNy=orders.filter(o=>o.status==='ny').length;
   document.title=(nNy?'('+nNy+') NY · ':'')+'Køkken · THE FOOD SPOT';
@@ -326,11 +329,13 @@ function bon(o){
   const next={ny:'ACCEPTER',tilberedning:'KLAR',klar:o.mode==='Levering'?'LEVERET':'AFHENTET'}[o.status];
   const asap=!o.when||o.when==='Hurtigst muligt';
   const tel=esc((o.kunde&&o.kunde.tlf||'').replace(/\s/g,''));
-  return `<article class="bon ${o.status}">
+  const pre=o.pre&&o.status==='ny';
+  return `<article class="bon ${o.status} ${pre?'pre':''}">
+    ${pre?`<div class="prebar">📅 FORUDBESTILLING${o.t>Date.now()?' · kommer ind kl. '+hhmm(o.t):''}</div>`:''}
     <div class="bh"><span class="bn mono">#${o.n}</span>
       ${o.src==='telefon'?'<span class="tag" style="background:rgba(255,176,32,.18);color:#ffb020">📞 Telefon</span>':''}<span class="tag ${o.mode==='Levering'?'lev':'afh'}">${o.mode==='Levering'?'🚗 Levering':'🛍️ Afhentning'}</span>
       <span class="age mono" data-age="${o.t}"></span></div>
-    <div class="when ${asap?'asap':''}">${asap?'Hurtigst muligt · bestilt '+hhmm(o.t):'⏰ '+esc(o.when)}</div>
+    <div class="when ${asap?'asap':''}">${o.pre&&o.bestilt?'<span style="display:block;font-size:13px;color:var(--mut);font-weight:600">Bestilt kl. '+hhmm(o.bestilt)+'</span>':''}${asap?'Hurtigst muligt · bestilt '+hhmm(o.t):'⏰ '+esc(o.when)}</div>
     <ul class="items">${(o.items||[]).map(i=>`<li><span class="q mono">${i.qty}×</span><span>${esc(i.n)}${i.m?`<small style="display:block;color:#ffb020;font-size:15px;font-weight:700">${esc(i.m)}</small>`:''}</span></li>`).join('')}</ul>
     ${o.kommentar?`<div class="note">💬 ${esc(o.kommentar)}</div>`:''}
     ${o.gevinst?`<div class="gift">🎁 ${esc(o.gevinst)}</div>`:''}

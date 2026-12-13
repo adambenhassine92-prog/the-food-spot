@@ -997,16 +997,17 @@ async function checkStatus(){
   const ws=document.getElementById('cWhenSel');
   if(ws){const hq=ws.querySelector('option');hq.disabled=pre;hq.hidden=pre;if(pre&&ws.value==='Hurtigst muligt'){ws.value='Vælg tidspunkt';document.getElementById('cWhenWrap').style.display='block';}
     if(!pre){hq.disabled=false;hq.hidden=false;}
-    document.querySelectorAll('#cWhen option').forEach(o=>{const m=o.textContent.split(':');o.disabled=pre&&(+m[0]*60+ +m[1])<15*60+30;});
-    if(pre){const w=document.getElementById('cWhen');if(w.selectedOptions[0]&&w.selectedOptions[0].disabled){const f=[...w.options].find(o=>!o.disabled);if(f)w.value=f.value;}}}
-  if(pre){box.style.display='block';box.innerHTML=`<b>📅 Forudbestil nu</b><br>Vi åbner ${closedNext}. Vælg et tidspunkt, så laver vi din mad til præcis dét tidspunkt. Vi modtager din ordre, når vi åbner.`;
+    document.querySelectorAll('#cWhen option').forEach(o=>{if(!o.value)return;const m=o.textContent.split(':');o.disabled=pre&&(+m[0]*60+ +m[1])<15*60+30;});
+    const w=document.getElementById('cWhen');if(w.selectedOptions[0]&&w.selectedOptions[0].disabled)w.value='';}
+  cWhenCheck();
+  if(pre){box.style.display='block';cWhenCheck();box.innerHTML=`<b>📅 Forudbestil nu</b><br>Vi åbner ${closedNext}. Vælg et tidspunkt, så laver vi din mad til præcis dét tidspunkt. Vi modtager din ordre, når vi åbner.`;
     box.style.background='rgba(255,176,32,.12)';box.style.borderColor='rgba(255,176,32,.5)';
-    if(btn){btn.disabled=false;btn.style.opacity='';}if(typeof renderTrack==='function')renderTrack();return;}
+    if(typeof renderTrack==='function')renderTrack();return;}
   if(box){box.style.background='rgba(242,49,2,.12)';box.style.borderColor='rgba(242,49,2,.45)';}
   if(box){box.style.display=siteOpen?'none':'block';
     box.innerHTML=closedWhy==='hours'?`<b>🕒 Vi har lukket lige nu.</b><br>Online-bestilling åbner ${closedNext||'kl. 15.00'}. Åbent tirs–tors &amp; søn 15–23 · fre–lør 15–00 · mandag lukket.`
       :`<b>⛔ Online-bestilling er midlertidigt lukket.</b><br>Der er travlt lige nu – ring til os på <a href="tel:+4561102066" style="color:var(--ember-2)">61 10 20 66</a> eller kom forbi.`;}
-  if(btn){btn.disabled=!siteOpen;btn.style.opacity=siteOpen?'':'.45';}
+  cWhenCheck();
   if(typeof renderTrack==='function')renderTrack();
 }
 function cartOpen(){cartResetView();cDrawer.classList.add('open');cBack.classList.add('open');checkStatus();}
@@ -1016,15 +1017,28 @@ cBack.addEventListener('click',cartCloseFn);
 document.getElementById('cartClose').addEventListener('click',cartCloseFn);
 (function(){
   const sel=document.getElementById('cWhen');
+  {const o0=document.createElement('option');o0.value='';o0.textContent='— Vælg tid —';sel.appendChild(o0);}
   const wd=new Date().getDay(),endM=(wd===5||wd===6)?23*60+45:22*60+45;
   for(let m=15*60;m<=endM;m+=15){
     const h=Math.floor(m/60),mm=(''+(m%60)).padStart(2,'0');
     const o=document.createElement('option');o.textContent=h+':'+mm;sel.appendChild(o);
   }
 })();
+function cWhenCheck(){
+  const btn=document.getElementById('cSend');if(!btn)return;
+  const pre=!siteOpen&&closedWhy==='hours'&&preOk;
+  const needT=document.getElementById('cWhenSel').value==='Vælg tidspunkt';
+  const hasT=!!document.getElementById('cWhen').value;
+  const ok=(siteOpen||pre)&&(!needT||hasT);
+  btn.disabled=!ok;btn.style.opacity=ok?'':'.45';
+  let h=document.getElementById('cWhenHint');
+  if(!h){h=document.createElement('p');h.id='cWhenHint';h.style.cssText='color:#ffb020;font-size:13px;margin:6px 0 0;font-weight:600';document.getElementById('cWhenWrap').appendChild(h);}
+  h.textContent=needT&&!hasT?(pre?'⚠️ Vælg hvornår du vil have maden – det er påkrævet ved forudbestilling.':'⚠️ Vælg et tidspunkt.'):'';
+}
 document.getElementById('cWhenSel').addEventListener('change',e=>{
-  document.getElementById('cWhenWrap').style.display=e.target.value==='Vælg tidspunkt'?'block':'none';
+  document.getElementById('cWhenWrap').style.display=e.target.value==='Vælg tidspunkt'?'block':'none';cWhenCheck();
 });
+document.getElementById('cWhen').addEventListener('change',cWhenCheck);
 document.getElementById('cMode').addEventListener('change',e=>{
   document.getElementById('cAdrWrap').style.display=e.target.value==='Levering'?'block':'none';
 });
@@ -1042,6 +1056,7 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   const mode=document.getElementById('cMode').value,adr=document.getElementById('cAdr').value.trim();
   if(!navn||!tlf){alert('Udfyld navn og telefon');return;}
   if(mode==='Levering'&&!adr){alert('Udfyld leveringsadresse');return;}
+  if(document.getElementById('cWhenSel').value!=='Hurtigst muligt'&&!document.getElementById('cWhen').value){cWhenCheck();document.getElementById('cWhen').focus();return;}
   const when=(document.getElementById('cWhenSel').value==='Hurtigst muligt'?'Hurtigst muligt':(mode==='Levering'?'Leveres kl. ':'Afhentes kl. ')+document.getElementById('cWhen').value);
   const kommentar=document.getElementById('cKom').value.trim();
   const hp=hjulPrize();
@@ -1069,7 +1084,7 @@ setTimeout(checkStatus,800);setInterval(checkStatus,60000);
   document.getElementById('cAdrWrap').style.display='none';
   document.getElementById('cMode').value='Afhentning';
   document.getElementById('cWhenSel').value='Hurtigst muligt';
-  document.getElementById('cWhenWrap').style.display='none';
+  document.getElementById('cWhenWrap').style.display='none';document.getElementById('cWhen').value='';
 });
 document.getElementById('cAgain').addEventListener('click',()=>{cartResetView();cartCloseFn();});
 cartRender();
