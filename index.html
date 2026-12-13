@@ -346,6 +346,14 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
 .ig[data-s="1"] .ig-n{color:var(--gold);font-weight:700}
 .ig[data-s="1"] .ig-n::after{content:'EKSTRA +10';margin-left:8px;font-size:11px;letter-spacing:.12em;color:var(--gold)}
 .c-mod{display:block;color:var(--gold);font-size:12px;margin-top:2px}
+.obadge{display:flex;width:fit-content;max-width:92vw;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:-8px auto 28px;padding:10px 18px;border-radius:999px;font:700 13px/1.3 'Inter',sans-serif;letter-spacing:.12em;text-decoration:none;backdrop-filter:blur(6px)}
+.obadge i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.obadge b{letter-spacing:.08em;font-weight:800;opacity:.95}
+.obadge.on{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.5);color:#7cf0a8}.obadge.on i{background:#2ecc71;box-shadow:0 0 0 0 rgba(46,204,113,.7);animation:obp 1.6s infinite}
+.obadge.off{background:rgba(242,49,2,.12);border:1px solid rgba(242,49,2,.5);color:#ff9a7a}.obadge.off i{background:#f23102}
+.obadge.busy{background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.5);color:#ffc65a}.obadge.busy i{background:#ffb020}
+@keyframes obp{70%{box-shadow:0 0 0 9px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+@media(max-width:600px){.obadge{font-size:11px;padding:9px 14px;letter-spacing:.08em}}
 </style>
 <style id="mobil-fix">
 /* Mobil-tilpasning */
@@ -413,6 +421,7 @@ html,body{overflow-x:hidden;max-width:100%}
   <div class="glow"></div>
   <div class="hero-inner wrap">
     <div class="eyebrow reveal in"><span class="bar"></span> Kolding · Afghansk mad &amp; grill</div>
+    <a href="#" id="openBadge" class="obadge" style="display:none"></a>
     <h1 class="reveal in">THE FOOD <span class="spot">SPOT</span></h1>
     <div class="lead-pro reveal in d1">
       <div class="lp-title">Friske råvarer — hver dag</div>
@@ -845,6 +854,8 @@ document.addEventListener('click',e=>{
 });
 
 
+document.addEventListener('click',e=>{const b=e.target.closest('#openBadge');if(!b)return;e.preventDefault();
+  if(b.dataset.act==='tel')location.href='tel:+4561102066';else if(b.dataset.act==='menu'){const a=document.querySelector('a[href="#menu"]');if(a)a.click();}});
 /* ---------- Allergener & privatliv ---------- */
 const INFO={
 allergener:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">Allergener</h2>
@@ -966,14 +977,21 @@ function cartResetView(){
   document.getElementById('cForm').style.display='';
   document.getElementById('cDone').style.display='none';
 }
-let siteOpen=true,soldSet=new Set(),closedWhy='',closedNext='',preOk=false;
+let siteOpen=true,soldSet=new Set(),closedWhy='',closedNext='',preOk=false,openUntil='',statusLoaded=false;
 function markSold(){
   document.querySelectorAll('.mcard[data-i]').forEach(c=>{const it=MITEMS[+c.dataset.i];if(!it)return;const so=soldSet.has(it[1]);c.classList.toggle('sold',so);
     c.querySelectorAll('[data-add]').forEach(b=>{b.disabled=so;b.textContent=so?'Udsolgt i dag':'Tilføj til kurv';});});
 }
 (function(){const st=document.createElement('style');st.textContent='.mcard.sold{opacity:.5;filter:grayscale(.8)}.mcard.sold .mcard-img::after{content:"UDSOLGT I DAG";position:absolute;inset:auto 0 0 0;padding:8px;text-align:center;background:rgba(242,49,2,.9);color:#fff;font-weight:800;letter-spacing:.12em;font-size:12px}';document.head.appendChild(st);})();
 async function checkStatus(){
-  try{const r=await fetch('/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();siteOpen=d.open!==false;closedWhy=d.reason||'';closedNext=d.next||'';preOk=!!d.preorder;if(d.wait)trackWait=d.wait;soldSet=new Set(d.soldout||[]);markSold();}}catch(e){}
+  try{const r=await fetch('/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();siteOpen=d.open!==false;closedWhy=d.reason||'';closedNext=d.next||'';preOk=!!d.preorder;openUntil=d.until||'';statusLoaded=true;if(d.wait)trackWait=d.wait;soldSet=new Set(d.soldout||[]);markSold();}}catch(e){if(!statusLoaded)setTimeout(checkStatus,3000);}
+  const ob=document.getElementById('openBadge');
+  if(ob&&statusLoaded){ob.style.display='';
+    if(siteOpen){ob.className='obadge on';ob.innerHTML='<i></i> ÅBEN NU'+(openUntil?' · til kl. '+openUntil:'')+' <b>Bestil online \u2192</b>';}
+    else if(closedWhy==='manual'){ob.className='obadge busy';ob.innerHTML='<i></i> ÅBEN · online-bestilling er lukket lige nu <b>Ring 61 10 20 66</b>';}
+    else if(preOk){ob.className='obadge off';ob.innerHTML='<i></i> LUKKET · åbner '+closedNext+' <b>Forudbestil nu \u2192</b>';}
+    else{ob.className='obadge off';ob.innerHTML='<i></i> LUKKET'+(closedNext?' · åbner '+closedNext:'');}
+    ob.dataset.act=closedWhy==='manual'?'tel':(siteOpen||preOk)?'menu':'';}
   const box=document.getElementById('closedInfo'),btn=document.getElementById('cSend');
   const pre=!siteOpen&&closedWhy==='hours'&&preOk;
   const ws=document.getElementById('cWhenSel');

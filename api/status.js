@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   try {
     const [closed, wait, sold] = await redis([['GET', 'settings:closed'], ['GET', 'settings:wait'], ['SMEMBERS', `soldout:${dkDay()}`]]);
     const hs = hoursState();
-    return res.status(200).json({ open: !closed && hs.open, reason: closed ? 'manual' : (hs.open ? '' : 'hours'), next: hs.next || '', preorder: !closed && !!hs.preorder, wait: wait || null, soldout: sold || [] });
+    return res.status(200).json({ open: !closed && hs.open, reason: closed ? 'manual' : (hs.open ? '' : 'hours'), next: hs.next || '', preorder: !closed && !!hs.preorder, until: hs.until || '', wait: wait || null, soldout: sold || [] });
   } catch (e) {
     return res.status(200).json({ open: true, wait: null, soldout: [] });
   }
