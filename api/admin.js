@@ -2,7 +2,7 @@
 // GET  /api/admin                      -> dagens og gårsdagens ordrer + ventetid
 // POST /api/admin {n, status}           -> skift status på en ordre
 // POST /api/admin {wait}                -> sæt ventetid i minutter (vises for kunderne)
-import { redis, URL_, TOKEN, readBody, dkDay, clip } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, dkDay, clip, hoursState } from './_redis.js';
 
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
 
@@ -56,7 +56,7 @@ export default async function handler(req, res) {
         orders = raws.filter(Boolean).map(r => { const o = JSON.parse(r); delete o.token; return o; });
       }
       orders.sort((a, b) => b.t - a.t);
-      return res.status(200).json({ orders, wait: wait || '', open: !closed, soldout: sold || [] });
+      return res.status(200).json({ orders, wait: wait || '', open: !closed, hours: hoursState(), soldout: sold || [] });
     }
 
     if (req.method === 'POST') {

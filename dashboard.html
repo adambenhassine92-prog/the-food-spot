@@ -203,7 +203,7 @@ const mins=t=>Math.max(0,Math.floor((Date.now()-t)/60000));
 const today=()=>new Date().toDateString();
 
 let pin='',orders=[],wait='',siteOpen=true,online=true,known=null,pollT=null,ringT=null,clockT=null,audioOk=false;
-let sound='alarm',vol=1,q='',soldout=[],menu=null;
+let hrs={open:true},sound='alarm',vol=1,q='',soldout=[],menu=null;
 try{pin=sessionStorage.getItem('tfs_pin')||'';sound=localStorage.getItem('tfs_sound')||'alarm';vol=parseFloat(localStorage.getItem('tfs_vol')||'1');}catch(e){}
 
 let actx=null;
@@ -288,7 +288,7 @@ function tick(){
 }
 
 function apply(d,first){
-  orders=d.orders||[];wait=d.wait||'';siteOpen=d.open!==false;soldout=d.soldout||[];
+  orders=d.orders||[];wait=d.wait||'';siteOpen=d.open!==false;hrs=d.hours||{open:true};soldout=d.soldout||[];
   const ids=new Set(orders.map(o=>o.n));
   if(!first&&known){const fresh=orders.filter(o=>!known.has(o.n)&&o.status==='ny');if(fresh.length)beep();}
   known=ids;
@@ -313,7 +313,7 @@ function render(){
     document.getElementById('l-'+k).innerHTML=list.length?list.map(bon).join(''):`<div class="empty"><i>${emp[0]}</i>${emp[1]}</div>`;
   });
   const ob=document.getElementById('openBtn');
-  if(ob.dataset.armed!=='1'){ob.className='tbtn '+(siteOpen?'open':'closed');ob.textContent=siteOpen?'🟢 Online: ÅBEN':'⛔ Online: LUKKET';}
+  if(ob.dataset.armed!=='1'){ob.className='tbtn '+(siteOpen?'open':'closed');ob.textContent=!siteOpen?'⛔ Online: LUKKET':hrs.open?'🟢 Online: ÅBEN':'🕒 Online: åbner '+(hrs.next||'');ob.title=hrs.open?'':'Online-bestilling åbner og lukker automatisk efter åbningstiderne';}
   document.getElementById('closedbar').style.display=siteOpen?'none':'block';
   const td=orders.filter(o=>new Date(o.t).toDateString()===today()&&o.status!=='annulleret');
   document.getElementById('kpis').innerHTML=`<div class="kpi"><b>${td.length}</b><span>Ordrer i dag</span></div><div class="kpi"><b>${kr(td.reduce((s,o)=>s+(o.total||0),0))}</b><span>Omsætning</span></div>`;

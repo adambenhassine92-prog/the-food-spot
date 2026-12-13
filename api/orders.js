@@ -1,7 +1,7 @@
 // Ordrer fra kunder.
 // POST /api/orders           -> opret ordre (offentlig)   svar: { n, t }
 // GET  /api/orders?n=..&t=.. -> status på egen ordre (offentlig, kræver ordrens token)
-import { redis, URL_, TOKEN, readBody, clip, dkDay } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, clip, dkDay, hoursState } from './_redis.js';
 
 const TTL = 60 * 60 * 24 * 14; // ordrer gemmes i 14 dage
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
@@ -26,6 +26,8 @@ export default async function handler(req, res) {
 
     const [closed] = await redis([['GET', 'settings:closed']]);
     if (closed) return res.status(423).json({ error: 'closed' });
+    const hs = hoursState();
+    if (!hs.open) return res.status(423).json({ error: 'hours', next: hs.next });
 
     const b = readBody(req);
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'ukendt';

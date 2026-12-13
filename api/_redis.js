@@ -25,3 +25,24 @@ export function readBody(req) {
 export function clip(s, n) {
   return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 }
+
+// Åbningstider (Europe/Copenhagen). Sidste online-bestilling 15 min før lukketid.
+// dag: 0=søn … 6=lør. [åbner, lukker] i minutter efter midnat. null = lukket.
+export const HOURS = { 0: [900, 1380], 1: null, 2: [900, 1380], 3: [900, 1380], 4: [900, 1380], 5: [900, 1440], 6: [900, 1440] };
+export const LAST_ORDER_MIN = 15;
+const DAGE = ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'];
+export function hoursState(d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(d).map(x => [x.type, x.value]));
+  const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
+  const min = Number(p.hour) * 60 + Number(p.minute);
+  const h = HOURS[wd];
+  if (h && min >= h[0] && min < h[1] - LAST_ORDER_MIN) return { open: true };
+  const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}.${String(m % 60).padStart(2, '0')}`;
+  if (h && min < h[0]) return { open: false, next: `i dag kl. ${fmt(h[0])}` };
+  for (let k = 1; k <= 7; k++) {
+    const dd = (wd + k) % 7, hh = HOURS[dd];
+    if (hh) return { open: false, next: `${k === 1 ? 'i morgen' : DAGE[dd]} kl. ${fmt(hh[0])}` };
+  }
+  return { open: false, next: '' };
+}
