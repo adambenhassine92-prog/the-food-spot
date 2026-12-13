@@ -206,7 +206,7 @@ const mins=t=>Math.max(0,Math.floor((Date.now()-t)/60000));
 const today=()=>new Date().toDateString();
 
 let pin='',orders=[],wait='',siteOpen=true,online=true,known=null,pollT=null,ringT=null,clockT=null,audioOk=false;
-let preCount=0,hrs={open:true},sound='alarm',vol=1,q='',soldout=[],menu=null;
+let histOpen=false,preCount=0,hrs={open:true},sound='alarm',vol=1,q='',soldout=[],menu=null;
 try{pin=sessionStorage.getItem('tfs_pin')||'';sound=localStorage.getItem('tfs_sound')||'alarm';vol=parseFloat(localStorage.getItem('tfs_vol')||'1');}catch(e){}
 
 let actx=null;
@@ -527,7 +527,7 @@ function renderDrawer0(){
       <div class="row"><label for="vol">Lydstyrke</label><input id="vol" type="range" min="0.2" max="1" step="0.1"></div>
       <button class="btnfull" id="test">🔔 Test lyd</button>
       <p style="color:var(--mut);font-size:12px;margin-top:8px">Lyden gentages hvert 12. sekund, så længe der ligger en ny ordre, som ikke er accepteret.</p></div>
-    <div class="dsec"><h4>Afsluttede og annullerede</h4><div class="hist">${done.length?done.map(o=>`<div class="hi"><div><div class="n mono">#${o.n} · ${kr(o.total)}</div><div class="s">${hhmm(o.t)} · ${esc(o.kunde&&o.kunde.navn)} · ${o.status==='annulleret'?'Annulleret':(o.mode==='Levering'?'Leveret':'Afhentet')}</div></div><div class="r"><button data-n="${o.n}" data-s="ny">Gendan</button></div></div>`).join(''):'<p style="color:var(--mut)">Ingen endnu.</p>'}</div></div>
+    <div class="dsec"><button class="btnfull" id="histBtn" type="button">${histOpen?'▲ Skjul':'▼ Vis'} afsluttede og annullerede (${done.length})</button><div class="hist" style="display:${histOpen?'block':'none'};margin-top:10px">${done.length?done.map(o=>`<div class="hi"><div><div class="n mono">#${o.n} · ${kr(o.total)}</div><div class="s">${hhmm(o.t)} · ${esc(o.kunde&&o.kunde.navn)} · ${o.status==='annulleret'?'Annulleret':(o.mode==='Levering'?'Leveret':'Afhentet')}</div></div><div class="r"><button data-n="${o.n}" data-s="ny">Gendan</button></div></div>`).join(''):'<p style="color:var(--mut)">Ingen endnu.</p>'}</div></div>
     <div class="dsec"><button class="btnfull" id="logout">Log ud</button></div>
   </div>`;
   const s=document.getElementById('snd'),v=document.getElementById('vol');s.value=sound;v.value=vol;
@@ -544,6 +544,7 @@ function renderDrawer0(){
       ${d.msg?`<div style="margin-top:6px;color:#ffb020;font-weight:700">${esc(d.msg)}</div>`:''}`;
     bindLy();};
   window.__ly=ly;
+  document.getElementById('histBtn').onclick=()=>{histOpen=!histOpen;renderDrawer();};
   document.getElementById('lyGo').onclick=()=>ly(0);
   document.getElementById('lyTel').onkeydown=e=>{if(e.key==='Enter')ly(0);};
   document.getElementById('repBtn').onclick=()=>{closeDrawer();openReport('idag');};
