@@ -19,7 +19,7 @@ export default async function handler(req, res) {
       if (!raw) return res.status(404).json({ error: 'not_found' });
       const o = JSON.parse(raw);
       if (o.token !== t) return res.status(404).json({ error: 'not_found' });
-      return res.status(200).json({ n: o.n, status: o.status, mode: o.mode, when: o.when, wait: wait || null });
+      return res.status(200).json({ n: o.n, status: o.status, mode: o.mode, when: o.when, pre: !!o.pre && o.t > Date.now(), wait: wait || null });
     }
 
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
@@ -27,7 +27,9 @@ export default async function handler(req, res) {
     const [closed] = await redis([['GET', 'settings:closed']]);
     if (closed) return res.status(423).json({ error: 'closed' });
     const hs = hoursState();
-    if (!hs.open) return res.status(423).json({ error: 'hours', next: hs.next });
+    const wantWhen = clip(readBody(req).when, 60);
+    const isPre = !hs.open && hs.preorder && wantWhen && wantWhen !== 'Hurtigst muligt';
+    if (!hs.open && !isPre) return res.status(423).json({ error: 'hours', next: hs.next, preorder: !!hs.preorder });
 
     const b = readBody(req);
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'ukendt';
@@ -71,7 +73,7 @@ export default async function handler(req, res) {
     const num = 100 + n;
     const token = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
     const order = {
-      n: num, token, t: Date.now(), status: 'ny', items, subtotal, rabat, total: subtotal - rabat,
+      n: num, token, t: isPre ? hs.opensAt : Date.now(), bestilt: Date.now(), pre: isPre || undefined, status: 'ny', items, subtotal, rabat, total: subtotal - rabat,
       gevinst, mode, when: clip(b.when, 60) || 'Hurtigst muligt', kommentar: clip(b.kommentar, 400),
       kunde: { navn, tlf, adresse }
     };

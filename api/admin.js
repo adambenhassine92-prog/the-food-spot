@@ -55,8 +55,11 @@ export default async function handler(req, res) {
         const raws = await redis(ids.map(id => ['GET', `order:${id}`]));
         orders = raws.filter(Boolean).map(r => { const o = JSON.parse(r); delete o.token; return o; });
       }
+      const now = Date.now();
+      const preCount = orders.filter(o => o.t > now && o.status !== 'annulleret').length;
+      orders = orders.filter(o => o.t <= now);
       orders.sort((a, b) => b.t - a.t);
-      return res.status(200).json({ orders, wait: wait || '', open: !closed, hours: hoursState(), soldout: sold || [] });
+      return res.status(200).json({ orders, preCount, wait: wait || '', open: !closed, hours: hoursState(), soldout: sold || [] });
     }
 
     if (req.method === 'POST') {

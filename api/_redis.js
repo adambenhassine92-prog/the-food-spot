@@ -39,7 +39,7 @@ export function hoursState(d = new Date()) {
   const h = HOURS[wd];
   if (h && min >= h[0] && min < h[1] - LAST_ORDER_MIN) return { open: true };
   const fmt = m => `${String(Math.floor(m / 60)).padStart(2, '0')}.${String(m % 60).padStart(2, '0')}`;
-  if (h && min < h[0]) return { open: false, next: `i dag kl. ${fmt(h[0])}` };
+  if (h && min < h[0]) return { open: false, next: `i dag kl. ${fmt(h[0])}`, preorder: true, opensAt: d.getTime() - (d.getTime() % 60000) + (h[0] - min) * 60000 };
   for (let k = 1; k <= 7; k++) {
     const dd = (wd + k) % 7, hh = HOURS[dd];
     if (hh) return { open: false, next: `${k === 1 ? 'i morgen' : DAGE[dd]} kl. ${fmt(hh[0])}` };

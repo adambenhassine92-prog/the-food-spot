@@ -966,15 +966,25 @@ function cartResetView(){
   document.getElementById('cForm').style.display='';
   document.getElementById('cDone').style.display='none';
 }
-let siteOpen=true,soldSet=new Set(),closedWhy='',closedNext='';
+let siteOpen=true,soldSet=new Set(),closedWhy='',closedNext='',preOk=false;
 function markSold(){
   document.querySelectorAll('.mcard[data-i]').forEach(c=>{const it=MITEMS[+c.dataset.i];if(!it)return;const so=soldSet.has(it[1]);c.classList.toggle('sold',so);
     c.querySelectorAll('[data-add]').forEach(b=>{b.disabled=so;b.textContent=so?'Udsolgt i dag':'Tilføj til kurv';});});
 }
 (function(){const st=document.createElement('style');st.textContent='.mcard.sold{opacity:.5;filter:grayscale(.8)}.mcard.sold .mcard-img::after{content:"UDSOLGT I DAG";position:absolute;inset:auto 0 0 0;padding:8px;text-align:center;background:rgba(242,49,2,.9);color:#fff;font-weight:800;letter-spacing:.12em;font-size:12px}';document.head.appendChild(st);})();
 async function checkStatus(){
-  try{const r=await fetch('/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();siteOpen=d.open!==false;closedWhy=d.reason||'';closedNext=d.next||'';if(d.wait)trackWait=d.wait;soldSet=new Set(d.soldout||[]);markSold();}}catch(e){}
+  try{const r=await fetch('/api/status',{cache:'no-store'});if(r.ok){const d=await r.json();siteOpen=d.open!==false;closedWhy=d.reason||'';closedNext=d.next||'';preOk=!!d.preorder;if(d.wait)trackWait=d.wait;soldSet=new Set(d.soldout||[]);markSold();}}catch(e){}
   const box=document.getElementById('closedInfo'),btn=document.getElementById('cSend');
+  const pre=!siteOpen&&closedWhy==='hours'&&preOk;
+  const ws=document.getElementById('cWhenSel');
+  if(ws){const hq=ws.querySelector('option');hq.disabled=pre;hq.hidden=pre;if(pre&&ws.value==='Hurtigst muligt'){ws.value='Vælg tidspunkt';document.getElementById('cWhenWrap').style.display='block';}
+    if(!pre){hq.disabled=false;hq.hidden=false;}
+    document.querySelectorAll('#cWhen option').forEach(o=>{const m=o.textContent.split(':');o.disabled=pre&&(+m[0]*60+ +m[1])<15*60+30;});
+    if(pre){const w=document.getElementById('cWhen');if(w.selectedOptions[0]&&w.selectedOptions[0].disabled){const f=[...w.options].find(o=>!o.disabled);if(f)w.value=f.value;}}}
+  if(pre){box.style.display='block';box.innerHTML=`<b>📅 Forudbestil nu</b><br>Vi åbner ${closedNext}. Vælg et tidspunkt, så laver vi din mad til præcis dét tidspunkt. Vi modtager din ordre, når vi åbner.`;
+    box.style.background='rgba(255,176,32,.12)';box.style.borderColor='rgba(255,176,32,.5)';
+    if(btn){btn.disabled=false;btn.style.opacity='';}if(typeof renderTrack==='function')renderTrack();return;}
+  if(box){box.style.background='rgba(242,49,2,.12)';box.style.borderColor='rgba(242,49,2,.45)';}
   if(box){box.style.display=siteOpen?'none':'block';
     box.innerHTML=closedWhy==='hours'?`<b>🕒 Vi har lukket lige nu.</b><br>Online-bestilling åbner ${closedNext||'kl. 15.00'}. Åbent tirs–tors &amp; søn 15–23 · fre–lør 15–00 · mandag lukket.`
       :`<b>⛔ Online-bestilling er midlertidigt lukket.</b><br>Der er travlt lige nu – ring til os på <a href="tel:+4561102066" style="color:var(--ember-2)">61 10 20 66</a> eller kom forbi.`;}
@@ -1071,6 +1081,7 @@ function renderTrack(){
     <h4>Følg din ordre</h4>
     <div class="tnum">#${o.n} · ${o.mode} · ${o.when}</div>
     <div class="tsteps"><div class="tbar" style="width:${(idx/3*76).toFixed(1)}%"></div>${TSTEPS.map((t,i)=>`<div class="tstep ${i<=idx?'done':''} ${i===idx&&o.status!=='afsluttet'?'cur':''}"><div class="dot">${t[1]}</div><small>${i===3?lastLbl:t[2]}</small></div>`).join('')}</div>
+    ${d.pre&&o.status==='ny'?`<div class="tready" style="color:#ffb020">\u{1F4C5} Forudbestilt \u2014 vi modtager din ordre, n\u00E5r vi \u00E5bner kl. 15.00, og laver den til ${o.when.replace(/^(Leveres|Afhentes) /,'').replace('kl. ','kl. ')}.</div>`:''}
     ${o.status==='klar'?`<div class="tready">Din mad er klar${o.mode==='Levering'?' og på vej til dig!':' til afhentning!'} \u{1F525}</div>`:''}
     ${o.status==='afsluttet'?`<div class="tready" style="color:#5ee492">Tak for din bestilling — velbekomme! \u{1F44B}</div>`:''}
   </div>`;
