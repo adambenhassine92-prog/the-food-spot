@@ -361,6 +361,10 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
 .sc-row span{aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(246,236,226,.3);display:flex;align-items:center;justify-content:center;font-size:14px;color:#1a0d00}
 .sc-row span.on{background:#ffb020;border:0}
 .sc-t{font-size:13px;margin-top:8px;color:var(--cream)}.sc-t.win{color:#7cf0a8;font-weight:800}
+.overlay-logo{position:fixed;top:20px;left:28px;z-index:210;display:block;padding:6px 10px;border-radius:14px;background:rgba(7,6,6,.6);backdrop-filter:blur(10px)}
+.overlay-logo img{height:44px;width:auto;display:block}
+[data-home]{cursor:pointer;text-decoration:none}
+@media(max-width:600px){.overlay-logo{top:14px;left:14px}.overlay-logo img{height:34px}}
 </style>
 <style id="mobil-fix">
 /* Mobil-tilpasning */
@@ -411,7 +415,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="progress" id="progress"></div>
 
 <nav id="nav">
-  <div class="logo"><img src="img/logo2.png" alt="The Food Spot" class="nav-logo"></div>
+  <a href="#" class="logo" data-home aria-label="Til forsiden"><img src="img/logo2.png" alt="The Food Spot" class="nav-logo"></a>
   <ul>
     <li><a href="#om">Om os</a></li>
     <li><a href="#menu">Menukort</a></li>
@@ -567,7 +571,7 @@ html,body{overflow-x:hidden;max-width:100%}
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <div class="logo" style="display:flex;align-items:center;gap:14px"><img src="img/logo2.png" alt="The Food Spot" class="foot-logo"></div>
+        <a href="#" data-home class="logo" aria-label="Til forsiden" style="display:flex;align-items:center;gap:14px"><img src="img/logo2.png" alt="The Food Spot" class="foot-logo"></a>
         <p>Afghansk mad og streetfood i hjertet af Kolding. Risretter, burgere, shawarma og meget mere — tirsdag–søndag fra kl. 15.00.</p>
       </div>
       <div>
@@ -637,6 +641,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <!-- FULLSCREEN PAGE OVERLAY -->
 <div class="overlay" id="overlay">
   <div class="overlay-bg" id="overlayBg"></div>
+  <a href="#" class="overlay-logo" data-home aria-label="Til forsiden"><img src="img/logo2.png" alt="The Food Spot"></a>
   <button class="overlay-close" id="overlayClose" aria-label="Luk">✕</button>
   <div class="overlay-content wrap" id="overlayContent"></div>
 </div>
@@ -888,6 +893,15 @@ function stampRender(){
     box.style.display='block';}
 }
 document.getElementById('cTlf').addEventListener('input',()=>{clearTimeout(stampT);stampT=setTimeout(stampLoad,500);});
+/* ---------- Logo = til forsiden ---------- */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-home]');if(!a)return;e.preventDefault();e.stopPropagation();
+  try{if(overlay.classList.contains('open'))closePage();}catch(_){}
+  try{cartCloseFn();}catch(_){}
+  document.querySelectorAll('.mdrawer.open,.mdrawer-back.open').forEach(d=>d.classList.remove('open'));
+  document.body.classList.remove('no-scroll');
+  if(location.hash)history.replaceState(null,'',location.pathname);
+  setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),30);
+},true);
 /* ---------- Allergener & privatliv ---------- */
 const INFO={
 stempelkort:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">⭐ Stempelkort</h2>
@@ -1229,7 +1243,7 @@ document.addEventListener('click',handleAnchor);
   const back=document.createElement('div');back.className='mdrawer-back';
   const d=document.createElement('aside');d.className='mdrawer';
   const cats=MCATS.map(c=>`<button class="mc" data-mcat="${mslug(c[0])}">${c[1]} ${c[0]}<span class="n">${MITEMS.filter(x=>x[0]===c[0]).length}</span></button>`).join('');
-  d.innerHTML=`<button class="mx" aria-label="Luk">\u2715</button><img class="mlogo" src="img/logo2.png" alt="The Food Spot">
+  d.innerHTML=`<button class="mx" aria-label="Luk">\u2715</button><a href="#" data-home aria-label="Til forsiden"><img class="mlogo" src="img/logo2.png" alt="The Food Spot"></a>
 <h4>Menu</h4><button class="mc" data-mcat="all">\u{1F37D}\uFE0F Hele menuen</button>${cats}
 <h4>Side</h4><a href="#om">Om os</a><a href="#tider">\u00C5bningstider</a><a href="#kontakt">Find os</a>
 <a class="mcall" href="tel:+4561102066">\u260E Ring og bestil</a>`;
