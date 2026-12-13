@@ -339,7 +339,7 @@ function bon(o){
     <ul class="items">${(o.items||[]).map(i=>`<li><span class="q mono">${i.qty}×</span><span>${esc(i.n)}${i.m?`<small style="display:block;color:#ffb020;font-size:15px;font-weight:700">${esc(i.m)}</small>`:''}</span></li>`).join('')}</ul>
     ${o.kommentar?`<div class="note">💬 ${esc(o.kommentar)}</div>`:''}
     ${o.gevinst?`<div class="gift">🎁 ${esc(o.gevinst)}</div>`:''}
-    ${o.stempel?`<div class="gift">⭐ Stempelkort: 10. ordre – 50 kr rabat</div>`:''}
+    ${o.stempel?`<div class="gift">⭐ Stempelkort: GRATIS ${esc(typeof o.stempel==='string'?o.stempel:'ret')}</div>`:''}
     ${o.kunde&&o.kunde.adresse?`<a class="addr" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.kunde.adresse)}">📍 ${esc(o.kunde.adresse)} <u>· Vis rute</u></a>`:''}
     <div class="meta"><span>${esc(o.kunde&&o.kunde.navn)} · <a href="tel:${tel}">${esc(o.kunde&&o.kunde.tlf)}</a></span><b>${kr(o.total)}</b></div>
     <div class="acts"><button class="go ${o.status}" data-n="${o.n}" data-s="${{ny:'tilberedning',tilberedning:'klar',klar:'afsluttet'}[o.status]}">${next} →</button>
@@ -370,7 +370,7 @@ function printBon(o){
   <div class="c"><b>${!o.when||o.when==='Hurtigst muligt'?'HURTIGST MULIGT':'KL. '+L(o.when)}</b><br><span class="sm">Bestilt ${dt}</span></div><hr>
   <table>${(o.items||[]).map(i=>`<tr><td class="q">${i.qty}×</td><td>${L(i.n)}${i.m?`<div style="font-size:14px;font-weight:900">» ${L(i.m).toUpperCase()}</div>`:""}</td><td class="p">${i.qty*i.pr},-</td></tr>`).join('')}</table>
   ${o.kommentar?`<div class="note">OBS: ${L(o.kommentar)}</div>`:''}
-  ${o.gevinst?`<div class="note">Gevinst: ${L(o.gevinst)}</div>`:''}${o.stempel?'<div class="note">STEMPELKORT: 50 kr rabat</div>':''}<hr>
+  ${o.gevinst?`<div class="note">Gevinst: ${L(o.gevinst)}</div>`:''}${o.stempel?'<div class="note">STEMPELKORT: GRATIS '+L(typeof o.stempel==='string'?o.stempel:'ret').toUpperCase()+'</div>':''}<hr>
   <table>${o.rabat?`<tr><td>Subtotal</td><td class="p">${o.subtotal},-</td></tr><tr><td>Rabat</td><td class="p">-${o.rabat},-</td></tr>`:''}
   <tr class="tot"><td>TOTAL</td><td class="p">${o.total},- kr</td></tr></table><hr>
   <div><b>${L(o.kunde&&o.kunde.navn)}</b><br>Tlf. ${L(o.kunde&&o.kunde.tlf)}${o.kunde&&o.kunde.adresse?'<br>'+L(o.kunde.adresse):''}</div>

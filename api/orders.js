@@ -1,7 +1,7 @@
 // Ordrer fra kunder.
 // POST /api/orders           -> opret ordre (offentlig)   svar: { n, t }
 // GET  /api/orders?n=..&t=.. -> status på egen ordre (offentlig, kræver ordrens token)
-import { redis, URL_, TOKEN, readBody, clip, dkDay, hoursState, telKey, firstName, STAMPS_NEEDED, STAMP_REWARD } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, clip, dkDay, hoursState, telKey, firstName, STAMPS_NEEDED, STAMP_REWARD as _SR } from './_redis.js';
 
 const TTL = 60 * 60 * 24 * 14; // ordrer gemmes i 14 dage
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
@@ -75,9 +75,10 @@ export default async function handler(req, res) {
     if (tk) {
       const [lo] = await redis([['HGETALL', `loyal:${tk}`]]);
       const L = {}; if (Array.isArray(lo)) for (let k = 0; k < lo.length; k += 2) L[lo[k]] = lo[k + 1];
-      if (Number(L.stamps) >= STAMPS_NEEDED && (!L.navn || L.navn === firstName(navn))) {
+      const free = items.find(i => i.n === clip(b.gratis, 120));
+      if (free && Number(L.stamps) >= STAMPS_NEEDED && (!L.navn || L.navn === firstName(navn))) {
         const [left] = await redis([['HINCRBY', `loyal:${tk}`, 'stamps', String(-STAMPS_NEEDED)]]);
-        if (left >= 0) { stempel = true; rabat += Math.min(STAMP_REWARD, Math.max(0, subtotal - rabat)); }
+        if (left >= 0) { stempel = free.n; rabat += Math.min(free.pr, Math.max(0, subtotal - rabat)); }
         else await redis([['HINCRBY', `loyal:${tk}`, 'stamps', String(STAMPS_NEEDED)]]);
       }
     }

@@ -869,12 +869,21 @@ async function stampLoad(){
   const box=document.getElementById('stampCard');if(!box)return;
   const tel=(document.getElementById('cTlf').value||'').replace(/\D/g,'');
   if(tel.length<8){box.style.display='none';return;}
-  try{const d=await (await fetch('/api/loyal?tel='+tel.slice(-8),{cache:'no-store'})).json();
-    const s=Math.min(d.stamps||0,d.need),left=d.need-s;
+  try{const d=await (await fetch('/api/loyal?tel='+tel.slice(-8),{cache:'no-store'})).json();stampData=d;stampRender();}catch(e){box.style.display='none';}
+}
+let stampData=null;
+function stampRender(){
+  const box=document.getElementById('stampCard'),d=stampData;if(!box||!d)return;
+  {const s=Math.min(d.stamps||0,d.need),left=d.need-s;
+    let pick='';
+    if(left<=0){const el=[...new Map(cart.filter(c=>{const it=MITEMS[c.i];return it&&it[0]!=='Drikkevarer';}).map(c=>[c.n,c])).values()].sort((a,b)=>b.pr-a.pr);
+      const prev=document.getElementById('stampPick');const cur=prev&&prev.value;
+      pick=el.length?`<label for="stampPick" style="margin-top:8px">Vælg din gratis ret</label><select id="stampPick">${el.map(c=>`<option value="${c.n.replace(/"/g,'&quot;')}" ${c.n===cur?'selected':''}>${c.n} (${c.pr},-)</option>`).join('')}</select>`
+        :`<div class="sc-t">Læg en ret i kurven, så kan du vælge den gratis (drikkevarer tæller ikke).</div>`;}
     box.innerHTML=`<div class="sc-h">🎁 Dit stempelkort</div><div class="sc-row">${Array.from({length:d.need},(_,i)=>`<span class="${i<s?'on':''}">${i<s?'★':''}</span>`).join('')}</div>`+
-      (left<=0?`<div class="sc-t win">🎉 Du har ${d.reward} kr rabat! Den trækkes automatisk fra denne ordre.</div>`
-      :`<div class="sc-t">${s} af ${d.need} · ${left} ordre${left===1?'':'r'} mere til ${d.reward} kr rabat</div>`);
-    box.style.display='block';}catch(e){box.style.display='none';}
+      (left<=0?`<div class="sc-t win">🎉 Du har optjent en GRATIS ret! Vælg hvilken herunder.</div>`+pick
+      :`<div class="sc-t">${s} af ${d.need} · ${left} ordre${left===1?'':'r'} mere til en gratis ret</div>`);
+    box.style.display='block';}
 }
 document.getElementById('cTlf').addEventListener('input',()=>{clearTimeout(stampT);stampT=setTimeout(stampLoad,500);});
 /* ---------- Allergener & privatliv ---------- */
@@ -976,7 +985,7 @@ const CKEY='boomerang_cart', OKEY='boomerang_orders';
 let cart=[];try{cart=JSON.parse(localStorage.getItem(CKEY)||'[]');}catch(e){}
 const cFab=document.getElementById('cartFab'),cDrawer=document.getElementById('cartDrawer'),cBack=document.getElementById('cartBack');
 function cartSave(){localStorage.setItem(CKEY,JSON.stringify(cart));cartRender();}
-function cartRender(){
+function cartRender(){setTimeout(stampRender,0);
   const n=cart.reduce((s,c)=>s+c.qty,0),t=cart.reduce((s,c)=>s+c.qty*c.pr,0);
   document.getElementById('cartCount').textContent=n;
   document.getElementById('cartTotal').textContent=t?t+',-':'';
@@ -1032,7 +1041,7 @@ async function checkStatus(){
   if(typeof renderTrack==='function')renderTrack();
 }
 setTimeout(checkStatus,800);setInterval(checkStatus,60000);
-function cartOpen(){cartResetView();cDrawer.classList.add('open');cBack.classList.add('open');checkStatus();}
+function cartOpen(){cartResetView();stampRender();cDrawer.classList.add('open');cBack.classList.add('open');checkStatus();}
 function cartCloseFn(){cDrawer.classList.remove('open');cBack.classList.remove('open');}
 cFab.addEventListener('click',cartOpen);
 cBack.addEventListener('click',cartCloseFn);
@@ -1082,7 +1091,7 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   const when=(document.getElementById('cWhenSel').value==='Hurtigst muligt'?'Hurtigst muligt':(mode==='Levering'?'Leveres kl. ':'Afhentes kl. ')+document.getElementById('cWhen').value);
   const kommentar=document.getElementById('cKom').value.trim();
   const hp=hjulPrize();
-  const payload={items:cart.map(c=>({qty:c.qty,n:c.n,m:c.m||'',pr:c.pr})),navn,tlf,mode,adresse:mode==='Levering'?adr:'',when,kommentar,kode:hp?hp.c:''};
+  const payload={items:cart.map(c=>({qty:c.qty,n:c.n,m:c.m||'',pr:c.pr})),navn,tlf,mode,adresse:mode==='Levering'?adr:'',when,kommentar,kode:hp?hp.c:'',gratis:(document.getElementById('stampPick')||{}).value||''};
   const btn=document.getElementById('cSend');btn.disabled=true;const old=btn.textContent;btn.textContent='Sender…';
   let res=null;
   try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});res={status:r.status,data:await r.json().catch(()=>({}))};}catch(e){res=null;}
@@ -1099,7 +1108,7 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   document.getElementById('cartItems').style.display='none';
   document.querySelector('.c-total').style.display='none';
   document.getElementById('cForm').style.display='none';
-  document.getElementById('cDoneNum').textContent='Ordre #'+num+' · '+mode+(res.data.stempel?' · 🎁 50 kr stempelkort-rabat':'');
+  document.getElementById('cDoneNum').textContent='Ordre #'+num+' · '+mode+(res.data.stempel?' · 🎁 Gratis '+res.data.stempel+' (stempelkort)':'');stampData=null;
   {const sc=document.getElementById('stampCard');if(sc)sc.style.display='none';}
   document.getElementById('cDone').style.display='block';
   ['cNavn','cTlf','cAdr','cKom'].forEach(id=>document.getElementById(id).value='');
