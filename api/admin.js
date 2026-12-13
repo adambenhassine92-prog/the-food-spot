@@ -61,6 +61,32 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       const b = readBody(req);
+      if (b.create) {
+        // Telefonordre oprettet af personalet
+        const c = b.create;
+        const items = Array.isArray(c.items) ? c.items.slice(0, 60).map(i => ({
+          qty: Math.max(1, Math.min(50, parseInt(i.qty, 10) || 1)),
+          n: clip(i.n, 120), m: clip(i.m || '', 300),
+          pr: Math.max(0, Math.min(5000, Number(i.pr) || 0))
+        })).filter(i => i.n) : [];
+        if (!items.length) return res.status(400).json({ error: 'empty' });
+        const mode = c.mode === 'Levering' ? 'Levering' : 'Afhentning';
+        const subtotal = items.reduce((s, i) => s + i.qty * i.pr, 0);
+        const [sq] = await redis([['INCR', 'order:seq']]);
+        const num = 100 + sq;
+        const order = {
+          n: num, token: Math.random().toString(36).slice(2, 14), t: Date.now(), status: 'tilberedning', src: 'telefon',
+          items, subtotal, rabat: 0, total: subtotal, gevinst: '', mode,
+          when: clip(c.when, 60) || 'Hurtigst muligt', kommentar: clip(c.kommentar, 400),
+          kunde: { navn: clip(c.navn, 80) || 'Telefonkunde', tlf: clip(c.tlf, 30), adresse: mode === 'Levering' ? clip(c.adresse, 160) : '' }
+        };
+        await redis([
+          ['SET', `order:${num}`, JSON.stringify(order), 'EX', 60 * 60 * 24 * 14],
+          ['ZADD', 'orders:index', order.t, String(num)]
+        ]);
+        const { token, ...pub } = order;
+        return res.status(200).json({ ok: true, order: pub });
+      }
       if (b.soldout) {
         const name = clip(b.soldout.name, 120), key = `soldout:${dkDay()}`;
         if (!name) return res.status(400).json({ error: 'params' });
