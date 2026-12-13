@@ -2,7 +2,7 @@
 // GET  /api/admin                      -> dagens og gårsdagens ordrer + ventetid
 // POST /api/admin {n, status}           -> skift status på en ordre
 // POST /api/admin {wait}                -> sæt ventetid i minutter (vises for kunderne)
-import { redis, URL_, TOKEN, readBody, dkDay, clip, hoursState } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, dkDay, clip, hoursState, telKey, firstName, STAMPS_NEEDED } from './_redis.js';
 
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
 
@@ -104,13 +104,35 @@ export default async function handler(req, res) {
         await redis([w ? ['SET', 'settings:wait', w] : ['DEL', 'settings:wait']]);
         return res.status(200).json({ ok: true, wait: w });
       }
+      if (b.loyal) {
+        const tk = telKey(b.loyal.tel);
+        if (!tk) return res.status(400).json({ error: 'tel' });
+        if (b.loyal.add) await redis([['HINCRBY', `loyal:${tk}`, 'stamps', String(Math.max(-10, Math.min(10, parseInt(b.loyal.add, 10) || 0)))]]);
+        const [lo] = await redis([['HGETALL', `loyal:${tk}`]]);
+        const L = {}; if (Array.isArray(lo)) for (let k = 0; k < lo.length; k += 2) L[lo[k]] = lo[k + 1];
+        return res.status(200).json({ ok: true, tel: tk, stamps: Math.max(0, Number(L.stamps) || 0), navn: L.navn || '', total: Number(L.total) || 0, need: STAMPS_NEEDED });
+      }
       const n = parseInt(b.n, 10);
       if (!n || !STATUSES.includes(b.status)) return res.status(400).json({ error: 'params' });
       const [raw] = await redis([['GET', `order:${n}`]]);
       if (!raw) return res.status(404).json({ error: 'not_found' });
       const o = JSON.parse(raw);
+      const prev = o.status;
       o.status = b.status;
       o.updated = Date.now();
+      const tk = telKey(o.kunde && o.kunde.tlf);
+      if (tk && b.status === 'afsluttet' && !o.stamped) {
+        // 1 stempel pr. dag pr. nummer
+        const [first] = await redis([['SET', `loyal:${tk}:day:${dkDay()}`, '1', 'NX', 'EX', 60 * 60 * 30]]);
+        if (first === 'OK') {
+          const cmds = [['HINCRBY', `loyal:${tk}`, 'stamps', '1'], ['HINCRBY', `loyal:${tk}`, 'total', '1']];
+          const fn = firstName(o.kunde.navn); if (fn && fn !== 'telefonkunde') cmds.push(['HSETNX', `loyal:${tk}`, 'navn', fn]);
+          await redis(cmds); o.stamped = true;
+        }
+      }
+      if (tk && b.status === 'annulleret' && prev !== 'annulleret' && o.stempel) {
+        await redis([['HINCRBY', `loyal:${tk}`, 'stamps', String(STAMPS_NEEDED)]]); // giv rabatten tilbage
+      }
       await redis([['SET', `order:${n}`, JSON.stringify(o), 'KEEPTTL']]);
       return res.status(200).json({ ok: true });
     }

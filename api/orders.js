@@ -1,7 +1,7 @@
 // Ordrer fra kunder.
 // POST /api/orders           -> opret ordre (offentlig)   svar: { n, t }
 // GET  /api/orders?n=..&t=.. -> status på egen ordre (offentlig, kræver ordrens token)
-import { redis, URL_, TOKEN, readBody, clip, dkDay, hoursState } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, clip, dkDay, hoursState, telKey, firstName, STAMPS_NEEDED, STAMP_REWARD } from './_redis.js';
 
 const TTL = 60 * 60 * 24 * 14; // ordrer gemmes i 14 dage
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
@@ -69,19 +69,32 @@ export default async function handler(req, res) {
       }
     }
 
+    // Stempelkort: 10 stempler = rabat (navnet skal passe med tidligere ordrer)
+    let stempel = false;
+    const tk = telKey(tlf);
+    if (tk) {
+      const [lo] = await redis([['HGETALL', `loyal:${tk}`]]);
+      const L = {}; if (Array.isArray(lo)) for (let k = 0; k < lo.length; k += 2) L[lo[k]] = lo[k + 1];
+      if (Number(L.stamps) >= STAMPS_NEEDED && (!L.navn || L.navn === firstName(navn))) {
+        const [left] = await redis([['HINCRBY', `loyal:${tk}`, 'stamps', String(-STAMPS_NEEDED)]]);
+        if (left >= 0) { stempel = true; rabat += Math.min(STAMP_REWARD, Math.max(0, subtotal - rabat)); }
+        else await redis([['HINCRBY', `loyal:${tk}`, 'stamps', String(STAMPS_NEEDED)]]);
+      }
+    }
+
     const [n] = await redis([['INCR', 'order:seq']]);
     const num = 100 + n;
     const token = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
     const order = {
       n: num, token, t: isPre ? hs.opensAt : Date.now(), bestilt: Date.now(), pre: isPre || undefined, status: 'ny', items, subtotal, rabat, total: subtotal - rabat,
-      gevinst, mode, when: clip(b.when, 60) || 'Hurtigst muligt', kommentar: clip(b.kommentar, 400),
+      gevinst, stempel: stempel || undefined, mode, when: clip(b.when, 60) || 'Hurtigst muligt', kommentar: clip(b.kommentar, 400),
       kunde: { navn, tlf, adresse }
     };
     await redis([
       ['SET', `order:${num}`, JSON.stringify(order), 'EX', TTL],
       ['ZADD', 'orders:index', order.t, String(num)]
     ]);
-    return res.status(200).json({ n: num, t: token, total: order.total, rabat });
+    return res.status(200).json({ n: num, t: token, total: order.total, rabat, stempel });
   } catch (e) {
     return res.status(500).json({ error: 'server' });
   }

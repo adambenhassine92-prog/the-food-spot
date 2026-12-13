@@ -47,3 +47,8 @@ export function hoursState(d = new Date()) {
   }
   return { open: false, next: '' };
 }
+
+// Stempelkort: 10 stempler = 50 kr rabat. Gemmes på telefonnummer (sidste 8 cifre).
+export const STAMPS_NEEDED = 10, STAMP_REWARD = 50;
+export function telKey(t) { const d = String(t || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(-8) : ''; }
+export function firstName(n) { return String(n || '').trim().split(/\s+/)[0].toLowerCase(); }

@@ -339,6 +339,7 @@ function bon(o){
     <ul class="items">${(o.items||[]).map(i=>`<li><span class="q mono">${i.qty}×</span><span>${esc(i.n)}${i.m?`<small style="display:block;color:#ffb020;font-size:15px;font-weight:700">${esc(i.m)}</small>`:''}</span></li>`).join('')}</ul>
     ${o.kommentar?`<div class="note">💬 ${esc(o.kommentar)}</div>`:''}
     ${o.gevinst?`<div class="gift">🎁 ${esc(o.gevinst)}</div>`:''}
+    ${o.stempel?`<div class="gift">⭐ Stempelkort: 10. ordre – 50 kr rabat</div>`:''}
     ${o.kunde&&o.kunde.adresse?`<a class="addr" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.kunde.adresse)}">📍 ${esc(o.kunde.adresse)} <u>· Vis rute</u></a>`:''}
     <div class="meta"><span>${esc(o.kunde&&o.kunde.navn)} · <a href="tel:${tel}">${esc(o.kunde&&o.kunde.tlf)}</a></span><b>${kr(o.total)}</b></div>
     <div class="acts"><button class="go ${o.status}" data-n="${o.n}" data-s="${{ny:'tilberedning',tilberedning:'klar',klar:'afsluttet'}[o.status]}">${next} →</button>
@@ -369,7 +370,7 @@ function printBon(o){
   <div class="c"><b>${!o.when||o.when==='Hurtigst muligt'?'HURTIGST MULIGT':'KL. '+L(o.when)}</b><br><span class="sm">Bestilt ${dt}</span></div><hr>
   <table>${(o.items||[]).map(i=>`<tr><td class="q">${i.qty}×</td><td>${L(i.n)}${i.m?`<div style="font-size:14px;font-weight:900">» ${L(i.m).toUpperCase()}</div>`:""}</td><td class="p">${i.qty*i.pr},-</td></tr>`).join('')}</table>
   ${o.kommentar?`<div class="note">OBS: ${L(o.kommentar)}</div>`:''}
-  ${o.gevinst?`<div class="note">Gevinst: ${L(o.gevinst)}</div>`:''}<hr>
+  ${o.gevinst?`<div class="note">Gevinst: ${L(o.gevinst)}</div>`:''}${o.stempel?'<div class="note">STEMPELKORT: 50 kr rabat</div>':''}<hr>
   <table>${o.rabat?`<tr><td>Subtotal</td><td class="p">${o.subtotal},-</td></tr><tr><td>Rabat</td><td class="p">-${o.rabat},-</td></tr>`:''}
   <tr class="tot"><td>TOTAL</td><td class="p">${o.total},- kr</td></tr></table><hr>
   <div><b>${L(o.kunde&&o.kunde.navn)}</b><br>Tlf. ${L(o.kunde&&o.kunde.tlf)}${o.kunde&&o.kunde.adresse?'<br>'+L(o.kunde.adresse):''}</div>
@@ -498,6 +499,9 @@ function renderDrawer(){
   document.getElementById('drawer').innerHTML=`<div class="dh"><h3>Menu</h3><button id="dx" aria-label="Luk">✕</button></div>
   <div class="dbody">
     <div class="dsec"><button class="btnfull" id="repBtn" style="background:var(--red);color:#fff;border-color:var(--red);font-weight:800">📊 Rapport · omsætning &amp; mest solgte</button></div>
+    <div class="dsec"><h4>⭐ Stempelkort</h4>
+      <div class="row" style="gap:6px"><input id="lyTel" placeholder="Telefonnummer" inputmode="tel" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:inherit"><button class="btnfull" id="lyGo" style="width:auto;padding:10px 14px">Søg</button></div>
+      <div id="lyRes" style="margin-top:8px;font-size:14px"></div></div>
     <div class="dsec"><h4>I dag</h4><div class="stats">
       <div class="st"><b>${ok.length}</b><span>Ordrer</span></div>
       <div class="st"><b>${kr(oms)}</b><span>Omsætning</span></div>
@@ -524,6 +528,12 @@ function renderDrawer(){
   v.onchange=()=>{vol=parseFloat(v.value);try{localStorage.setItem('tfs_vol',vol);}catch(e){}beep();};
   document.getElementById('test').onclick=()=>{audioOk=true;beep();const sb=document.getElementById('soundbar');if(sb)sb.style.display='none';};
   document.getElementById('dx').onclick=closeDrawer;
+  const ly=async add=>{const t=document.getElementById('lyTel').value;const r=await api('POST',{loyal:{tel:t,add:add||0}});const el=document.getElementById('lyRes');
+    if(r.status!==200){el.textContent='Skriv et gyldigt nummer (8 cifre).';return;}const d=r.data;
+    el.innerHTML=`<b>${'★'.repeat(Math.min(d.stamps,d.need))}${'☆'.repeat(Math.max(0,d.need-d.stamps))}</b> ${d.stamps}/${d.need}${d.navn?' · '+esc(d.navn):''} · ${d.total} ordrer i alt
+      <div style="display:flex;gap:6px;margin-top:6px"><button class="btnfull" id="lyAdd" style="width:auto;padding:8px 12px">+1 stempel</button><button class="btnfull" id="lySub" style="width:auto;padding:8px 12px">−1</button></div>`;
+    document.getElementById('lyAdd').onclick=()=>ly(1);document.getElementById('lySub').onclick=()=>ly(-1);};
+  document.getElementById('lyGo').onclick=()=>ly(0);
   document.getElementById('repBtn').onclick=()=>{closeDrawer();openReport('idag');};
   document.getElementById('logout').onclick=()=>{try{sessionStorage.removeItem('tfs_pin');}catch(e){}pin='';closeDrawer();loginView();};
 }

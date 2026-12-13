@@ -354,6 +354,12 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
 .obadge.busy{background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.5);color:#ffc65a}.obadge.busy i{background:#ffb020}
 @keyframes obp{70%{box-shadow:0 0 0 9px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
 @media(max-width:600px){.obadge{font-size:11px;padding:9px 14px;letter-spacing:.08em}}
+.stampc{margin:8px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,176,32,.45);background:rgba(255,176,32,.08)}
+.sc-h{font-weight:800;font-size:13px;letter-spacing:.06em;color:#ffc65a;margin-bottom:8px}
+.sc-row{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.sc-row span{aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(246,236,226,.3);display:flex;align-items:center;justify-content:center;font-size:14px;color:#1a0d00}
+.sc-row span.on{background:#ffb020;border:0}
+.sc-t{font-size:13px;margin-top:8px;color:var(--cream)}.sc-t.win{color:#7cf0a8;font-weight:800}
 </style>
 <style id="mobil-fix">
 /* Mobil-tilpasning */
@@ -606,7 +612,7 @@ html,body{overflow-x:hidden;max-width:100%}
   <div class="c-total">I alt <span id="cartSum">0,-</span></div>
   <div class="c-form" id="cForm">
     <label for="cNavn">Navn</label><input id="cNavn" placeholder="Dit navn">
-    <label for="cTlf">Telefon</label><input id="cTlf" type="tel" placeholder="+45">
+    <label for="cTlf">Telefon</label><input id="cTlf" type="tel" placeholder="+45"><div id="stampCard" class="stampc" style="display:none"></div>
     <label for="cMode">Levering eller afhentning</label>
     <select id="cMode"><option>Afhentning</option><option>Levering</option></select>
     <div id="cAdrWrap" style="display:none"><label for="cAdr">Adresse</label><input id="cAdr" placeholder="Gade og nr., 6000 Kolding"></div>
@@ -856,6 +862,21 @@ document.addEventListener('click',e=>{
 
 document.addEventListener('click',e=>{const b=e.target.closest('#openBadge');if(!b)return;e.preventDefault();
   if(b.dataset.act==='tel')location.href='tel:+4561102066';else if(b.dataset.act==='menu'){const a=document.querySelector('a[href="#menu"]');if(a)a.click();}});
+
+/* ---------- Stempelkort ---------- */
+let stampT=null;
+async function stampLoad(){
+  const box=document.getElementById('stampCard');if(!box)return;
+  const tel=(document.getElementById('cTlf').value||'').replace(/\D/g,'');
+  if(tel.length<8){box.style.display='none';return;}
+  try{const d=await (await fetch('/api/loyal?tel='+tel.slice(-8),{cache:'no-store'})).json();
+    const s=Math.min(d.stamps||0,d.need),left=d.need-s;
+    box.innerHTML=`<div class="sc-h">🎁 Dit stempelkort</div><div class="sc-row">${Array.from({length:d.need},(_,i)=>`<span class="${i<s?'on':''}">${i<s?'★':''}</span>`).join('')}</div>`+
+      (left<=0?`<div class="sc-t win">🎉 Du har ${d.reward} kr rabat! Den trækkes automatisk fra denne ordre.</div>`
+      :`<div class="sc-t">${s} af ${d.need} · ${left} ordre${left===1?'':'r'} mere til ${d.reward} kr rabat</div>`);
+    box.style.display='block';}catch(e){box.style.display='none';}
+}
+document.getElementById('cTlf').addEventListener('input',()=>{clearTimeout(stampT);stampT=setTimeout(stampLoad,500);});
 /* ---------- Allergener & privatliv ---------- */
 const INFO={
 allergener:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">Allergener</h2>
@@ -866,7 +887,7 @@ allergener:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">Allerg
 privatliv:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">Privatliv &amp; cookies</h2>
 <h3>Hvem er vi</h3><p>THE FOOD SPOT, Låsbygade 5, 6000 Kolding · Tlf. 61 10 20 66 · CVR: [indsættes]. Vi er dataansvarlige for de oplysninger, du giver os.</p>
 <h3>Hvilke oplysninger og hvorfor</h3><p>Når du bestiller online, bruger vi dit <b>navn, telefonnummer</b>, din <b>adresse</b> (ved levering) og en eventuel kommentar. Det gør vi kun for at kunne lave, levere og kontakte dig om din bestilling. Grundlaget er, at vi skal opfylde din bestilling (GDPR art. 6, stk. 1, litra b).</p>
-<h3>Hvor længe</h3><p>Ordrer slettes automatisk efter 14 dage. Hvis vi skal gemme oplysninger efter bogføringsloven, gemmer vi dem så længe, loven kræver det. Vi sælger eller deler aldrig dine oplysninger til markedsføring.</p>
+<h3>Hvor længe</h3><p>Ordrer slettes automatisk efter 14 dage. Hvis vi skal gemme oplysninger efter bogføringsloven, gemmer vi dem så længe, loven kræver det. Til stempelkortet gemmer vi dit telefonnummer, dit fornavn og antal stempler, så længe du bruger kortet. Vil du have det slettet, så ring til os. Vi sælger eller deler aldrig dine oplysninger til markedsføring.</p>
 <h3>Hvem behandler data for os</h3><p>Hjemmesiden ligger hos Vercel. Ordrerne gemmes hos Upstash (database). Skrifttyper hentes fra Google Fonts, og nogle billeder hentes fra Unsplash og Pexels. Når de hentes, ser de tjenester din IP-adresse.</p>
 <h3>Cookies</h3><p>Vi bruger <b>ingen cookies til sporing, statistik eller reklame</b>. Vi gemmer kun nødvendige oplysninger lokalt i din browser: din kurv, dine aktive ordrer (så du kan følge dem) og om du har drejet lykkehjulet. Det er nødvendigt for, at siden virker, og derfor skal vi ikke bede om samtykke. Du kan altid slette det i din browsers indstillinger.</p>
 <h3>Dine rettigheder</h3><p>Du har ret til at få indsigt i dine oplysninger og få dem rettet eller slettet. Kontakt os på 61 10 20 66. Du kan klage til Datatilsynet (datatilsynet.dk).</p>`
@@ -1010,6 +1031,7 @@ async function checkStatus(){
   cWhenCheck();
   if(typeof renderTrack==='function')renderTrack();
 }
+setTimeout(checkStatus,800);setInterval(checkStatus,60000);
 function cartOpen(){cartResetView();cDrawer.classList.add('open');cBack.classList.add('open');checkStatus();}
 function cartCloseFn(){cDrawer.classList.remove('open');cBack.classList.remove('open');}
 cFab.addEventListener('click',cartOpen);
@@ -1074,11 +1096,11 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   const mine=myOrders();mine.push({n:num,t:res.data.t,mode,when,ts:Date.now()});localStorage.setItem('tfs_myorders',JSON.stringify(mine.slice(-5)));
   cart=[];cartSave();
   trackCache={};renderTrack();pollTrack();
-setTimeout(checkStatus,800);setInterval(checkStatus,60000);
   document.getElementById('cartItems').style.display='none';
   document.querySelector('.c-total').style.display='none';
   document.getElementById('cForm').style.display='none';
-  document.getElementById('cDoneNum').textContent='Ordre #'+num+' · '+mode;
+  document.getElementById('cDoneNum').textContent='Ordre #'+num+' · '+mode+(res.data.stempel?' · 🎁 50 kr stempelkort-rabat':'');
+  {const sc=document.getElementById('stampCard');if(sc)sc.style.display='none';}
   document.getElementById('cDone').style.display='block';
   ['cNavn','cTlf','cAdr','cKom'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('cAdrWrap').style.display='none';
