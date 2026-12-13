@@ -107,10 +107,24 @@ export default async function handler(req, res) {
       if (b.loyal) {
         const tk = telKey(b.loyal.tel);
         if (!tk) return res.status(400).json({ error: 'tel' });
-        if (b.loyal.add) await redis([['HINCRBY', `loyal:${tk}`, 'stamps', String(Math.max(-10, Math.min(10, parseInt(b.loyal.add, 10) || 0)))]]);
+        let msg = '';
+        const add = Math.max(-1, Math.min(1, parseInt(b.loyal.add, 10) || 0));
+        if (add === 1) {
+          const [first] = await redis([['SET', `loyal:${tk}:day:${dkDay()}`, '1', 'NX', 'EX', 60 * 60 * 30]]);
+          if (first === 'OK') await redis([['HINCRBY', `loyal:${tk}`, 'stamps', '1'], ['HINCRBY', `loyal:${tk}`, 'total', '1']]);
+          else msg = 'Har allerede fået et stempel i dag.';
+        } else if (add === -1) {
+          await redis([['HINCRBY', `loyal:${tk}`, 'stamps', '-1']]);
+          await redis([['DEL', `loyal:${tk}:day:${dkDay()}`]]);
+        }
+        if (b.loyal.use) {
+          const [left] = await redis([['HINCRBY', `loyal:${tk}`, 'stamps', String(-STAMPS_NEEDED)]]);
+          if (left < 0) { await redis([['HINCRBY', `loyal:${tk}`, 'stamps', String(STAMPS_NEEDED)]]); msg = 'Ikke nok stempler.'; }
+          else msg = 'Gratis ret brugt ✓ – kortet starter forfra.';
+        }
         const [lo] = await redis([['HGETALL', `loyal:${tk}`]]);
         const L = {}; if (Array.isArray(lo)) for (let k = 0; k < lo.length; k += 2) L[lo[k]] = lo[k + 1];
-        return res.status(200).json({ ok: true, tel: tk, stamps: Math.max(0, Number(L.stamps) || 0), navn: L.navn || '', total: Number(L.total) || 0, need: STAMPS_NEEDED });
+        return res.status(200).json({ ok: true, msg, tel: tk, stamps: Math.max(0, Number(L.stamps) || 0), navn: L.navn || '', total: Number(L.total) || 0, need: STAMPS_NEEDED });
       }
       const n = parseInt(b.n, 10);
       if (!n || !STATUSES.includes(b.status)) return res.status(400).json({ error: 'params' });

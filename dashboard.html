@@ -321,7 +321,6 @@ function render(){
   const td=orders.filter(o=>new Date(o.t).toDateString()===today()&&o.status!=='annulleret');
   document.getElementById('kpis').innerHTML=`<div class="kpi"><b>${td.length}</b><span>Ordrer i dag</span></div><div class="kpi"><b>${kr(td.reduce((s,o)=>s+(o.total||0),0))}</b><span>Omsætning</span></div>`;
   tick();
-  if(document.getElementById('drawer').classList.contains('on'))renderDrawer();
 }
 
 function match(o){if(!q)return true;const h=('#'+o.n+' '+o.n+' '+(o.kunde&&o.kunde.navn||'')+' '+(o.kunde&&o.kunde.tlf||'').replace(/\s/g,'')+' '+(o.kunde&&o.kunde.adresse||'')).toLowerCase();return h.includes(q.replace(/\s/g,''))||h.includes(q);}
@@ -493,6 +492,15 @@ function soldHtml(){
 }
 function closeDrawer(){document.getElementById('drawer').classList.remove('on');document.getElementById('back').classList.remove('on');}
 function renderDrawer(){
+  const dOld=document.querySelector('#drawer .dbody'),keepScroll=dOld?dOld.scrollTop:0;
+  const keepTel=(document.getElementById('lyTel')||{}).value||'',keepRes=(document.getElementById('lyRes')||{}).innerHTML||'';
+  renderDrawer0();
+  const dNew=document.querySelector('#drawer .dbody');if(dNew)dNew.scrollTop=keepScroll;
+  const lt=document.getElementById('lyTel');if(lt&&keepTel){lt.value=keepTel;document.getElementById('lyRes').innerHTML=keepRes;bindLy();}
+}
+function bindLy(){const a=document.getElementById('lyAdd');if(!a||!window.__ly)return;a.onclick=()=>__ly(1);document.getElementById('lySub').onclick=()=>__ly(-1);
+  const u=document.getElementById('lyUse');if(u)u.onclick=()=>{if(u.dataset.armed){__ly('use');}else{u.dataset.armed=1;u.textContent='Tryk igen for at bekræfte';}};}
+function renderDrawer0(){
   const td=orders.filter(o=>new Date(o.t).toDateString()===today());
   const ok=td.filter(o=>o.status!=='annulleret'),oms=ok.reduce((s,o)=>s+(o.total||0),0),lev=ok.filter(o=>o.mode==='Levering').length;
   const done=orders.filter(o=>['afsluttet','annulleret'].includes(o.status)).sort((a,b)=>b.t-a.t).slice(0,40);
@@ -528,12 +536,16 @@ function renderDrawer(){
   v.onchange=()=>{vol=parseFloat(v.value);try{localStorage.setItem('tfs_vol',vol);}catch(e){}beep();};
   document.getElementById('test').onclick=()=>{audioOk=true;beep();const sb=document.getElementById('soundbar');if(sb)sb.style.display='none';};
   document.getElementById('dx').onclick=closeDrawer;
-  const ly=async add=>{const t=document.getElementById('lyTel').value;const r=await api('POST',{loyal:{tel:t,add:add||0}});const el=document.getElementById('lyRes');
+  const ly=async add=>{const t=document.getElementById('lyTel').value;const r=await api('POST',{loyal:{tel:t,add:add==='use'?0:(add||0),use:add==='use'}});const el=document.getElementById('lyRes');
     if(r.status!==200){el.textContent='Skriv et gyldigt nummer (8 cifre).';return;}const d=r.data;
     el.innerHTML=`<b>${'★'.repeat(Math.min(d.stamps,d.need))}${'☆'.repeat(Math.max(0,d.need-d.stamps))}</b> ${d.stamps}/${d.need}${d.navn?' · '+esc(d.navn):''} · ${d.total} ordrer i alt
-      <div style="display:flex;gap:6px;margin-top:6px"><button class="btnfull" id="lyAdd" style="width:auto;padding:8px 12px">+1 stempel</button><button class="btnfull" id="lySub" style="width:auto;padding:8px 12px">−1</button></div>`;
-    document.getElementById('lyAdd').onclick=()=>ly(1);document.getElementById('lySub').onclick=()=>ly(-1);};
+      <div style="display:flex;gap:6px;margin-top:6px"><button class="btnfull" id="lyAdd" style="width:auto;padding:8px 12px">+1 stempel</button><button class="btnfull" id="lySub" style="width:auto;padding:8px 12px">−1</button>
+      ${d.stamps>=d.need?'<button class="btnfull" id="lyUse" style="width:auto;padding:8px 12px;background:#1f7a3a;border-color:#1f7a3a;color:#fff;font-weight:800">🎁 Brug gratis ret</button>':''}</div>
+      ${d.msg?`<div style="margin-top:6px;color:#ffb020;font-weight:700">${esc(d.msg)}</div>`:''}`;
+    bindLy();};
+  window.__ly=ly;
   document.getElementById('lyGo').onclick=()=>ly(0);
+  document.getElementById('lyTel').onkeydown=e=>{if(e.key==='Enter')ly(0);};
   document.getElementById('repBtn').onclick=()=>{closeDrawer();openReport('idag');};
   document.getElementById('logout').onclick=()=>{try{sessionStorage.removeItem('tfs_pin');}catch(e){}pin='';closeDrawer();loginView();};
 }
