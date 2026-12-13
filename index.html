@@ -365,6 +365,28 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 36
 .overlay-logo img{height:44px;width:auto;display:block}
 [data-home]{cursor:pointer;text-decoration:none}
 @media(max-width:600px){.overlay-logo{top:14px;left:14px}.overlay-logo img{height:34px}}
+.stamp-sec{padding-top:40px}
+.sp-card{text-align:center;max-width:980px;margin:0 auto;padding:56px 32px;border-radius:28px;border:1px solid rgba(255,176,32,.35);
+  background:radial-gradient(ellipse at top,rgba(255,176,32,.14),transparent 60%),linear-gradient(180deg,rgba(242,49,2,.08),rgba(0,0,0,.2));position:relative;overflow:hidden}
+.sp-card .kicker{display:block;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.sp-title{font-family:'Bebas Neue';font-size:clamp(46px,8vw,96px);line-height:.9;margin:14px 0 10px;letter-spacing:.02em}
+.sp-title span{color:#ffb020}
+.sp-sub{color:rgba(246,236,226,.75);font-size:17px}
+.sp-stars{display:flex;justify-content:center;gap:clamp(4px,1.4vw,14px);margin:30px 0 14px}
+.sp-stars i{font-style:normal;flex:0 0 auto;width:clamp(24px,7vw,54px);height:clamp(24px,7vw,54px);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(14px,3vw,26px);border:2px dashed rgba(246,236,226,.25);color:transparent;transform:scale(.8);transition:all .45s cubic-bezier(.2,1.4,.4,1)}
+.sp-stars.lit i{background:#ffb020;border-color:#ffb020;color:#2a1600;transform:scale(1);box-shadow:0 0 18px rgba(255,176,32,.45)}
+.sp-stars.lit i.gift{background:var(--ember);border-color:var(--ember);color:#fff;transform:scale(1.18);box-shadow:0 0 26px rgba(242,49,2,.6)}
+.sp-stars.personal.lit i:not(.mine):not(.gift){background:transparent;border:2px dashed rgba(255,176,32,.45);color:rgba(255,176,32,.35);box-shadow:none}
+.sp-mine{margin:4px auto 0;display:inline-block;padding:10px 18px;border-radius:999px;background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.4);color:#ffd48a;font-size:15px}
+.sp-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:34px 0 30px;text-align:left}
+.sp-steps>div{background:rgba(0,0,0,.25);border:1px solid rgba(246,236,226,.08);border-radius:18px;padding:20px}
+.sp-steps b{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;background:var(--ember);color:#fff;font-weight:900;margin-bottom:10px}
+.sp-steps h4{font-family:'Bebas Neue';font-size:26px;letter-spacing:.04em;margin-bottom:4px}
+.sp-steps p{color:rgba(246,236,226,.7);font-size:15px;line-height:1.5}
+.sp-cta{display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap}
+.sp-more{color:#ffc65a;text-decoration:underline;font-weight:600}
+@media(max-width:700px){.sp-card{padding:40px 18px}.sp-steps{grid-template-columns:1fr}}
 </style>
 <style id="mobil-fix">
 /* Mobil-tilpasning */
@@ -418,6 +440,7 @@ html,body{overflow-x:hidden;max-width:100%}
   <a href="#" class="logo" data-home aria-label="Til forsiden"><img src="img/logo2.png" alt="The Food Spot" class="nav-logo"></a>
   <ul>
     <li><a href="#om">Om os</a></li>
+    <li><a href="#stempel">⭐ Stempelkort</a></li>
     <li><a href="#menu">Menukort</a></li>
     <li><a href="#tider">Åbningstider</a></li>
     <li><a href="#kontakt">Find os</a></li>
@@ -505,6 +528,25 @@ html,body{overflow-x:hidden;max-width:100%}
   </div>
 </section>
 
+<!-- STEMPELKORT -->
+<section class="block stamp-sec" id="stempel">
+  <div class="wrap">
+    <div class="sp-card reveal">
+      <div class="kicker" style="justify-content:center">⭐ Stempelkort ⭐</div>
+      <h2 class="sp-title">HVER 10. RET ER <span>GRATIS</span></h2>
+      <p class="sp-sub">Ingen konto, ingen app – kun dit telefonnummer.</p>
+      <div class="sp-stars" id="spStars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><i class="gift">🎁</i></div>
+      <div class="sp-mine" id="spMine" style="display:none"></div>
+      <div class="sp-steps">
+        <div><b>1</b><h4>Bestil online</h4><p>Skriv dit telefonnummer i kurven, når du bestiller.</p></div>
+        <div><b>2</b><h4>Få et stempel</h4><p>Hver gang du har hentet eller fået leveret din mad.</p></div>
+        <div><b>3</b><h4>10. gang er gratis</h4><p>Vælg selv en ret fra menuen – den er på os.</p></div>
+      </div>
+      <div class="sp-cta"><a href="#menu" class="btn btn-primary">Bestil nu →</a><a href="#" data-info="stempelkort" class="sp-more">Læs mere</a></div>
+    </div>
+  </div>
+</section>
+
 <!-- HOURS -->
 <section class="block" id="tider">
   <div class="wrap">
@@ -587,7 +629,7 @@ html,body{overflow-x:hidden;max-width:100%}
         <h4>Bestil</h4>
         <ul>
           <li><a href="#menu">Bestil online</a></li>
-          <li><a href="#" data-info="stempelkort">⭐ Stempelkort</a></li>
+          <li><a href="#stempel">⭐ Stempelkort</a></li>
           <li><a href="#" data-info="allergener">Allergener</a></li>
           <li><a href="#" data-info="privatliv">Privatliv &amp; cookies</a></li>
           <li><a href="tel:+4561102066">+45 61 10 20 66</a></li>
@@ -893,6 +935,20 @@ function stampRender(){
     box.style.display='block';}
 }
 document.getElementById('cTlf').addEventListener('input',()=>{clearTimeout(stampT);stampT=setTimeout(stampLoad,500);});
+/* ---------- Stempelkort-sektion ---------- */
+(function(){
+  const box=document.getElementById('spStars');if(!box)return;
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){box.classList.add('lit');io.disconnect();}});},{threshold:.4});
+  io.observe(box);
+  [...box.children].forEach((el,i)=>el.style.transitionDelay=(i*.12)+'s');
+  async function mine(){let tel='';try{tel=localStorage.getItem('tfs_tel')||'';}catch(e){}
+    if(tel.length<8)return;
+    try{const d=await (await fetch('/api/loyal?tel='+tel,{cache:'no-store'})).json();const m=document.getElementById('spMine'),s=Math.min(d.stamps||0,d.need);
+      m.innerHTML=s>=d.need?'🎉 Du har optjent en <b>GRATIS ret</b> – vælg den i kurven, næste gang du bestiller!':`Dit kort: <b>${s} af ${d.need}</b> – ${d.need-s} ordre${d.need-s===1?'':'r'} mere til en gratis ret`;
+      m.style.display='block';
+      box.classList.add('personal');[...box.children].forEach((el,i)=>el.classList.toggle('mine',i<s));}catch(e){}}
+  setTimeout(mine,1200);window.spMine=mine;
+})();
 /* ---------- Logo = til forsiden ---------- */
 document.addEventListener('click',e=>{const a=e.target.closest('[data-home]');if(!a)return;e.preventDefault();e.stopPropagation();
   try{if(overlay.classList.contains('open'))closePage();}catch(_){}
@@ -1134,6 +1190,7 @@ document.getElementById('cSend').addEventListener('click',async()=>{
     alert(msg);return;
   }
   const num=res.data.n;
+  try{const tt=tlf.replace(/\D/g,'');if(tt.length>=8)localStorage.setItem('tfs_tel',tt.slice(-8));}catch(e){}
   const mine=myOrders();mine.push({n:num,t:res.data.t,mode,when,ts:Date.now()});localStorage.setItem('tfs_myorders',JSON.stringify(mine.slice(-5)));
   cart=[];cartSave();
   trackCache={};renderTrack();pollTrack();
@@ -1245,7 +1302,7 @@ document.addEventListener('click',handleAnchor);
   const cats=MCATS.map(c=>`<button class="mc" data-mcat="${mslug(c[0])}">${c[1]} ${c[0]}<span class="n">${MITEMS.filter(x=>x[0]===c[0]).length}</span></button>`).join('');
   d.innerHTML=`<button class="mx" aria-label="Luk">\u2715</button><a href="#" data-home aria-label="Til forsiden"><img class="mlogo" src="img/logo2.png" alt="The Food Spot"></a>
 <h4>Menu</h4><button class="mc" data-mcat="all">\u{1F37D}\uFE0F Hele menuen</button>${cats}
-<h4>Side</h4><a href="#om">Om os</a><a href="#tider">\u00C5bningstider</a><a href="#kontakt">Find os</a>
+<h4>Side</h4><a href="#stempel">\u2B50 Stempelkort</a><a href="#om">Om os</a><a href="#tider">\u00C5bningstider</a><a href="#kontakt">Find os</a>
 <a class="mcall" href="tel:+4561102066">\u260E Ring og bestil</a>`;
   document.body.appendChild(back);document.body.appendChild(d);
   const open=()=>{back.classList.add('open');d.classList.add('open');};
