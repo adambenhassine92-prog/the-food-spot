@@ -195,6 +195,10 @@ button{cursor:pointer}
 #wait,#search{font-size:16px}
 .tbtn#newBtn{background:#c92800 !important;border-color:#c92800 !important}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+button,[data-act],[data-cancel],[data-print],a{cursor:pointer;touch-action:manipulation}
+button{transition:background-color .2s ease,transform .12s ease,border-color .2s ease}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #ffb020;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -424,7 +428,7 @@ async function poSend(){
     if(autoPrint)printBon(o);toastMsg(`Ordre #${o.n} oprettet`);}
   else{btn.disabled=false;btn.textContent='OPRET ORDRE';err.textContent='Kunne ikke oprette ordren. Prøv igen.';}
 }
-function toastMsg(t){const d=document.createElement('div');d.className='potoast';d.textContent='✅ '+t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500);}
+function toastMsg(t){const d=document.createElement('div');d.className='potoast';d.setAttribute('role','status');d.setAttribute('aria-live','polite');d.textContent='✅ '+t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500);}
 document.addEventListener('click',e=>{
   if(e.target.closest('#newBtn')){poOpen();return;}
   const q=e.target.closest('[data-pd]');if(q){const row=q.closest('.pol'),i=row.dataset.pi;po.lines[i]=Math.max(0,(po.lines[i]||0)+ +q.dataset.pd);row.querySelector('.pc').textContent=po.lines[i];row.classList.toggle('has',po.lines[i]>0);poSum();return;}
@@ -493,6 +497,7 @@ function soldHtml(){
   menu.forEach(([c,n])=>{if(c!==cur){cur=c;h+=`<div class="sold-cat">${esc(c)}</div>`;}const off=soldout.includes(n);h+=`<div class="si ${off?'off':''}" data-sold="${esc(n)}"><span>${esc(n)}</span><span class="sw">${off?'UDSOLGT':'På lager'}</span></div>`;});
   return h;
 }
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const r=document.getElementById('report');if(r&&r.classList.contains('on')){r.classList.remove('on');return;}if(document.getElementById('drawer').classList.contains('on'))closeDrawer();});
 function closeDrawer(){document.getElementById('drawer').classList.remove('on');document.getElementById('back').classList.remove('on');}
 function renderDrawer(){
   const dOld=document.querySelector('#drawer .dbody'),keepScroll=dOld?dOld.scrollTop:0;
