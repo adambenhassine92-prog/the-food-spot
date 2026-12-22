@@ -106,7 +106,9 @@ button{cursor:pointer}
 .si .sw{margin-left:auto;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(47,211,122,.14);color:#8ff0b8}
 .si.off{background:rgba(242,49,2,.18)}
 .si.off .sw{background:var(--red);color:#fff}
-.acts{display:grid;grid-template-columns:1fr auto;gap:8px;padding:0 12px 12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.acts .go{flex:1 1 100%}
+.acts .more{flex:1 1 0;width:auto;height:52px;min-width:48px}
 .go{height:62px;border:none;border-radius:12px;font-size:19px;font-weight:800;letter-spacing:.02em}
 .go.ny{background:var(--red);color:#fff}
 .go.tilberedning{background:var(--amb);color:#1a1200}
@@ -199,6 +201,10 @@ button,[data-act],[data-cancel],[data-print],a{cursor:pointer;touch-action:manip
 button{transition:background-color .2s ease,transform .12s ease,border-color .2s ease}
 button:active{transform:scale(.97)}
 :focus-visible{outline:2px solid #ffb020;outline-offset:2px}
+.cust{font-size:13px;font-weight:800;padding:6px 10px;border-radius:10px;margin:8px 0 0;letter-spacing:.02em}
+.cust.new{background:rgba(255,176,32,.15);color:#ffb020;border:1px solid rgba(255,176,32,.4)}
+.cust.ok{background:rgba(46,204,113,.1);color:#7cf0a8}
+a.more{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 </style>
 </head>
 <body>
@@ -213,7 +219,7 @@ const mins=t=>Math.max(0,Math.floor((Date.now()-t)/60000));
 const today=()=>new Date().toDateString();
 
 let pin='',orders=[],wait='',siteOpen=true,online=true,known=null,pollT=null,ringT=null,clockT=null,audioOk=false;
-let histOpen=false,preCount=0,hrs={open:true},sound='alarm',vol=1,q='',soldout=[],menu=null;
+let blocked=[],histOpen=false,preCount=0,hrs={open:true},sound='alarm',vol=1,q='',soldout=[],menu=null;
 try{pin=sessionStorage.getItem('tfs_pin')||'';sound=localStorage.getItem('tfs_sound')||'alarm';vol=parseFloat(localStorage.getItem('tfs_vol')||'1');}catch(e){}
 
 let actx=null;
@@ -298,7 +304,7 @@ function tick(){
 }
 
 function apply(d,first){
-  orders=d.orders||[];wait=d.wait||'';siteOpen=d.open!==false;hrs=d.hours||{open:true};preCount=d.preCount||0;soldout=d.soldout||[];
+  orders=d.orders||[];wait=d.wait||'';siteOpen=d.open!==false;hrs=d.hours||{open:true};preCount=d.preCount||0;soldout=d.soldout||[];blocked=d.blocked||[];
   const ids=new Set(orders.map(o=>o.n));
   if(!first&&known){const fresh=orders.filter(o=>!known.has(o.n)&&o.status==='ny'&&!(o.t>Date.now()));if(fresh.length)beep();}
   known=ids;
@@ -347,9 +353,12 @@ function bon(o){
     ${o.gevinst?`<div class="gift">🎁 ${esc(o.gevinst)}</div>`:''}
     ${o.stempel?`<div class="gift">⭐ Stempelkort: GRATIS ${esc(typeof o.stempel==='string'?o.stempel:'ret')}</div>`:''}
     ${o.kunde&&o.kunde.adresse?`<a class="addr" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.kunde.adresse)}">📍 ${esc(o.kunde.adresse)} <u>· Vis rute</u></a>`:''}
+    ${o.src!=='telefon'&&o.prev!==undefined?(o.prev>0?`<div class="cust ok">✓ Kendt kunde · ${o.prev} tidligere ordre${o.prev===1?'':'r'}</div>`:`<div class="cust new">🆕 NY KUNDE – ring evt. og bekræft</div>`):''}
     <div class="meta"><span>${esc(o.kunde&&o.kunde.navn)} · <a href="tel:${tel}">${esc(o.kunde&&o.kunde.tlf)}</a></span><b>${kr(o.total)}</b></div>
     <div class="acts"><button class="go ${o.status}" data-n="${o.n}" data-s="${{ny:'tilberedning',tilberedning:'klar',klar:'afsluttet'}[o.status]}">${next} →</button>
+      <a class="more" href="tel:${tel}" title="Ring til kunden" aria-label="Ring til kunden på ordre #${o.n}">📞</a>
       <button class="more" data-print="${o.n}" title="Udskriv bon" aria-label="Udskriv bon #${o.n}">🖨</button>
+      ${o.src!=='telefon'?`<button class="more" data-block="${tel}" title="Blokér nummer" aria-label="Blokér nummeret på ordre #${o.n}">🚫</button>`:''}
       <button class="more" data-cancel="${o.n}" title="Annuller ordre" aria-label="Annuller ordre #${o.n}">✕</button></div>
   </article>`;
 }
@@ -379,7 +388,7 @@ function printBon(o){
   ${o.gevinst?`<div class="note">Gevinst: ${L(o.gevinst)}</div>`:''}${o.stempel?'<div class="note">STEMPELKORT: GRATIS '+L(typeof o.stempel==='string'?o.stempel:'ret').toUpperCase()+'</div>':''}<hr>
   <table>${o.rabat?`<tr><td>Subtotal</td><td class="p">${o.subtotal},-</td></tr><tr><td>Rabat</td><td class="p">-${o.rabat},-</td></tr>`:''}
   <tr class="tot"><td>TOTAL</td><td class="p">${o.total},- kr</td></tr></table><hr>
-  <div><b>${L(o.kunde&&o.kunde.navn)}</b><br>Tlf. ${L(o.kunde&&o.kunde.tlf)}${o.kunde&&o.kunde.adresse?'<br>'+L(o.kunde.adresse):''}</div>
+  ${o.prev===0?'<div class="note">NY KUNDE</div>':''}<div><b>${L(o.kunde&&o.kunde.navn)}</b><br>Tlf. ${L(o.kunde&&o.kunde.tlf)}${o.kunde&&o.kunde.adresse?'<br>'+L(o.kunde.adresse):''}</div>
   <hr><div class="c sm">Tak for din bestilling!</div></body></html>`;
   let f=document.getElementById('printFrame');if(f)f.remove();
   f=document.createElement('iframe');f.id='printFrame';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
@@ -515,6 +524,7 @@ function renderDrawer0(){
   document.getElementById('drawer').innerHTML=`<div class="dh"><h3>Menu</h3><button id="dx" aria-label="Luk">✕</button></div>
   <div class="dbody">
     <div class="dsec"><button class="btnfull" id="repBtn" style="background:var(--red);color:#fff;border-color:var(--red);font-weight:800">📊 Rapport · omsætning &amp; mest solgte</button></div>
+    <div class="dsec"><h4>🚫 Blokerede numre (${blocked.length})</h4>${blocked.length?blocked.map(t=>`<div class="row" style="margin:4px 0"><span class="mono">${esc(t)}</span><button class="btnfull" data-unblock="${esc(t)}" style="width:auto;padding:6px 12px">Fjern blokering</button></div>`).join(''):'<p style="color:var(--mut);font-size:13px">Ingen. Tryk 🚫 på en ordre, hvis en kunde ikke henter.</p>'}</div>
     <div class="dsec"><h4>⭐ Stempelkort</h4>
       <div class="row" style="gap:6px"><input id="lyTel" placeholder="Telefonnummer" inputmode="tel" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:inherit"><button class="btnfull" id="lyGo" style="width:auto;padding:10px 14px">Søg</button></div>
       <div id="lyRes" style="margin-top:8px;font-size:14px"></div></div>
@@ -562,6 +572,11 @@ function renderDrawer0(){
 document.addEventListener('click',async e=>{
   const so=e.target.closest('[data-sold]');
   if(so){const n=so.dataset.sold,on=!soldout.includes(n);so.style.opacity=.5;const r=await api('POST',{soldout:{name:n,on}});if(r.status===200){soldout=on?[...soldout,n]:soldout.filter(x=>x!==n);}renderDrawer();return;}
+  const bl=e.target.closest('[data-block]');
+  if(bl){if(!bl.dataset.armed){bl.dataset.armed=1;bl.textContent='Blokér?';setTimeout(()=>{if(bl.isConnected){delete bl.dataset.armed;bl.textContent='🚫';}},3000);return;}
+    const r=await api('POST',{block:{tel:bl.dataset.block,on:true}});if(r.status===200){blocked=r.data.blocked||[];toastMsg('Nummeret '+bl.dataset.block+' er blokeret');}else toastMsg('Kunne ikke blokere');bl.textContent='🚫';delete bl.dataset.armed;return;}
+  const ub=e.target.closest('[data-unblock]');
+  if(ub){const r=await api('POST',{block:{tel:ub.dataset.unblock,on:false}});if(r.status===200){blocked=r.data.blocked||[];renderDrawer();}return;}
   const pr=e.target.closest('[data-print]');
   if(pr){const o=orders.find(x=>x.n===+pr.dataset.print);if(o)printBon(o);return;}
   const c=e.target.closest('[data-cancel]');

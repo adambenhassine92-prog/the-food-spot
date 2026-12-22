@@ -52,3 +52,24 @@ export function hoursState(d = new Date()) {
 export const STAMPS_NEEDED = 10, STAMP_REWARD = 50;
 export function telKey(t) { const d = String(t || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(-8) : ''; }
 export function firstName(n) { return String(n || '').trim().split(/\s+/)[0].toLowerCase(); }
+
+// Dansk mobilnummer: 8 cifre (evt. +45/0045 foran), starter med 2-9, ikke 11111111/12345678 o.l.
+export function dkTel(t) {
+  let d = String(t || '').replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('0045')) d = d.slice(4);
+  if (d.length === 10 && d.startsWith('45')) d = d.slice(2);
+  if (!/^[2-9]\d{7}$/.test(d)) return '';
+  if (/^(\d)\1{7}$/.test(d)) return '';
+  if ('0123456789012345'.includes(d) || '9876543210987654'.includes(d)) return '';
+  if (/^(\d\d)\1{3}$/.test(d)) return '';
+  return d;
+}
+export const SMS_ON = !!process.env.GATEWAYAPI_TOKEN;
+export async function sendSms(tel, text) {
+  const r = await fetch('https://messaging.gatewayapi.com/mobile/single', {
+    method: 'POST',
+    headers: { Authorization: 'Token ' + process.env.GATEWAYAPI_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sender: 'FoodSpot', message: text, recipient: Number('45' + tel) })
+  });
+  return r.ok;
+}

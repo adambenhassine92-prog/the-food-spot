@@ -1,7 +1,7 @@
 // Ordrer fra kunder.
 // POST /api/orders           -> opret ordre (offentlig)   svar: { n, t }
 // GET  /api/orders?n=..&t=.. -> status på egen ordre (offentlig, kræver ordrens token)
-import { redis, URL_, TOKEN, readBody, clip, dkDay, hoursState, telKey, firstName, STAMPS_NEEDED, STAMP_REWARD as _SR } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, clip, dkDay, hoursState, telKey, firstName, STAMPS_NEEDED, STAMP_REWARD as _SR, dkTel, SMS_ON } from './_redis.js';
 
 const TTL = 60 * 60 * 24 * 14; // ordrer gemmes i 14 dage
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
@@ -54,6 +54,14 @@ export default async function handler(req, res) {
     const adresse = mode === 'Levering' ? clip(b.adresse, 160) : '';
     if (!navn || !tlf) return res.status(400).json({ error: 'kunde' });
     if (mode === 'Levering' && !adresse) return res.status(400).json({ error: 'adresse' });
+    const telN = dkTel(tlf);
+    if (!telN) return res.status(400).json({ error: 'tel' });
+    {
+      const [blocked, verified, lo] = await redis([['SISMEMBER', 'blocked', telN], ['GET', `verified:${telN}`], ['HGET', `loyal:${telN}`, 'total']]);
+      if (blocked) return res.status(403).json({ error: 'blocked' });
+      if (SMS_ON && !verified) return res.status(401).json({ error: 'verify' });
+      b.__prev = Number(lo) || 0;
+    }
 
     const subtotal = items.reduce((s, i) => s + i.qty * i.pr, 0);
 
@@ -88,7 +96,7 @@ export default async function handler(req, res) {
     const token = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
     const order = {
       n: num, token, t: isPre ? hs.opensAt : Date.now(), bestilt: Date.now(), pre: isPre || undefined, status: 'ny', items, subtotal, rabat, total: subtotal - rabat,
-      gevinst, stempel: stempel || undefined, mode, when: clip(b.when, 60) || 'Hurtigst muligt', kommentar: clip(b.kommentar, 400),
+      gevinst, stempel: stempel || undefined, prev: b.__prev || 0, mode, when: clip(b.when, 60) || 'Hurtigst muligt', kommentar: clip(b.kommentar, 400),
       kunde: { navn, tlf, adresse }
     };
     await redis([

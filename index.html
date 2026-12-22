@@ -474,6 +474,12 @@ button:active,.btn:active,.addbtn:active,.mtab:active{transform:scale(.97)}
 .about-visual .badge,.hours-list .pill{background:#d42a00 !important}
 .c-form p,#cForm p{font-size:12.5px}
 @media(max-width:820px){body{padding-bottom:96px}#overlayContent,.overlay-inner{padding-bottom:110px}}
+.fld-err{color:#ff8a7a;font-size:13px;font-weight:600;margin:6px 0 0}
+.verbox{margin:10px 0;padding:14px;border-radius:12px;border:1px solid rgba(255,176,32,.5);background:rgba(255,176,32,.08)}
+.verbox p{font-size:13px;color:rgba(246,236,226,.75);margin:6px 0 10px}
+.ver-row{display:flex;gap:8px}.ver-row input{flex:1;font-size:20px;letter-spacing:.4em;text-align:center}
+.ver-row .btn{padding:12px 18px}
+.ver-x{background:none;border:0;color:rgba(246,236,226,.6);text-decoration:underline;margin-top:8px;padding:8px 0}
 </style>
 </head>
 <body>
@@ -707,7 +713,7 @@ button:active,.btn:active,.addbtn:active,.mtab:active{transform:scale(.97)}
   <div class="c-total">I alt <span id="cartSum">0,-</span></div>
   <div class="c-form" id="cForm">
     <label for="cNavn">Navn</label><input id="cNavn" placeholder="Dit navn" autocomplete="name" autocapitalize="words">
-    <label for="cTlf">Telefon</label><input id="cTlf" type="tel" placeholder="+45" autocomplete="tel" inputmode="tel"><div id="stampCard" class="stampc" style="display:none"></div>
+    <label for="cTlf">Telefon</label><input id="cTlf" type="tel" placeholder="+45" autocomplete="tel" inputmode="tel"><p id="telErr" class="fld-err" role="alert" style="display:none"></p><div id="verBox" class="verbox" style="display:none"></div><div id="stampCard" class="stampc" style="display:none"></div>
     <label for="cMode">Levering eller afhentning</label>
     <select id="cMode"><option>Afhentning</option><option>Levering</option></select>
     <div id="cAdrWrap" style="display:none"><label for="cAdr">Adresse</label><input id="cAdr" placeholder="Gade og nr., 6000 Kolding" autocomplete="street-address"></div>
@@ -1032,7 +1038,7 @@ privatliv:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">Privatl
 <h3>Hvem er vi</h3><p>THE FOOD SPOT, Låsbygade 5, 6000 Kolding · Tlf. 61 10 20 66 · CVR: [indsættes]. Vi er dataansvarlige for de oplysninger, du giver os.</p>
 <h3>Hvilke oplysninger og hvorfor</h3><p>Når du bestiller online, bruger vi dit <b>navn, telefonnummer</b>, din <b>adresse</b> (ved levering) og en eventuel kommentar. Det gør vi kun for at kunne lave, levere og kontakte dig om din bestilling. Grundlaget er, at vi skal opfylde din bestilling (GDPR art. 6, stk. 1, litra b).</p>
 <h3>Hvor længe</h3><p>Ordrer slettes automatisk efter 14 dage. Hvis vi skal gemme oplysninger efter bogføringsloven, gemmer vi dem så længe, loven kræver det. Til stempelkortet gemmer vi dit telefonnummer, dit fornavn og antal stempler, så længe du bruger kortet. Vil du have det slettet, så ring til os. Vi sælger eller deler aldrig dine oplysninger til markedsføring.</p>
-<h3>Hvem behandler data for os</h3><p>Hjemmesiden ligger hos Vercel. Ordrerne gemmes hos Upstash (database). Skrifttyper hentes fra Google Fonts, og nogle billeder hentes fra Unsplash og Pexels. Når de hentes, ser de tjenester din IP-adresse.</p>
+<h3>Hvem behandler data for os</h3><p>Hjemmesiden ligger hos Vercel. Ordrerne gemmes hos Upstash (database). SMS-koder til at bekræfte dit telefonnummer sendes via GatewayAPI. Skrifttyper hentes fra Google Fonts, og nogle billeder hentes fra Unsplash og Pexels. Når de hentes, ser de tjenester din IP-adresse.</p>
 <h3>Cookies</h3><p>Vi bruger <b>ingen cookies til sporing, statistik eller reklame</b>. Vi gemmer kun nødvendige oplysninger lokalt i din browser: din kurv, dine aktive ordrer (så du kan følge dem) og om du har drejet lykkehjulet. Det er nødvendigt for, at siden virker, og derfor skal vi ikke bede om samtykke. Du kan altid slette det i din browsers indstillinger.</p>
 <h3>Dine rettigheder</h3><p>Du har ret til at få indsigt i dine oplysninger og få dem rettet eller slettet. Kontakt os på 61 10 20 66. Du kan klage til Datatilsynet (datatilsynet.dk).</p>`
 };
@@ -1216,11 +1222,41 @@ document.addEventListener('click',e=>{
   const q=e.target.closest('[data-cq]');
   if(q){const c=cart[+q.dataset.cq];if(!c)return;c.qty+=+q.dataset.d;if(c.qty<1)cart.splice(+q.dataset.cq,1);cartSave();}
 });
+
+/* ---------- Telefon: rigtigt nummer + SMS-kode ---------- */
+function dkTel(t){let d=String(t||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('0045'))d=d.slice(4);if(d.length===10&&d.startsWith('45'))d=d.slice(2);
+  if(!/^[2-9]\d{7}$/.test(d)||/^(\d)\1{7}$/.test(d)||'0123456789012345'.includes(d)||'9876543210987654'.includes(d)||/^(\d\d)\1{3}$/.test(d))return '';return d;}
+function telErr(m){const e=document.getElementById('telErr');e.textContent=m||'';e.style.display=m?'block':'none';if(m)document.getElementById('cTlf').focus();}
+document.getElementById('cTlf').addEventListener('input',()=>telErr(''));
+async function verifyFlow(tel){
+  const box=document.getElementById('verBox');
+  const r=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tel})}).then(r=>r.json().then(d=>({s:r.status,d}))).catch(()=>null);
+  if(!r){alert('Kunne ikke sende SMS. Prøv igen eller ring 61 10 20 66.');return false;}
+  if(r.d.verified)return true;
+  if(r.s===403){telErr('Dette nummer kan ikke bestille online. Ring til os på 61 10 20 66.');return false;}
+  if(r.s===429){telErr('For mange forsøg. Vent lidt eller ring 61 10 20 66.');return false;}
+  if(!r.d.sent){alert('Kunne ikke sende SMS. Prøv igen eller ring 61 10 20 66.');return false;}
+  return new Promise(res=>{
+    box.innerHTML=`<b>📱 Vi har sendt en kode til ${tel.replace(/(\d\d)(?=\d)/g,'$1 ')}</b><p>Skriv koden for at bekræfte dit nummer. Det skal kun gøres første gang.</p>
+      <div class="ver-row"><input id="verCode" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="4 cifre" aria-label="SMS-kode"><button type="button" class="btn btn-primary" id="verOk">Bekræft</button></div>
+      <p id="verErr" class="fld-err" style="display:none"></p><button type="button" class="ver-x" id="verX">Annullér</button>`;
+    box.style.display='block';const inp=document.getElementById('verCode');inp.focus();
+    const done=v=>{box.style.display='none';box.innerHTML='';res(v);};
+    document.getElementById('verX').onclick=()=>done(false);
+    const go=async()=>{const c=inp.value.replace(/\D/g,'');if(c.length!==4)return;
+      const q=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tel,code:c})}).then(r=>r.json().then(d=>({s:r.status,d}))).catch(()=>null);
+      if(q&&q.d.verified){done(true);return;}
+      const e=document.getElementById('verErr');e.style.display='block';e.textContent=q&&q.s===429?'For mange forkerte forsøg. Prøv igen om 10 min.':'Forkert kode – prøv igen.';inp.select();};
+    document.getElementById('verOk').onclick=go;inp.addEventListener('input',()=>{if(inp.value.replace(/\D/g,'').length===4)go();});
+  });
+}
+
 document.getElementById('cSend').addEventListener('click',async()=>{
   if(!cart.length){alert('Kurven er tom');return;}
   const navn=document.getElementById('cNavn').value.trim(),tlf=document.getElementById('cTlf').value.trim();
   const mode=document.getElementById('cMode').value,adr=document.getElementById('cAdr').value.trim();
   if(!navn||!tlf){alert('Udfyld navn og telefon');return;}
+  if(!dkTel(tlf)){telErr('Skriv et rigtigt dansk mobilnummer (8 cifre).');return;}
   if(mode==='Levering'&&!adr){alert('Udfyld leveringsadresse');return;}
   if(document.getElementById('cWhenSel').value!=='Hurtigst muligt'&&!document.getElementById('cWhen').value){cWhenCheck();document.getElementById('cWhen').focus();return;}
   const when=(document.getElementById('cWhenSel').value==='Hurtigst muligt'?'Hurtigst muligt':(mode==='Levering'?'Leveres kl. ':'Afhentes kl. ')+document.getElementById('cWhen').value);
@@ -1229,9 +1265,13 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   const payload={items:cart.map(c=>({qty:c.qty,n:c.n,m:c.m||'',pr:c.pr})),navn,tlf,mode,adresse:mode==='Levering'?adr:'',when,kommentar,kode:hp?hp.c:'',gratis:(document.getElementById('stampPick')||{}).value||''};
   const btn=document.getElementById('cSend');btn.disabled=true;const old=btn.textContent;btn.textContent='Sender…';
   let res=null;
-  try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});res={status:r.status,data:await r.json().catch(()=>({}))};}catch(e){res=null;}
+  const sendOrder=async()=>{try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});return {status:r.status,data:await r.json().catch(()=>({}))};}catch(e){return null;}};
+  res=await sendOrder();
+  if(res&&res.status===401&&res.data.error==='verify'){btn.textContent='Bekræft nummer…';const ok=await verifyFlow(dkTel(tlf));if(ok){btn.textContent='Sender…';res=await sendOrder();}else{btn.disabled=false;btn.textContent=old;return;}}
   btn.disabled=false;btn.textContent=old;
   if(!res||res.status!==200||!res.data.n){
+    if(res&&res.status===400&&res.data.error==='tel'){telErr('Skriv et rigtigt dansk mobilnummer (8 cifre).');return;}
+    if(res&&res.status===403){telErr('Dette nummer kan ikke bestille online. Ring til os på 61 10 20 66.');return;}
     if(res&&res.status===409){alert('Desværre udsolgt i dag: '+((res.data.items||[]).join(', '))+'. Fjern det fra kurven og prøv igen.');checkStatus();return;}
     const msg=res&&res.status===423&&closedWhy==='hours'?'Vi har lukket lige nu. Online-bestilling åbner '+(closedNext||'kl. 15.00')+'.':res&&res.status===423?'Vi tager desværre ikke imod online-bestillinger lige nu. Ring til os på 61 10 20 66.':res&&res.status===429?'Du har sendt mange ordrer på kort tid. Ring venligst til os på 61 10 20 66.':'Ordren kunne ikke sendes lige nu. Prøv igen, eller ring til os på 61 10 20 66.';
     alert(msg);return;

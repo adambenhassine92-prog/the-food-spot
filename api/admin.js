@@ -2,7 +2,7 @@
 // GET  /api/admin                      -> dagens og gårsdagens ordrer + ventetid
 // POST /api/admin {n, status}           -> skift status på en ordre
 // POST /api/admin {wait}                -> sæt ventetid i minutter (vises for kunderne)
-import { redis, URL_, TOKEN, readBody, dkDay, clip, hoursState, telKey, firstName, STAMPS_NEEDED } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, dkDay, clip, hoursState, telKey, firstName, STAMPS_NEEDED, dkTel } from './_redis.js';
 
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
 
@@ -44,11 +44,12 @@ export default async function handler(req, res) {
     }
     if (req.method === 'GET') {
       const since = Date.now() - 1000 * 60 * 60 * 36;
-      const [ids, wait, closed, sold] = await redis([
+      const [ids, wait, closed, sold, blockedList] = await redis([
         ['ZRANGEBYSCORE', 'orders:index', String(since), '+inf'],
         ['GET', 'settings:wait'],
         ['GET', 'settings:closed'],
-        ['SMEMBERS', `soldout:${dkDay()}`]
+        ['SMEMBERS', `soldout:${dkDay()}`],
+        ['SMEMBERS', 'blocked']
       ]);
       let orders = [];
       if (ids && ids.length) {
@@ -58,7 +59,7 @@ export default async function handler(req, res) {
       const now = Date.now();
       const preCount = orders.filter(o => o.t > now && o.status !== 'annulleret').length;
       orders.sort((a, b) => b.t - a.t);
-      return res.status(200).json({ orders, preCount, wait: wait || '', open: !closed, hours: hoursState(), soldout: sold || [] });
+      return res.status(200).json({ orders, preCount, wait: wait || '', open: !closed, hours: hoursState(), soldout: sold || [], blocked: blockedList || [], sms: !!process.env.GATEWAYAPI_TOKEN });
     }
 
     if (req.method === 'POST') {
@@ -103,6 +104,13 @@ export default async function handler(req, res) {
         const w = String(b.wait).replace(/[^0-9]/g, '').slice(0, 3);
         await redis([w ? ['SET', 'settings:wait', w] : ['DEL', 'settings:wait']]);
         return res.status(200).json({ ok: true, wait: w });
+      }
+      if (b.block) {
+        const t = dkTel(b.block.tel);
+        if (!t) return res.status(400).json({ error: 'tel' });
+        await redis([[b.block.on ? 'SADD' : 'SREM', 'blocked', t]]);
+        const [list] = await redis([['SMEMBERS', 'blocked']]);
+        return res.status(200).json({ ok: true, blocked: list || [] });
       }
       if (b.loyal) {
         const tk = telKey(b.loyal.tel);
