@@ -34,9 +34,10 @@ export default async function handler(req, res) {
     const b = readBody(req);
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'ukendt';
 
-    // Simpel spam-beskyttelse: max 8 ordrer pr. IP pr. time
-    const [cnt] = await redis([['INCR', `rl:order:${ip}`], ['EXPIRE', `rl:order:${ip}`, 3600]]);
-    if (cnt > 8) return res.status(429).json({ error: 'too_many' });
+    // Simpel spam-beskyttelse: max 8 gennemførte ordrer pr. IP pr. time
+    // (forsøg der afvises – fx manglende SMS-kode – tæller ikke med)
+    const [cnt] = await redis([['GET', `rl:ord2:${ip}`]]);
+    if (Number(cnt) >= 8) return res.status(429).json({ error: 'too_many' });
 
     const items = Array.isArray(b.items) ? b.items.slice(0, 60).map(i => ({
       qty: Math.max(1, Math.min(50, parseInt(i.qty, 10) || 1)),
@@ -101,7 +102,9 @@ export default async function handler(req, res) {
     };
     await redis([
       ['SET', `order:${num}`, JSON.stringify(order), 'EX', TTL],
-      ['ZADD', 'orders:index', order.t, String(num)]
+      ['ZADD', 'orders:index', order.t, String(num)],
+      ['INCR', `rl:ord2:${ip}`],
+      ['EXPIRE', `rl:ord2:${ip}`, 3600]
     ]);
     return res.status(200).json({ n: num, t: token, total: order.total, rabat, stempel });
   } catch (e) {
