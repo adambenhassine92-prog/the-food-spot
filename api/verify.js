@@ -31,7 +31,7 @@ export default async function handler(req, res) {
     const c = String(Math.floor(1000 + Math.random() * 9000));
     await redis([['SET', `verify:${tel}`, c, 'EX', '600'], ['DEL', `verify:${tel}:tries`]]);
     const sent = await sendSms(tel, `Din kode til THE FOOD SPOT: ${c}`);
-    if (!sent) return res.status(502).json({ error: 'sms' });
+    if (!sent.ok) return res.status(502).json({ error: 'sms', status: sent.status, detail: sent.detail });
     return res.status(200).json({ sent: true });
   } catch (e) {
     return res.status(500).json({ error: 'server' });

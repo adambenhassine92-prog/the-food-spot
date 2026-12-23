@@ -68,8 +68,13 @@ export const SMS_ON = !!process.env.GATEWAYAPI_TOKEN;
 export async function sendSms(tel, text) {
   const r = await fetch('https://messaging.gatewayapi.com/mobile/single', {
     method: 'POST',
-    headers: { Authorization: 'Token ' + process.env.GATEWAYAPI_TOKEN, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Token ' + String(process.env.GATEWAYAPI_TOKEN).trim().replace(/^Token\s+/i, '').replace(/^["']|["']$/g, ''), 'Content-Type': 'application/json' },
     body: JSON.stringify({ sender: 'FoodSpot', message: text, recipient: Number('45' + tel) })
   });
-  return r.ok;
+  if (!r.ok) {
+    const t = await r.text().catch(() => '');
+    console.error('GatewayAPI fejl', r.status, t.slice(0, 300));
+    return { ok: false, status: r.status, detail: t.slice(0, 200) };
+  }
+  return { ok: true };
 }
