@@ -25,13 +25,14 @@ export default async function handler(req, res) {
     }
 
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
-    const [nt, ni] = await redis([['INCR', `verify:rl:t:${tel}`], ['INCR', `verify:rl:ip:${ip}`]]);
-    await redis([['EXPIRE', `verify:rl:t:${tel}`, '3600'], ['EXPIRE', `verify:rl:ip:${ip}`, '3600']]);
-    if (nt > 3 || ni > 10) return res.status(429).json({ error: 'rate' });
+    // Grænse: 5 SMS pr. nummer og 15 pr. IP i timen – kun SMS'er der faktisk er sendt tæller
+    const [nt, ni] = await redis([['GET', `vrl:t:${tel}`], ['GET', `vrl:ip:${ip}`]]);
+    if (Number(nt) >= 5 || Number(ni) >= 15) return res.status(429).json({ error: 'rate' });
     const c = String(Math.floor(1000 + Math.random() * 9000));
     await redis([['SET', `verify:${tel}`, c, 'EX', '600'], ['DEL', `verify:${tel}:tries`]]);
     const sent = await sendSms(tel, `Din kode til THE FOOD SPOT: ${c}`);
     if (!sent.ok) return res.status(502).json({ error: 'sms', status: sent.status, detail: sent.detail });
+    await redis([['INCR', `vrl:t:${tel}`], ['EXPIRE', `vrl:t:${tel}`, '3600'], ['INCR', `vrl:ip:${ip}`], ['EXPIRE', `vrl:ip:${ip}`, '3600']]);
     return res.status(200).json({ sent: true });
   } catch (e) {
     return res.status(500).json({ error: 'server' });
