@@ -52,9 +52,15 @@ export default async function handler(req, res) {
 
     const navn = clip(b.navn, 80), tlf = clip(b.tlf, 30);
     const mode = b.mode === 'Levering' ? 'Levering' : 'Afhentning';
-    const adresse = mode === 'Levering' ? clip(b.adresse, 160) : '';
+    let adresse = mode === 'Levering' ? clip(b.adresse, 160) : '';
+    if (adresse && !/\b\d{4}\b/.test(adresse)) adresse += ', 6000 Kolding';
     if (!navn || !tlf) return res.status(400).json({ error: 'kunde' });
     if (mode === 'Levering' && !adresse) return res.status(400).json({ error: 'adresse' });
+    // Vi leverer kun i Kolding (6000)
+    if (mode === 'Levering') {
+      const pn = (adresse.match(/\b(\d{4})\b/g) || []).pop();
+      if (pn && pn !== '6000') return res.status(400).json({ error: 'omraade' });
+    }
     const telN = dkTel(tlf);
     if (!telN) return res.status(400).json({ error: 'tel' });
     {

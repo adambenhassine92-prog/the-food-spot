@@ -609,7 +609,7 @@ button:active,.btn:active,.addbtn:active,.mtab:active{transform:scale(.97)}
       <div class="hours-sticky reveal">
         <div class="kicker" style="font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Åbningstider</div>
         <h2>ÅBENT<br>TIRSDAG<br><span class="em">– SØNDAG.</span></h2>
-        <p style="color:var(--muted);margin-top:24px;max-width:320px;font-weight:300">Vi leverer i hele åbningstiden – levering 40 kr, minimum 75 kr. Bestil online eller kom forbi og hent selv.</p>
+        <p style="color:var(--muted);margin-top:24px;max-width:320px;font-weight:300">Vi leverer i hele Kolding (6000) i hele åbningstiden – levering 40 kr, minimum 75 kr. Bestil online eller kom forbi og hent selv.</p>
       </div>
       <ul class="hours-list">
         <li data-day="1"><span class="day">Mandag</span><span class="time">Lukket</span></li>
@@ -1140,7 +1140,7 @@ function cartRender(){setTimeout(stampRender,0);
   document.getElementById('cartSum').textContent=(t+(lev&&t?LEV_PRIS:0))+',-';
   const li=document.getElementById('cLevInfo');
   if(lev&&t&&t<LEV_MIN){li.style.display='block';li.textContent=`Minimum ${LEV_MIN} kr for levering – læg for ${LEV_MIN-t} kr mere i kurven, eller vælg afhentning.`;}
-  else{li.style.display=lev?'block':'none';li.textContent=lev?`Levering koster ${LEV_PRIS} kr. Minimum ${LEV_MIN} kr i mad.`:'';}
+  else{li.style.display=lev?'block':'none';li.textContent=lev?`Vi leverer i hele Kolding (6000). Levering koster ${LEV_PRIS} kr, minimum ${LEV_MIN} kr i mad.`:'';}
 }
 const LEV_PRIS=40,LEV_MIN=75;
 function cartAdd(i,qty,mod){
@@ -1266,6 +1266,7 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   const navn=document.getElementById('cNavn').value.trim(),tlf=document.getElementById('cTlf').value.trim();
   const mode=document.getElementById('cMode').value,adr=document.getElementById('cAdr').value.trim();
   if(!navn||!tlf){alert('Udfyld navn og telefon');return;}
+  if(mode==='Levering'){const pn=(adr.match(/\b(\d{4})\b/g)||[]).pop();if(pn&&pn!=='6000'){alert('Vi leverer kun i Kolding (6000). Vælg afhentning, eller ring på 61 10 20 66.');return;}}
   if(mode==='Levering'&&cart.reduce((x,c)=>x+c.qty*c.pr,0)<LEV_MIN){alert(`Der er minimum ${LEV_MIN} kr for levering. Læg mere i kurven eller vælg afhentning.`);return;}
   if(!dkTel(tlf)){telErr('Skriv et rigtigt dansk mobilnummer (8 cifre).');return;}
   if(mode==='Levering'&&!adr){alert('Udfyld leveringsadresse');return;}
@@ -1281,6 +1282,8 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   if(res&&res.status===401&&res.data.error==='verify'){btn.textContent='Bekræft nummer…';const ok=await verifyFlow(dkTel(tlf));if(ok){btn.textContent='Sender…';res=await sendOrder();}else{btn.disabled=false;btn.textContent=old;return;}}
   btn.disabled=false;btn.textContent=old;
   if(!res||res.status!==200||!res.data.n){
+    if(res&&res.status===400&&res.data.error==='omraade'){alert('Vi leverer kun i Kolding (6000). Vælg afhentning, eller ring på 61 10 20 66.');return;}
+    if(res&&res.status===400&&res.data.error==='min'){alert('Der er minimum 75 kr for levering.');return;}
     if(res&&res.status===400&&res.data.error==='tel'){telErr('Skriv et rigtigt dansk mobilnummer (8 cifre).');return;}
     if(res&&res.status===403){telErr('Dette nummer kan ikke bestille online. Ring til os på 61 10 20 66.');return;}
     if(res&&res.status===409){alert('Desværre udsolgt i dag: '+((res.data.items||[]).join(', '))+'. Fjern det fra kurven og prøv igen.');checkStatus();return;}
