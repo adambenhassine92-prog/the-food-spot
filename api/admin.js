@@ -2,7 +2,7 @@
 // GET  /api/admin                      -> dagens og gårsdagens ordrer + ventetid
 // POST /api/admin {n, status}           -> skift status på en ordre
 // POST /api/admin {wait}                -> sæt ventetid i minutter (vises for kunderne)
-import { redis, URL_, TOKEN, readBody, dkDay, clip, hoursState, telKey, firstName, STAMPS_NEEDED, dkTel } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, dkDay, clip, hoursState, telKey, firstName, STAMPS_NEEDED, dkTel, SMS_ON, sendSms } from './_redis.js';
 
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
 
@@ -150,6 +150,16 @@ export default async function handler(req, res) {
           const cmds = [['HINCRBY', `loyal:${tk}`, 'stamps', '1'], ['HINCRBY', `loyal:${tk}`, 'total', '1']];
           const fn = firstName(o.kunde.navn); if (fn && fn !== 'telefonkunde') cmds.push(['HSETNX', `loyal:${tk}`, 'navn', fn]);
           await redis(cmds); o.stamped = true;
+        }
+      }
+      // SMS til kunden når en online-ordre afvises/annulleres
+      if (b.status === 'annulleret' && prev !== 'annulleret' && SMS_ON && o.src !== 'telefon' && !o.smsCancel) {
+        const t = dkTel(o.kunde && o.kunde.tlf);
+        if (t) {
+          try {
+            const r = await sendSms(t, `THE FOOD SPOT: Din bestilling #${o.n} er desværre annulleret. Ring til os på 61 10 20 66, hvis du har spørgsmål.`);
+            if (r.ok) o.smsCancel = true;
+          } catch (e) {}
         }
       }
       if (tk && b.status === 'annulleret' && prev !== 'annulleret' && o.stempel) {
