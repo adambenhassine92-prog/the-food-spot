@@ -65,6 +65,10 @@ export default async function handler(req, res) {
     }
 
     const subtotal = items.reduce((s, i) => s + i.qty * i.pr, 0);
+    // Levering: minimum 75 kr i mad + 40 kr i leveringsgebyr
+    const LEV_PRIS = 40, LEV_MIN = 75;
+    if (mode === 'Levering' && subtotal < LEV_MIN) return res.status(400).json({ error: 'min', min: LEV_MIN });
+    const levering = mode === 'Levering' ? LEV_PRIS : 0;
 
     // Lykkehjul: koden tjekkes på serveren og kan kun bruges én gang
     let gevinst = '', rabat = 0;
@@ -96,7 +100,7 @@ export default async function handler(req, res) {
     const num = 100 + n;
     const token = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
     const order = {
-      n: num, token, t: isPre ? hs.opensAt : Date.now(), bestilt: Date.now(), pre: isPre || undefined, status: 'ny', items, subtotal, rabat, total: subtotal - rabat,
+      n: num, token, t: isPre ? hs.opensAt : Date.now(), bestilt: Date.now(), pre: isPre || undefined, status: 'ny', items, subtotal, rabat, levering, total: subtotal - rabat + levering,
       gevinst, stempel: stempel || undefined, prev: b.__prev || 0, mode, when: clip(b.when, 60) || 'Hurtigst muligt', kommentar: clip(b.kommentar, 400),
       kunde: { navn, tlf, adresse }
     };

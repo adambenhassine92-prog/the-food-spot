@@ -480,6 +480,8 @@ button:active,.btn:active,.addbtn:active,.mtab:active{transform:scale(.97)}
 .ver-row{display:flex;gap:8px}.ver-row input{flex:1;font-size:20px;letter-spacing:.4em;text-align:center}
 .ver-row .btn{padding:12px 18px}
 .ver-x{background:none;border:0;color:rgba(246,236,226,.6);text-decoration:underline;margin-top:8px;padding:8px 0}
+.c-lev{display:flex;justify-content:space-between;color:rgba(246,236,226,.8);font-size:15px;padding:4px 0}
+.c-levinfo{font-size:12.5px;color:#ffc65a;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -607,7 +609,7 @@ button:active,.btn:active,.addbtn:active,.mtab:active{transform:scale(.97)}
       <div class="hours-sticky reveal">
         <div class="kicker" style="font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Åbningstider</div>
         <h2>ÅBENT<br>TIRSDAG<br><span class="em">– SØNDAG.</span></h2>
-        <p style="color:var(--muted);margin-top:24px;max-width:320px;font-weight:300">Vi leverer i hele åbningstiden. Bestil online eller kom forbi og hent selv.</p>
+        <p style="color:var(--muted);margin-top:24px;max-width:320px;font-weight:300">Vi leverer i hele åbningstiden – levering 40 kr, minimum 75 kr. Bestil online eller kom forbi og hent selv.</p>
       </div>
       <ul class="hours-list">
         <li data-day="1"><span class="day">Mandag</span><span class="time">Lukket</span></li>
@@ -710,7 +712,9 @@ button:active,.btn:active,.addbtn:active,.mtab:active{transform:scale(.97)}
   <div id="closedInfo" style="display:none;background:rgba(242,49,2,.12);border:1px solid rgba(242,49,2,.45);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px;color:var(--cream)"><b>⛔ Online-bestilling er midlertidigt lukket.</b><br>Der er travlt lige nu – ring til os på <a href="tel:+4561102066" style="color:var(--ember-2)">61 10 20 66</a> eller kom forbi.</div>
   <div id="trackWrap"></div>
   <div id="cartItems"></div>
+  <div class="c-lev" id="cLev" style="display:none">Levering <span>40,-</span></div>
   <div class="c-total">I alt <span id="cartSum">0,-</span></div>
+  <p class="c-levinfo" id="cLevInfo" style="display:none"></p>
   <div class="c-form" id="cForm">
     <label for="cNavn">Navn</label><input id="cNavn" placeholder="Dit navn" autocomplete="name" autocapitalize="words">
     <label for="cTlf">Telefon</label><input id="cTlf" type="tel" placeholder="+45" autocomplete="tel" inputmode="tel"><p id="telErr" class="fld-err" role="alert" style="display:none"></p><div id="verBox" class="verbox" style="display:none"></div><div id="stampCard" class="stampc" style="display:none"></div>
@@ -1035,7 +1039,7 @@ allergener:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">Allerg
 <p><b>Spørg altid personalet</b>, hvis du har en allergi eller intolerance. Vi fortæller gerne præcist, hvad hver ret indeholder. Ring på <a href="tel:+4561102066">61 10 20 66</a>, spørg i restauranten, eller skriv din allergi i kommentarfeltet, når du bestiller online.</p>
 <p>Vi tilbereder alle retter i samme køkken, så vi kan ikke garantere, at der ikke er spor af andre allergener.</p>`,
 privatliv:`<h2 class="prod-title" style="font-size:clamp(40px,6vw,72px)">Privatliv &amp; cookies</h2>
-<h3>Hvem er vi</h3><p>THE FOOD SPOT, Låsbygade 5, 6000 Kolding · Tlf. 61 10 20 66 · CVR: [indsættes]. Vi er dataansvarlige for de oplysninger, du giver os.</p>
+<h3>Hvem er vi</h3><p>THE FOOD SPOT, Låsbygade 5, 6000 Kolding · Tlf. 61 10 20 66 · CVR: 46912209. Vi er dataansvarlige for de oplysninger, du giver os.</p>
 <h3>Hvilke oplysninger og hvorfor</h3><p>Når du bestiller online, bruger vi dit <b>navn, telefonnummer</b>, din <b>adresse</b> (ved levering) og en eventuel kommentar. Det gør vi kun for at kunne lave, levere og kontakte dig om din bestilling. Grundlaget er, at vi skal opfylde din bestilling (GDPR art. 6, stk. 1, litra b).</p>
 <h3>Hvor længe</h3><p>Ordrer slettes automatisk efter 14 dage. Hvis vi skal gemme oplysninger efter bogføringsloven, gemmer vi dem så længe, loven kræver det. Til stempelkortet gemmer vi dit telefonnummer, dit fornavn og antal stempler, så længe du bruger kortet. Vil du have det slettet, så ring til os. Vi sælger eller deler aldrig dine oplysninger til markedsføring.</p>
 <h3>Hvem behandler data for os</h3><p>Hjemmesiden ligger hos Vercel. Ordrerne gemmes hos Upstash (database). SMS-koder til at bekræfte dit telefonnummer sendes via GatewayAPI. Skrifttyper hentes fra Google Fonts, og nogle billeder hentes fra Unsplash og Pexels. Når de hentes, ser de tjenester din IP-adresse.</p>
@@ -1131,8 +1135,14 @@ function cartRender(){setTimeout(stampRender,0);
   document.getElementById('cartCount').textContent=n;
   document.getElementById('cartTotal').textContent=t?t+',-':'';
   document.getElementById('cartItems').innerHTML=cart.length?cart.map((c,idx)=>`<div class="c-item"><div><b>${c.qty}\u00D7</b> ${c.n}${c.m?`<small class="c-mod">${c.m}</small>`:''}</div><div class="c-right"><span>${c.qty*c.pr},-</span><button data-cq="${idx}" data-d="-1" aria-label="Fjern én">\u2212</button><button data-cq="${idx}" data-d="1" aria-label="Tilføj én">+</button></div></div>`).join(''):'<p class="c-empty">Kurven er tom</p>';
-  document.getElementById('cartSum').textContent=t+',-';
+  const lev=document.getElementById('cMode')&&document.getElementById('cMode').value==='Levering';
+  document.getElementById('cLev').style.display=lev&&t?'flex':'none';
+  document.getElementById('cartSum').textContent=(t+(lev&&t?LEV_PRIS:0))+',-';
+  const li=document.getElementById('cLevInfo');
+  if(lev&&t&&t<LEV_MIN){li.style.display='block';li.textContent=`Minimum ${LEV_MIN} kr for levering – læg for ${LEV_MIN-t} kr mere i kurven, eller vælg afhentning.`;}
+  else{li.style.display=lev?'block':'none';li.textContent=lev?`Levering koster ${LEV_PRIS} kr. Minimum ${LEV_MIN} kr i mad.`:'';}
 }
+const LEV_PRIS=40,LEV_MIN=75;
 function cartAdd(i,qty,mod){
   qty=qty||1;mod=mod||{m:'',x:0};
   const it=MITEMS[i];if(!it)return;
@@ -1212,7 +1222,7 @@ document.getElementById('cWhenSel').addEventListener('change',e=>{
 });
 document.getElementById('cWhen').addEventListener('change',cWhenCheck);
 document.getElementById('cMode').addEventListener('change',e=>{
-  document.getElementById('cAdrWrap').style.display=e.target.value==='Levering'?'block':'none';
+  document.getElementById('cAdrWrap').style.display=e.target.value==='Levering'?'block':'none';cartRender();
 });
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-plus]')){const el=e.target.closest('.buyrow').querySelector('.st-q');el.textContent=+el.textContent+1;return;}
@@ -1256,6 +1266,7 @@ document.getElementById('cSend').addEventListener('click',async()=>{
   const navn=document.getElementById('cNavn').value.trim(),tlf=document.getElementById('cTlf').value.trim();
   const mode=document.getElementById('cMode').value,adr=document.getElementById('cAdr').value.trim();
   if(!navn||!tlf){alert('Udfyld navn og telefon');return;}
+  if(mode==='Levering'&&cart.reduce((x,c)=>x+c.qty*c.pr,0)<LEV_MIN){alert(`Der er minimum ${LEV_MIN} kr for levering. Læg mere i kurven eller vælg afhentning.`);return;}
   if(!dkTel(tlf)){telErr('Skriv et rigtigt dansk mobilnummer (8 cifre).');return;}
   if(mode==='Levering'&&!adr){alert('Udfyld leveringsadresse');return;}
   if(document.getElementById('cWhenSel').value!=='Hurtigst muligt'&&!document.getElementById('cWhen').value){cWhenCheck();document.getElementById('cWhen').focus();return;}

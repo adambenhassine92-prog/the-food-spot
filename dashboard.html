@@ -386,7 +386,7 @@ function printBon(o){
   <table>${(o.items||[]).map(i=>`<tr><td class="q">${i.qty}×</td><td>${L(i.n)}${i.m?`<div style="font-size:14px;font-weight:900">» ${L(i.m).toUpperCase()}</div>`:""}</td><td class="p">${i.qty*i.pr},-</td></tr>`).join('')}</table>
   ${o.kommentar?`<div class="note">OBS: ${L(o.kommentar)}</div>`:''}
   ${o.gevinst?`<div class="note">Gevinst: ${L(o.gevinst)}</div>`:''}${o.stempel?'<div class="note">STEMPELKORT: GRATIS '+L(typeof o.stempel==='string'?o.stempel:'ret').toUpperCase()+'</div>':''}<hr>
-  <table>${o.rabat?`<tr><td>Subtotal</td><td class="p">${o.subtotal},-</td></tr><tr><td>Rabat</td><td class="p">-${o.rabat},-</td></tr>`:''}
+  <table>${o.rabat?`<tr><td>Subtotal</td><td class="p">${o.subtotal},-</td></tr><tr><td>Rabat</td><td class="p">-${o.rabat},-</td></tr>`:''}${o.levering?`<tr><td>Levering</td><td class="p">${o.levering},-</td></tr>`:''}
   <tr class="tot"><td>TOTAL</td><td class="p">${o.total},- kr</td></tr></table><hr>
   ${o.prev===0?'<div class="note">NY KUNDE</div>':''}<div><b>${L(o.kunde&&o.kunde.navn)}</b><br>Tlf. ${L(o.kunde&&o.kunde.tlf)}${o.kunde&&o.kunde.adresse?'<br>'+L(o.kunde.adresse):''}</div>
   <hr><div class="c sm">Tak for din bestilling!</div></body></html>`;
