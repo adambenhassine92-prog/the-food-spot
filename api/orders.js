@@ -1,7 +1,7 @@
 // Ordrer fra kunder.
 // POST /api/orders           -> opret ordre (offentlig)   svar: { n, t }
 // GET  /api/orders?n=..&t=.. -> status på egen ordre (offentlig, kræver ordrens token)
-import { redis, URL_, TOKEN, readBody, clip, dkDay, hoursState, telKey, firstName, STAMPS_NEEDED, STAMP_REWARD as _SR, dkTel, SMS_ON } from './_redis.js';
+import { redis, URL_, TOKEN, readBody, clip, dkDay, hoursState, telKey, firstName, STAMPS_NEEDED, STAMP_REWARD as _SR, dkTel, SMS_ON, leveringFor, LEV_MIN } from './_redis.js';
 
 const TTL = 60 * 60 * 24 * 14; // ordrer gemmes i 14 dage
 const STATUSES = ['ny', 'tilberedning', 'klar', 'afsluttet', 'annulleret'];
@@ -53,13 +53,13 @@ export default async function handler(req, res) {
     const navn = clip(b.navn, 80), tlf = clip(b.tlf, 30);
     const mode = b.mode === 'Levering' ? 'Levering' : 'Afhentning';
     let adresse = mode === 'Levering' ? clip(b.adresse, 160) : '';
-    if (adresse && !/\b\d{4}\b/.test(adresse)) adresse += ', 6000 Kolding';
     if (!navn || !tlf) return res.status(400).json({ error: 'kunde' });
     if (mode === 'Levering' && !adresse) return res.status(400).json({ error: 'adresse' });
-    // Vi leverer kun i Kolding (6000)
+    // Levering: pris efter afstand (0-3 km 40, 3-6 km 60, 6-9 km 80, over 9 km ingen levering)
+    let lev = null;
     if (mode === 'Levering') {
-      const pn = (adresse.match(/\b(\d{4})\b/g) || []).pop();
-      if (pn && pn !== '6000') return res.status(400).json({ error: 'omraade' });
+      lev = await leveringFor(adresse);
+      if (!lev.ok) return res.status(400).json({ error: lev.error === 'langt' ? 'omraade' : 'adresse_ukendt', km: lev.km });
     }
     const telN = dkTel(tlf);
     if (!telN) return res.status(400).json({ error: 'tel' });
@@ -72,9 +72,8 @@ export default async function handler(req, res) {
 
     const subtotal = items.reduce((s, i) => s + i.qty * i.pr, 0);
     // Levering: minimum 75 kr i mad + 40 kr i leveringsgebyr
-    const LEV_PRIS = 40, LEV_MIN = 75;
     if (mode === 'Levering' && subtotal < LEV_MIN) return res.status(400).json({ error: 'min', min: LEV_MIN });
-    const levering = mode === 'Levering' ? LEV_PRIS : 0;
+    const levering = mode === 'Levering' ? lev.pris : 0;
 
     // Lykkehjul: koden tjekkes på serveren og kan kun bruges én gang
     let gevinst = '', rabat = 0;
@@ -106,7 +105,7 @@ export default async function handler(req, res) {
     const num = 100 + n;
     const token = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
     const order = {
-      n: num, token, t: isPre ? hs.opensAt : Date.now(), bestilt: Date.now(), pre: isPre || undefined, status: 'ny', items, subtotal, rabat, levering, total: subtotal - rabat + levering,
+      n: num, token, t: isPre ? hs.opensAt : Date.now(), bestilt: Date.now(), pre: isPre || undefined, status: 'ny', items, subtotal, rabat, levering, km: lev ? lev.km : undefined, total: subtotal - rabat + levering,
       gevinst, stempel: stempel || undefined, prev: b.__prev || 0, mode, when: clip(b.when, 60) || 'Hurtigst muligt', kommentar: clip(b.kommentar, 400),
       kunde: { navn, tlf, adresse }
     };

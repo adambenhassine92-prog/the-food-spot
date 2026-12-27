@@ -78,3 +78,35 @@ export async function sendSms(tel, text) {
   }
   return { ok: true };
 }
+
+// Levering: pris efter afstand (luftlinje) fra Låsbygade 5, 6000 Kolding
+export const SHOP = { lat: 55.491807, lon: 9.471452 };
+export const LEV_ZONER = [[3, 40], [6, 60], [9, 80]]; // [op til km, pris]
+export const LEV_MIN = 75;
+function km(a, b) {
+  const R = 6371, r = x => x * Math.PI / 180;
+  const dLa = r(b.lat - a.lat), dLo = r(b.lon - a.lon);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+export async function leveringFor(adresse) {
+  const q = String(adresse || '').trim().replace(/\s+/g, ' ').slice(0, 160);
+  if (q.length < 4) return { ok: false, error: 'adresse' };
+  const key = 'geo:' + q.toLowerCase();
+  let pos = null;
+  try { const [c] = await redis([['GET', key]]); if (c) pos = JSON.parse(c); } catch (e) {}
+  if (!pos) {
+    const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=dk&limit=1&addressdetails=0&viewbox=9.30,55.60,9.65,55.38&q=' + encodeURIComponent(/\b\d{4}\b/.test(q) ? q : q + ', Kolding');
+    try {
+      const r = await fetch(u, { headers: { 'User-Agent': 'TheFoodSpot-Kolding/1.0 (info@thefoodspot.dk)', 'Accept-Language': 'da' } });
+      const j = r.ok ? await r.json() : [];
+      pos = j && j[0] ? { lat: +j[0].lat, lon: +j[0].lon, navn: j[0].display_name } : { none: 1 };
+    } catch (e) { return { ok: false, error: 'geo' }; }
+    try { await redis([['SET', key, JSON.stringify(pos), 'EX', String(60 * 60 * 24 * 30)]]); } catch (e) {}
+  }
+  if (pos.none) return { ok: false, error: 'ukendt' };
+  const d = Math.round(km(SHOP, pos) * 10) / 10;
+  const z = LEV_ZONER.find(([max]) => d <= max);
+  if (!z) return { ok: false, error: 'langt', km: d };
+  return { ok: true, km: d, pris: z[1], min: LEV_MIN };
+}
