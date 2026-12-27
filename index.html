@@ -904,10 +904,10 @@ const MITEMS=[
 ['Grill','Kebabmix','Serveres med kebab, pommes frites, salat og creme fraiche dressing',90,1,'https://images.unsplash.com/photo-1777199298385-07e46ccc2004?q=70&w=600&auto=format&fit=crop'],
 ['Grill','Halv grillkylling','Serveres med pommes frites, ketchup og remoulade',99,0,'https://images.unsplash.com/photo-1578874557108-9fc2cfb1121e?q=70&w=600&auto=format&fit=crop'],
 ['Grill','Kyllingemix','Serveres med kyllingekebab, pommes frites, salat og creme fraiche dressing',90,0,'https://images.unsplash.com/photo-1745126009946-1b35b1a16fec?q=70&w=600&auto=format&fit=crop'],
-['Shawarma','Kylling spyd rulle','Saftig kylling fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',79,1,'https://images.unsplash.com/photo-1760888548893-bc2f7e09e972?q=70&w=600&auto=format&fit=crop'],
-['Shawarma','Lamme spyd rulle','M\u00F8rt lammek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',89,0,'https://images.unsplash.com/photo-1748955307113-992406078fee?q=70&w=600&auto=format&fit=crop'],
-['Shawarma','Kalve spyd rulle','Kalvek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1760888548893-bc2f7e09e972?q=70&w=600&auto=format&fit=crop'],
-['Shawarma','Okse shawarma rulle','Oksek\u00F8d i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1699728088614-7d1d4277414b?q=70&w=600&auto=format&fit=crop'],
+['Shawarma','Kyllingespydrulle','Saftig kylling fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',79,1,'https://images.unsplash.com/photo-1760888548893-bc2f7e09e972?q=70&w=600&auto=format&fit=crop'],
+['Shawarma','Lammespydrulle','M\u00F8rt lammek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',89,0,'https://images.unsplash.com/photo-1748955307113-992406078fee?q=70&w=600&auto=format&fit=crop'],
+['Shawarma','Kalvespydrulle','Kalvek\u00F8d fra spyddet i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1760888548893-bc2f7e09e972?q=70&w=600&auto=format&fit=crop'],
+['Shawarma','Okseshawarmarulle','Oksek\u00F8d i br\u00F8d med salat, l\u00F8g, tomat, agurk, hjemmelavet dressing og frisk gr\u00F8n persille',85,0,'https://images.unsplash.com/photo-1699728088614-7d1d4277414b?q=70&w=600&auto=format&fit=crop'],
 ['Hjemmelavede burgere','Smash burger','2 x 90 g k\u00F8d, ost, syltede agurker og karamelliserede l\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',99,1,'https://images.unsplash.com/photo-1607013251379-e6eecfffe234?q=70&w=600&auto=format&fit=crop'],
 ['Hjemmelavede burgere','Adams Speciel','200 g k\u00F8d, ost, nachos, hjertesalat, tomat, agurk, r\u00F8dl\u00F8g, jalape\u00F1os, salsa og guacamole \u00B7 Med hjemmelavet aioli',129,0,'https://images.unsplash.com/photo-1776260486895-a35357e2505b?q=70&w=600&auto=format&fit=crop'],
 ['Hjemmelavede burgere','Cheese King','200 g k\u00F8d, ost, hjertesalat, tomat, agurk og r\u00F8dl\u00F8g \u00B7 Med hjemmelavet aioli og hjemmelavet burgerdressing',109,0,'https://images.unsplash.com/photo-1757834787931-ddd70f3379a5?q=70&w=600&auto=format&fit=crop'],
@@ -1068,7 +1068,7 @@ const INGR={
 'Kebabmix':['Kebab','Pommes frites','Salat','Creme fraiche dressing'],
 'Kyllingemix':['Kyllingekebab','Pommes frites','Salat','Creme fraiche dressing'],
 'Halv grillkylling':['Pommes frites','Ketchup','Remoulade'],
-'Kylling spyd rulle':SHAW,'Lamme spyd rulle':SHAW,'Kalve spyd rulle':SHAW,'Okse shawarma rulle':SHAW,
+'Kyllingespydrulle':SHAW,'Lammespydrulle':SHAW,'Kalvespydrulle':SHAW,'Okseshawarmarulle':SHAW,
 'Smash burger':['Ost','Syltede agurker','Karamelliserede løg','Aioli','Burgerdressing'],
 'Adams Speciel':['Ost','Nachos','Hjertesalat','Tomat','Agurk','Rødløg','Jalapeños','Salsa','Guacamole','Aioli'],
 'Cheese King':['Ost','Hjertesalat','Tomat','Agurk','Rødløg','Aioli','Burgerdressing'],
@@ -1441,7 +1441,7 @@ document.addEventListener('click',handleAnchor);
 
 /* ---------- Husets favoritter ---------- */
 (function(){
-  const names=['Afghansk Kabuli Pulao med Kalveskank','Afghansk Tikka Kebab \u2013 Lammefilet','Kylling spyd rulle'];
+  const names=['Afghansk Kabuli Pulao med Kalveskank','Afghansk Tikka Kebab \u2013 Lammefilet','Kyllingespydrulle'];
   const row=document.getElementById('favRow');if(!row)return;
   row.innerHTML=names.map(n=>{const i=MITEMS.findIndex(x=>x[1]===n);if(i<0)return'';const it=MITEMS[i];
     return `<div class="mcard fav-card" data-i="${i}"><div class="mcard-img"><img loading="lazy" src="${itemImg(it,i,600)}" alt="${it[1]}"></div><div class="fav-body"><div class="fav-cat">${it[0]}</div><div class="fav-name">${it[1]}</div><div class="fav-price">${it[3]},-</div></div></div>`;}).join('');
