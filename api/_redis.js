@@ -96,11 +96,17 @@ export async function leveringFor(adresse) {
   let pos = null;
   try { const [c] = await redis([['GET', key]]); if (c) pos = JSON.parse(c); } catch (e) {}
   if (!pos) {
-    const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=dk&limit=1&addressdetails=0&viewbox=9.30,55.60,9.65,55.38&q=' + encodeURIComponent(/\b\d{4}\b/.test(q) ? q : q + ', Kolding');
-    try {
+    const look = async t => {
+      const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=dk&limit=1&addressdetails=0&viewbox=9.30,55.60,9.65,55.38&q=' + encodeURIComponent(/\b\d{4}\b/.test(t) ? t : t + ', Kolding');
       const r = await fetch(u, { headers: { 'User-Agent': 'TheFoodSpot-Kolding/1.0 (info@thefoodspot.dk)', 'Accept-Language': 'da' } });
       const j = r.ok ? await r.json() : [];
-      pos = j && j[0] ? { lat: +j[0].lat, lon: +j[0].lon, navn: j[0].display_name } : { none: 1 };
+      return j && j[0] ? { lat: +j[0].lat, lon: +j[0].lon, navn: j[0].display_name } : null;
+    };
+    try {
+      pos = await look(q);
+      // Ikke fundet? Prøv igen uden husnummer/etage (vejen er nok til at regne afstanden)
+      if (!pos) { const v = q.replace(/(\D)\s*\d+[a-zA-Z]?(\s*,?\s*(st|\d+)\.?\s*(tv|th|mf)?\.?)?(?=\s*,|$)/i, '$1').trim(); if (v !== q) pos = await look(v); }
+      if (!pos) pos = { none: 1 };
     } catch (e) { return { ok: false, error: 'geo' }; }
     try { await redis([['SET', key, JSON.stringify(pos), 'EX', String(60 * 60 * 24 * 30)]]); } catch (e) {}
   }
