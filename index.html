@@ -1140,6 +1140,8 @@ function cartRender(){setTimeout(stampRender,0);
   document.getElementById('cLev').style.display=lev&&t&&levQ.ok?'flex':'none';
   document.querySelector('#cLev').innerHTML=`Levering${levQ.km!=null?' ('+String(levQ.km).replace('.',',')+' km)':''} <span>${lp},-</span>`;
   document.getElementById('cartSum').textContent=(t+(lev&&t?lp:0))+',-';
+  document.getElementById('cartTotal').textContent=t?(t+(lev?lp:0))+',-':'';
+  const tl=document.querySelector('.c-total');if(tl&&tl.firstChild&&tl.firstChild.nodeType===3)tl.firstChild.textContent=lev&&levQ.ok?'I alt inkl. levering ':'I alt ';
   const li=document.getElementById('cLevInfo');li.style.display=lev?'block':'none';
   if(!lev){li.textContent='';return;}
   if(levQ.loading)li.textContent='Beregner leveringspris…';
